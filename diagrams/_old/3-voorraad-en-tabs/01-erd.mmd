@@ -1,0 +1,154 @@
+erDiagram
+    %% Phase 3 · Stock & tabs
+    %% Tables from phase 1 and 2 are shown short (only the fields this phase uses).
+    %% Fields marked "NEW in phase 3" are added to an existing table in this phase.
+
+    %% ---------- From phase 1 and 2 ----------
+    USER ||--o{ MEMBERSHIP : has
+    LOCATION |o--o{ MEMBERSHIP : "scoped to"
+
+    %% ---------- Stock ----------
+    LOCATION ||--o{ STOCK_ITEM : stocks
+    LOCATION ||--o{ CATEGORY : groups
+    CATEGORY ||--o{ PRODUCT : contains
+    LOCATION ||--o{ PRODUCT : sells
+    PRODUCT ||--o{ RECIPE_LINE : "made of"
+    STOCK_ITEM ||--o{ RECIPE_LINE : "used in"
+    STOCK_ITEM ||--o{ STOCK_MOVEMENT : "changed by"
+    USER ||--o{ STOCK_MOVEMENT : records
+    LOCATION ||--o{ STOCK_COUNT : holds
+    STOCK_COUNT ||--o{ STOCK_COUNT_LINE : contains
+    STOCK_ITEM ||--o{ STOCK_COUNT_LINE : "counted in"
+    STOCK_COUNT |o--o{ STOCK_MOVEMENT : causes
+
+    %% ---------- Tabs ----------
+    LOCATION ||--o{ TAB : has
+    RESOURCE |o--o{ TAB : "seated at"
+    RESERVATION |o--o{ TAB : "belongs to"
+    USER ||--o{ TAB : opens
+    TAB ||--o{ TAB_LINE : contains
+    PRODUCT ||--o{ TAB_LINE : "ordered as"
+    USER ||--o{ TAB_LINE : adds
+    TAB_LINE |o--o{ STOCK_MOVEMENT : causes
+
+    %% ======================================================
+    LOCATION {
+        uuid id PK
+        string name
+    }
+
+    USER {
+        uuid id PK
+        string name
+    }
+
+    MEMBERSHIP {
+        uuid id PK
+        uuid user_id FK
+        uuid location_id FK
+        string role
+        string pin_hash "NEW in phase 3: 4-digit PIN for the shared iPad"
+    }
+
+    RESOURCE {
+        uuid id PK
+        string name "from phase 2"
+    }
+
+    RESERVATION {
+        uuid id PK
+        string status "from phase 2"
+    }
+
+    STOCK_ITEM {
+        uuid id PK
+        uuid location_id FK
+        string name "Gin / Tonic / Beer keg"
+        string unit "ml / g / pcs (base unit)"
+        decimal minimum_quantity "low-stock warning below this"
+        decimal cost_per_unit "purchase price per base unit"
+        boolean active
+    }
+
+    CATEGORY {
+        uuid id PK
+        uuid location_id FK
+        string name "Beer / Wine / Soft drinks / Games"
+        string color "tile color on the iPad"
+        int sort_order
+    }
+
+    PRODUCT {
+        uuid id PK
+        uuid location_id FK
+        uuid category_id FK
+        string name "Gin-tonic / Beer / Pool per hour"
+        decimal price
+        int sort_order "position in the iPad grid"
+        boolean show_in_quick "shown on the Quick tab"
+        boolean active
+    }
+
+    RECIPE_LINE {
+        uuid id PK
+        uuid product_id FK
+        uuid stock_item_id FK
+        decimal quantity "in the stock item's base unit"
+    }
+
+    STOCK_MOVEMENT {
+        uuid id PK
+        uuid stock_item_id FK
+        string type "delivery / sale / sale_reversal / waste / count_adjustment / correction"
+        decimal quantity "positive = in, negative = out"
+        uuid user_id FK
+        uuid tab_line_id FK "set for sale / sale_reversal / waste from a cancelled line"
+        uuid stock_count_id FK "set for count_adjustment"
+        string note "e.g. bottle broken"
+        datetime created_at
+    }
+
+    STOCK_COUNT {
+        uuid id PK
+        uuid location_id FK
+        string status "open / completed"
+        uuid started_by FK
+        datetime started_at
+        datetime completed_at
+    }
+
+    STOCK_COUNT_LINE {
+        uuid id PK
+        uuid stock_count_id FK
+        uuid stock_item_id FK
+        decimal expected_quantity "snapshot: sum of movements"
+        decimal counted_quantity
+    }
+
+    TAB {
+        uuid id PK
+        uuid location_id FK
+        int number "Tab 12: per location, restarts every day"
+        string name "Jan / Group at pool 2 (optional)"
+        uuid resource_id FK "optional"
+        uuid reservation_id FK "optional"
+        string status "open / closed / cancelled"
+        uuid opened_by FK
+        uuid closed_by FK
+        datetime opened_at
+        datetime closed_at
+    }
+
+    TAB_LINE {
+        uuid id PK
+        uuid tab_id FK
+        uuid product_id FK
+        int quantity "always 1: every tap is its own line"
+        decimal price_per_unit "copied from PRODUCT at time of adding"
+        string status "active / cancelled"
+        uuid added_by FK
+        datetime added_at
+        uuid cancelled_by FK
+        string cancel_reason "mis_tap / not_wanted / spilled / broken / sent_back"
+        datetime cancelled_at
+    }

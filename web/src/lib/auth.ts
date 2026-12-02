@@ -1,0 +1,24 @@
+import { queryOptions } from '@tanstack/react-query'
+import { redirect } from '@tanstack/react-router'
+import { can, type Permission, type User } from '@bardash/shared'
+import { apiFetch } from './api'
+
+// Who is logged in? Fetched once per visit. Routes check it before they open (see routes/_app.tsx)
+export const currentUserQuery = queryOptions({
+  queryKey: ['auth', 'me'],
+  queryFn: () => apiFetch<User>('/api/auth/me'),
+  staleTime: Infinity,
+  retry: false,
+})
+
+// For the beforeLoad of a page: without this right you go to the start page instead.
+// The API also refuses you; this only keeps you away from a page that would not work
+export function requirePermission(user: User, permission: Permission) {
+  if (!can(user.role, permission)) throw redirect({ to: '/' })
+}
+
+export async function logout() {
+  await apiFetch('/api/auth/logout', { method: 'POST' })
+  // A full page load throws away everything the app remembered about this user
+  window.location.assign('/login')
+}

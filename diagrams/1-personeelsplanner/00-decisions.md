@@ -1,0 +1,288 @@
+# Personeelsplanner — grill decisions
+
+_Grill session 2026-12-02. Every answer below is the recommended answer, auto-accepted (as asked)._
+_Earlier decisions (2026-12-01: Week/Day tabs, draft shifts dashed, open-shift row, hatched unavailability, "Copy last week") still stand._
+
+> **MVP change (later on 2026-12-02, asked by Ruben):** there is **no separate staff app**. Staff use the same web app with role `staff`. Sick, time off, can't make it and availability go to the manager in person, by phone, WhatsApp or email, and the manager enters them. The app only sends **email**. See **section N**. A line starting with **MVP →** shows what changed in an older decision.
+
+Each item: **question** → answer. _Why_ in one line.
+
+> **Availability made simpler (2026-12-02, grill with Ruben):** a standard week per person with exceptions below it, just like Opening hours. The manager enters everything. No availability link and no separate absences. See **section O**. It wins over every older decision about availability, absence, sick, time off and "can't work" (13–18, 29, 32–37, 40–45, 48, 64–69).
+
+> **Planning made simpler (2026-12-02, asked by Ruben):** a shift is always **someone who is there**. There are no open shifts, no "Find cover" and no no-shows. One small dialog does everything with a shift. See **section P**. It wins over every older decision about open shifts, claiming, Find cover, no-shows and the edit sheet (4, 8, 12, 19, 20, 30, 31, 33, 35, 38, 41, 45, 46, 58, 66–68, 70).
+
+---
+
+## A. Apps and people
+
+1. **Where does the planner live?** → Manager: the desktop dashboard (page "Schedule"). Staff: a **mobile web app** (PWA, phone, portrait) that you add to your home screen.
+   _Why: one codebase, no app store, and an installed PWA can still get push notifications (also on iPhone)._
+   **MVP →** no PWA. Staff log in to the same web app, role `staff` (63, 64).
+2. **Can staff see colleagues' shifts?** → Yes, a "Team" view of the published week: name, position, times. Never the reason someone is absent.
+   _Why: in a bar you want to know who you work with; reasons are private._
+3. **Owner?** → Same rights as a manager, on every location, plus an overview. The owner gets **no** planner alerts unless they switch them on.
+   **MVP →** nobody gets planner alerts; the dashboard shows everything (68).
+4. **Who may take which shift?** → New link **MEMBERSHIP_POSITION**: which positions a person can work (bar, floor, kitchen). Staff only see and claim open shifts for their own positions.
+   _Why: a dishwasher shouldn't grab a bar shift._
+   **MVP →** staff can't claim. Positions decide who "Find cover" suggests (67).
+
+## B. Shifts
+
+5. **Breaks?** → No break field in v1. _Why: no time tracking or labour costs in v1._
+6. **Shift over midnight (18:00–02:00)?** → Normal: `starts_at`/`ends_at` are full date-times. A shift belongs to the day it starts.
+7. **Staff working at two locations?** → One list in the staff app with a location label. A clash across locations is checked too.
+8. **Changing a shift after the week is published?** → The change is live right away. The person gets a "Shift changed" message (old → new). The edit sheet has a **"Notify Lisa"** toggle (on by default).
+   _Why: "once published, what you see is what staff see" is the easiest rule to understand._
+   **MVP →** the message is an email. The checkbox is "Email Lisa about the change" (68).
+9. **Adding or deleting shifts in a published week?** → Same rule: live right away, with notification. Deleted published shifts become `cancelled` (soft delete), so history and the calendar stay correct.
+10. **Do staff have to accept a shift?** → No. Published = scheduled. If there's a problem they use "Can't make it".
+    **MVP →** if there's a problem they call or WhatsApp the manager (66).
+11. **History?** → New log table **SHIFT_CHANGE** (like the stock logbook): created, published, edited, assigned, released, claimed, cancelled, with who did it and from/to which person.
+    _Why: "Lisa was sick, Sam took over" must stay visible, and messages need old → new._
+    **MVP →** no `claimed` (nobody claims).
+12. **Past shifts?** → Locked. You can only add a note or mark a **no-show**.
+
+## C. Availability (how staff say when they can work)
+
+13. **Model?** → Two layers in one table **AVAILABILITY**:
+    - a **weekly pattern** (one row per weekday), and
+    - **date exceptions** (one row for a specific date).
+    A date row wins over the weekday row. No row = available.
+14. **What can you say per day?** → One of three: **Available**, **Available from–to** (e.g. from 17:00), **Not available**. One window per day is enough.
+    _Why: bar staff think in days and evenings, not in many small blocks._
+15. **How does the manager collect availability for a week?** → Button **"Ask for availability"** in the planner, for one week, with a deadline (default: 7 days before the week starts).
+    - Staff get a message and see a card on their home screen: "Fill in week 51 before Sun 23:59".
+    - The week is pre-filled from their weekly pattern. They change what is different and tap **"Confirm week"**. They can add a short note ("Exams, max 2 shifts").
+    - 24 hours before the deadline, people who didn't confirm get a reminder.
+    - The manager sees "8 / 12 confirmed" and a ✓ per person.
+    New tables **AVAILABILITY_REQUEST** and **AVAILABILITY_RESPONSE**.
+    **MVP →** "Send availability link": an email with a personal link, or the manager enters it (65).
+16. **Is the deadline hard?** → No. After the deadline staff can still change things; the manager just sees "late".
+17. **Changing availability for a day you are already scheduled?** → Allowed, but the app warns: "You already work Fri 18:00. This does not cancel your shift. Use *Can't make it*." Availability never changes published shifts.
+    **MVP →** the warning ends with "Call or WhatsApp Mark."
+18. **Max shifts per week / contract hours?** → Not in v1. Use the note on the weekly confirmation.
+
+## D. Publishing
+
+19. **What happens when a week is published?** → People **with** shifts get "Your schedule for week 51 is out: 3 shifts". People **without** shifts only get a message if there are open shifts for their positions.
+    **MVP →** only people with shifts get an email. Nobody else gets one.
+20. **Publishing with open shifts?** → Allowed. The publish dialog says "2 open shifts will be posted" with a toggle "Notify suitable staff".
+    **MVP →** the dialog says "2 shifts are still open. Fill them with Find cover." (67).
+
+## E. Notifications and channels
+
+21. **Channels?** → In-app inbox (bell) + **push** + **email** for everything. **WhatsApp** only for **urgent** messages, and only if the person switched it on.
+    _Why: WhatsApp Business costs money per message and needs approved message templates, so we keep it for what really can't wait._
+22. **What is urgent?** → A sick report, a "can't make it" for a shift within 48 hours, an open shift within 48 hours, a change to a shift within 48 hours, and an open shift that is still empty 24 h and 3 h before it starts.
+23. **Settings per person?** → Push on/off, email on/off, WhatsApp: off / urgent only, shift reminder (off / 1 h / 2 h / day before; default 2 h). Columns on **USER**.
+24. **WhatsApp opt-in?** → You enter your phone number, we send a 6-digit code via WhatsApp, you type it in. We store `whatsapp_verified_at` as proof of consent.
+25. **Can you reply to the WhatsApp message?** → No, messages are one-way with a link into the app. _Why: a two-way bot is a whole project on its own._
+26. **Which managers get alerts?** → Every manager of that location with `planner_alerts` on (MEMBERSHIP). Owner: off by default.
+27. **Quiet hours?** → Not in v1. People can switch push off.
+28. **New tables?** → **NOTIFICATION** (inbox + log, with the channels it was sent on) and **PUSH_SUBSCRIPTION** (one per phone/browser).
+
+**MVP → 21–28 are replaced by 68:** email only. No push, no WhatsApp, no inbox, no settings, no urgency levels. NOTIFICATION becomes EMAIL_LOG.
+
+## F. "Can't make it" (not sick)
+
+29. **Staff can't work a published shift (exam, family)?** → Shift → **"Can't make it"** → reason (Study, Personal, Other) + note → a request (ABSENCE type `cant_work`).
+    - The manager gets a message (urgent if the shift is within 48 h).
+    - **Approve** → the shift becomes an open shift; option "Notify suitable staff".
+    - **Decline** → with a short note; the person stays scheduled.
+    - While the request is open, the person is still scheduled.
+    _Why: shift swaps are not in v1, but "release + open shift + first one claims it" gives almost the same result with control for the manager._
+30. **Claiming an open shift?** → Direct, first come first served. If two people tap at the same time, the second sees "Already taken". The manager gets an info message "Sam took Fri 18:00 Bar".
+31. **Claiming a shift that overlaps your own shift?** → **Blocked** (you can't be in two places). Availability and time-off clashes stay warnings only (old rule).
+
+**MVP → 29–31 are replaced by 66 and 67:** staff ask the manager directly, the manager adds a "Can't work" absence and fills the shift with Find cover. Find cover never suggests someone with an overlapping shift.
+
+## G. Sick
+
+32. **How do you call in sick?** → In the app: Home → **"Can't make it?"** → **"I'm sick"**. Choose **"Only today"** or **"Until …"** (pick a date). Optional note. No medical questions.
+    _Why: in the Netherlands an employer may not ask what is wrong._
+33. **What happens to the shifts?** → All your shifts in that period **become open right away** (visible to suitable staff in "Open shifts", without push). The manager gets an **urgent** message with a button **"Alert suitable staff"** (that sends the push/WhatsApp to them) or "I'll handle it".
+    _Why: open right away = fastest cover; the manager still decides whether to wake everybody up._
+34. **Shift starts within 2 hours?** → After reporting, the app also shows **"Please call your manager too"** with call buttons for the managers of that location.
+    _Why: last-minute, a phone call is still the safest._
+35. **Sick call by phone?** → The manager does it in the planner: shift menu → **"Mark sick"** (same result, `reported_by` = the manager).
+36. **Better sooner?** → Staff tap **"I'm better"** → the sick period ends today. Released shifts are **not** given back automatically; the manager gets a message and can reassign.
+37. **Still sick after the end date?** → Report again (the app asks on the last day: "Still sick tomorrow?").
+
+**MVP → 32–37 are replaced by 66:** staff always call or WhatsApp the manager. The manager adds a "Sick" absence (35 becomes the only way), changes the end date when the person is better or still sick, and uses Find cover. Shifts are still not given back automatically. Still: never ask what is wrong.
+
+38. **Who sees "sick"?** → Managers and owner. Colleagues only see an open shift. The note is only for managers.
+39. **Sick during a shift (goes home)?** → Not tracked in v1 (no time tracking).
+
+## H. Time off
+
+40. **Whole days or hours?** → Whole days.
+41. **Request overlaps a published shift?** → The request shows "You work Fri 18:00 Bar". When the manager approves, the app asks: "Lisa has 1 shift in this period. Make it open?" (default yes).
+    **MVP →** the "Add absence" sheet lists the shifts in that period with "Make these shifts open" (on by default).
+42. **Decline with a reason?** → Yes, `review_note`.
+43. **Withdraw?** → Yes, any time before the start date. The manager gets an info message.
+    **MVP → 42–43:** no requests, so no decline or withdraw. The manager says yes or no in person and deletes the absence if plans change.
+44. **One table for all absences?** → Yes. **TIME_OFF becomes ABSENCE** with `type` = `time_off` / `sick` / `cant_work` / `no_show`. Sick and no-show are `approved` right away; the others start as `requested`.
+    _Why: the planner shows them all the same way (a hatched block), and one table is simpler._
+    **MVP →** one table stays, but without `status`: an absence exists or it doesn't (69).
+
+## I. No-show and leaving
+
+45. **Staff doesn't show up?** → The manager marks the shift **"No-show"** (ABSENCE type `no_show`). Used in the owner overview.
+46. **Someone leaves the company?** → When their membership is disabled, their future shifts become open, managers get a message, and their calendar link stops working.
+    **MVP →** no message; the open shifts show in the planner.
+
+## J. Calendar (ICS)
+
+47. **Subscribe or download?** → A personal **subscription link** (`webcal://…`) that updates by itself, plus a **"Download .ics"** button for a one-time file.
+48. **What's in it?** → Only **your own published shifts** (all your locations), from 4 weeks ago to everything that's planned. Title "Bar · Café De Kroeg", the location address, notes and a link to the app. Approved time off as all-day events. No drafts, no open shifts, no sick days.
+    **MVP →** "time off that the manager entered" (there is no approval anymore).
+49. **Security?** → The link contains a secret **USER.calendar_token** (calendar apps can't log in). "Reset link" makes a new token and the old link stops working.
+50. **Refresh speed?** → Apple Calendar refreshes often; Google Calendar can take up to 12–24 hours. The app says so under the link. The app and the messages stay the source of truth.
+51. **Time zone?** → Times are written in UTC; calendar apps show them in local time.
+52. **What needs to change in the ERD?** → `USER.calendar_token` (unique), `SHIFT.updated_at` (becomes LAST-MODIFIED), SHIFT `cancelled` status (so deleted shifts disappear from calendars). The shift `id` is the event UID.
+53. **Feed for the whole location (managers)?** → Not in v1.
+
+## K. Staff app (mobile)
+
+54. **Navigation?** → Bottom bar with 5 tabs: **Home · Schedule · Open · Availability · Me**.
+    - Home: next shift, "Can't make it?", cards for things to do (confirm week, answers).
+    - Schedule: my shifts per week, toggle "Me / Team".
+    - Open: open shifts I can take (badge with count).
+    - Availability: weekly pattern + dates + "Confirm week".
+    - Me: time off, calendar link, notifications, my locations, log out.
+55. **First time?** → Invite email → set password → "Add to home screen" → allow notifications → add your calendar → fill in your weekly pattern. Every step can be skipped.
+56. **Login?** → Email + password, stays logged in on your phone. Magic link as an extra option.
+
+**MVP → 54–55 are replaced by 63 and 64:** two pages (Schedule, Availability) plus the calendar dialog. First time = invite email → set password → done. 56 stands; the availability email also has a personal link that logs you in.
+
+## L. Manager and owner
+
+57. **Required staff per day (targets)?** → Not in v1.
+    **Changed by Ruben (2026-12-02) →** the footer of the Day view only shows how many people work per hour. No guests, no colours.
+58. **Owner overview?** → Location switcher + tiles: open shifts this week, sick reports this month, requests waiting, no-shows.
+    **MVP →** no "requests waiting" tile (there are no requests).
+59. **Two managers editing at once?** → Last save wins per shift; the planner refreshes live.
+
+## M. Opening hours (moved to phase 1, asked by Ruben)
+
+60. **Why in phase 1?** → The planner needs them too, and the screen is shared. So we build it now; reservations reuse it in phase 2.
+61. **What do opening hours do in the planner?** → Closed days and exceptions (e.g. "Closed · Christmas") are greyed out in the Week and Day view. A shift on a closed day gives a **warning**, not a block.
+    **Changed by Ruben (2026-12-02) →** you always see the opening hours: in the **Week** view the times are in the header of each day, in the **Day** view the closed hours are darker. There are **no suggested shift times**.
+62. **Data model?** → In phase 1, `OPENING_HOURS` and `OPENING_EXCEPTION` belong to the **location** (one week grid + exceptions). Phase 2 adds an optional `resource_type_id` (empty = whole location), so the kitchen or the pool tables can have their own hours. A type without its own rows uses the location hours.
+
+## N. MVP change: no separate staff app (asked by Ruben, 2026-12-02)
+
+_In a small bar, sick calls, time off and "I can't on Friday" already happen by phone and WhatsApp. So for the MVP the app only has to **hold the result**: the manager enters it. Staff can look things up and fill in their own availability._
+
+63. **What do staff get?** → No separate app. Staff log in to the **same web app** as the manager, with role `staff`. They see only:
+    - **Schedule**: own shifts and the team, only published shifts, read-only. No open shifts, no drafts, no reasons why someone is off.
+    - **Availability**: only their own (week + weekly pattern).
+    - **Add to my calendar**: the ICS link (47–53).
+    Every staff page says: "Can't make a shift, or sick? Call or WhatsApp Mark (06 12 34 56 78)" (the manager of the location).
+    _Why: one app to build and test. The role decides what you see._
+64. **On a phone?** → The same pages are responsive. On a phone the sidebar becomes a top bar with two tabs: **Schedule · Availability**. No install, no push.
+65. **How does availability get in?** → Two ways, both started by the manager:
+    - **Availability of a person** (sheet in the planner): the manager changes someone's week or weekly pattern, e.g. after a chat at the bar.
+    - **Send availability link** for one week, with a deadline (default 7 days before the week starts). Every chosen person gets an email with a **personal link** that logs them in and opens their week, filled in from their weekly pattern. They change what is different and tap **"Save week 51"**. They can add a note.
+    - "Copy link for WhatsApp" copies a general link for the team group (that one asks for a normal login). Per person there is also "Send Lisa the link".
+    - The personal link works until the deadline. After that, staff log in normally; late answers still count (shown as "late").
+    - The manager sees per person: filled in · entered by you · opened, not saved · not opened. Button "Remind 3 now", and an optional reminder email 24 h before the deadline.
+66. **Sick, time off, can't make it, no-show?** → Staff tell the manager in person, by phone, WhatsApp or email. The manager opens **"Add absence"**: person, what (**Sick / Time off / Can't work / No-show**), from–until, note (only managers see it). The sheet lists the person's shifts in that period with **"Make these shifts open"** (on by default).
+    - No requests, no approval, no withdraw. The manager changes the dates or deletes the absence.
+    - After a sick absence the planner shows an alert ("Tom Bakker is sick… 2 Bar shifts are open") with **"Find cover"**.
+    - Never ask or write down what is wrong.
+67. **Who fills open shifts?** → Only the manager, with **"Find cover"**:
+    - "Can work Bar and are free": right position, available, not absent, no overlapping shift. Each with **Call** and **Assign**.
+    - "Not possible": everyone else, with the reason (busy, not available, other position).
+    - **Assign** gives the shift to that person. "Email the person I assign" is on by default.
+    - Optional **"Email N people"**: everyone who fits gets "Open shift Tue 12:00 Bar. Can you work? Call Mark."
+    Staff can't claim shifts in the MVP.
+68. **Which messages does the app send?** → **Email only**:
+    - invite (set password, with the calendar link),
+    - availability link + reminder,
+    - "Your schedule for week 49 is out" (only people with shifts),
+    - "Shift changed" / "Shift cancelled" (checkbox, on by default),
+    - "You work Tue 1 Dec 12:00 Bar" after Assign,
+    - optional open-shift email from Find cover.
+    No push, no WhatsApp integration, no in-app inbox, no shift reminders. Managers and the owner get **no** planner emails: staff contact them directly, and the dashboard shows the rest.
+    _Why: email is free and works for everyone. WhatsApp stays on the manager's own phone._
+69. **ERD?** → See "ERD changes from the MVP change" below.
+70. **Later (after the MVP)?** → Staff report sick, ask time off and "can't make it" in the app; claiming open shifts; push; WhatsApp; in-app inbox; shift reminders. Decisions 15, 21–37 and 41–44 are the starting point for that.
+
+## O. Availability like opening hours (grill with Ruben, 2026-12-02)
+
+71. **What is it?** → Each person has a **standard week** (per day: all day, from–until, or not available) and a list of **exceptions** below it. Nothing filled in = available.
+    _Why: it works the same as the Opening hours screen, so there is only one thing to learn._
+72. **What is an exception?** → Always **Unavailable**, from–until, whole days. There are no types and no "different hours". If someone can work on a day they normally can't, the manager just plans the shift and ignores the warning.
+73. **Reason?** → A short list: Sick, Holiday, School, Personal, Other. It **can be empty**. Plus an optional note that only managers see.
+    _Why a list: you can count sick reports, and nobody types what is wrong with someone._
+74. **Where?** → One page **Availability** (sidebar, under Team) for the whole team, with a filter: everyone or one person. The button **"Add exception"** is only on this page, not in the Schedule, and opens a small dialog.
+75. **What happens to planned shifts?** → Nothing. Availability **never changes a shift**. The planner shows a warning and the manager decides (84). The shift stays with the person until the manager picks someone else. "Make these shifts open" is gone.
+76. **Which exceptions do you see?** → Today and later. Past ones leave the list but stay saved (for the sick count). Changing the standard week counts from now on.
+77. **What do staff see?** → Not this page. They tell the manager. Colleagues never see a reason. The staff calendar only has their shifts, no days off.
+78. **No-show?** → We don't track it (86).
+79. **Dropped:** the availability link with deadline and reminders, the answers overview, the staff Availability page and the "Fill in your availability" email.
+
+## P. Planning and the shift dialog (asked by Ruben, 2026-12-02)
+
+80. **What is a shift?** → **Someone who is there**: a shift always has a person. There are no open shifts. During opening hours the manager plans people freely. Outside opening hours there is only a warning (61).
+    _Why: a shift without a person is not how the bar works._
+81. **How do you add or change a shift?** → One small dialog in the centre of the screen. It opens when you click, drag or resize a shift, or tap "Add shift". It replaces the big side panels.
+    - Top: Delete and Mark sick (not for a new shift).
+    - Middle: person, position, date, start, end, note for staff (optional), history (closed until you tap it).
+    - Bottom: Draft toggle, Cancel and Save.
+82. **After dragging or resizing?** → The dialog first shows what changed ("Sat 5 Dec → Sun 6 Dec"). Cancel puts the shift back. If staff can already see the shift, "Email Joris about the change" is on by default.
+    _Why: you notice it when you drag something by accident._
+83. **Someone is sick?** → Open the shift and tap **"Mark sick"**. The shift then looks like "Unavailable", but with the word **Sick** and the shift times. It no longer counts in the planned hours or the number of people. Saving adds an exception with reason Sick for that day. Sick for more days: add the exception on the Availability page, and every shift in that period looks the same.
+    _Why: sick is saved in one place, so you can count it._
+84. **Who works instead?** → The manager sees in the planner who is available, calls someone, and picks that person in the shift. There is no "Find cover", no sick alert and no email that asks who can work.
+85. **Delete?** → The app asks "Delete this shift?" first. If staff can already see it, "Email Joris that the shift is cancelled" is on by default.
+86. **No-show?** → We don't track it.
+87. **Someone leaves the company?** → Their future shifts get a warning. The manager picks someone else or deletes them. Their calendar link stops working.
+88. **Which emails are left?** → Invite, "Your schedule is out", "Shift changed", "Shift cancelled" and "You work Tue 12:00 Bar".
+89. **Owner overview?** → Location switcher and sick reports. No tiles for open shifts or no-shows.
+
+---
+
+## ERD changes from this grill
+
+| Change | Why |
+|---|---|
+| `TIME_OFF` → **`ABSENCE`** (`type`, `shift_id`, `reason`, `note`, `status`, `reported_by`, `review_note`) | one table for time off, sick, can't work, no-show |
+| New **`MEMBERSHIP_POSITION`** | which positions someone can work |
+| `MEMBERSHIP.planner_alerts` _(undone in the MVP)_ | which managers/owners get planner alerts |
+| `AVAILABILITY`: `date`, `status` (available / partly / unavailable), `day_of_week` nullable | weekly pattern + date exceptions |
+| New **`AVAILABILITY_REQUEST`** + **`AVAILABILITY_RESPONSE`** | "Ask for availability" with deadline and confirmations |
+| `SHIFT.status` adds `cancelled`; new `published_at`, `updated_at` | soft delete, ICS LAST-MODIFIED |
+| New **`SHIFT_CHANGE`** | history and "old → new" in messages |
+| `USER.calendar_token`, `notify_push`, `notify_email`, `whatsapp_mode`, `whatsapp_verified_at`, `shift_reminder_min` _(only `calendar_token` stays in the MVP)_ | ICS link and notification settings |
+| New **`NOTIFICATION`** + **`PUSH_SUBSCRIPTION`** _(replaced in the MVP)_ | inbox, log and web push |
+| **`OPENING_HOURS`** + **`OPENING_EXCEPTION`** move to phase 1 (per location) | closed days and shift times in the planner; phase 2 adds `resource_type_id` |
+
+## ERD changes from the MVP change
+
+| Change | Why |
+|---|---|
+| `ABSENCE`: drop `status`, `reviewed_by`, `reviewed_at`, `review_note`; `reported_by` → `created_by` | only the manager enters absences, no approval |
+| `AVAILABILITY`: add `updated_by`, `updated_at` | see who entered it (the person via the link, or the manager) |
+| `AVAILABILITY_REQUEST`: add `send_reminder` | the "email a reminder 24 h before" checkbox |
+| `AVAILABILITY_RESPONSE`: add `link_token` (unique), `sent_at`, `opened_at`, `saved_by`; `confirmed_at` → `saved_at` | personal login link and the "opened / not opened" status |
+| `USER`: drop `notify_push`, `notify_email`, `whatsapp_mode`, `whatsapp_verified_at`, `shift_reminder_min` | email only, no settings |
+| `MEMBERSHIP`: drop `planner_alerts` | managers get no planner messages |
+| `NOTIFICATION` → **`EMAIL_LOG`**; drop `PUSH_SUBSCRIPTION` | the app only sends email, and logs each one |
+| `SHIFT_CHANGE`: drop type `claimed`; `notified` → `emailed` | staff can't claim; "told" now means "emailed" |
+
+## ERD changes from section O (these win)
+
+| Change | Why |
+|---|---|
+| `AVAILABILITY` = the standard week only (`day_of_week`, `is_available`, `start_time`, `end_time`) | same idea as `OPENING_HOURS` |
+| New **`AVAILABILITY_EXCEPTION`** (`start_date`, `end_date`, `reason`, `note`) replaces `TIME_OFF` and the planned `ABSENCE` | same idea as `OPENING_EXCEPTION`, no requests or approval |
+| `AVAILABILITY_REQUEST` and `AVAILABILITY_RESPONSE` are not needed | there is no availability link |
+
+## ERD changes from section P (these win)
+
+| Change | Why |
+|---|---|
+| `SHIFT.user_id` is never empty | a shift always has a person |
+| No field for sick on `SHIFT` | a shift is sick when its person has an exception with reason Sick on that day |

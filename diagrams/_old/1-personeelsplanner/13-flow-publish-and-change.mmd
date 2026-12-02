@@ -1,0 +1,25 @@
+sequenceDiagram
+    title Publishing a week and changing a published shift (MVP)
+    actor M as Manager
+    participant D as Dashboard
+    participant A as Bar Dash (server)
+    actor St as Staff member
+    participant C as Calendar app
+
+    M->>D: Publish week 49
+    D->>A: SHIFT draft to published + SHIFT_CHANGE "published"
+    A-->>St: Email "Your schedule for week 49 is out, 3 shifts" (only people with shifts)
+    C->>A: refresh subscription link (calendar_token)
+    A-->>C: ICS with the new shifts
+
+    M->>D: change Thu 17.00 to 18.00, "Email Lisa about the change" on
+    D->>A: update SHIFT (updated_at) + SHIFT_CHANGE "edited" (emailed = true)
+    A-->>St: Email "Shift changed: Thu 3 Dec" (old and new time)
+    C->>A: next refresh
+    A-->>C: ICS with the changed time
+
+    M->>D: delete a published shift
+    D->>A: SHIFT status to cancelled + SHIFT_CHANGE "cancelled"
+    A-->>St: Email "Your shift Sat 18.00 is cancelled"
+    C->>A: next refresh
+    A-->>C: ICS without that shift

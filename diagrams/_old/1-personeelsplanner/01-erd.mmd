@@ -1,0 +1,192 @@
+erDiagram
+    %% Phase 1 · Basis + Personeelsplanner (MVP)
+    %% Staff use the same web app with role "staff". The app only sends email.
+    %% Audit fields ending in _by all point to USER (not every line is drawn).
+
+    %% ---------- Tenancy & users ----------
+    ORGANIZATION ||--o{ LOCATION : owns
+    ORGANIZATION ||--o{ MEMBERSHIP : has
+    ORGANIZATION ||--o{ POSITION : defines
+    USER ||--o{ MEMBERSHIP : has
+    LOCATION |o--o{ MEMBERSHIP : "scoped to"
+    MEMBERSHIP ||--o{ MEMBERSHIP_POSITION : "can work as"
+    POSITION ||--o{ MEMBERSHIP_POSITION : "worked by"
+
+    %% ---------- Opening hours (made in phase 1, used by planner and reservations) ----------
+    LOCATION ||--o{ OPENING_HOURS : "open during"
+    LOCATION ||--o{ OPENING_EXCEPTION : "closed or different on"
+
+    %% ---------- Planner ----------
+    LOCATION ||--o{ SHIFT : schedules
+    POSITION ||--o{ SHIFT : "filled as"
+    USER |o--o{ SHIFT : works
+    SHIFT ||--o{ SHIFT_CHANGE : "history of"
+    USER ||--o{ AVAILABILITY : "is available"
+    LOCATION ||--o{ AVAILABILITY_REQUEST : "asks for"
+    AVAILABILITY_REQUEST ||--o{ AVAILABILITY_RESPONSE : "one per person"
+    USER ||--o{ AVAILABILITY_RESPONSE : "gets a link"
+    USER ||--o{ ABSENCE : "is absent"
+    SHIFT |o--o{ ABSENCE : "about (cant_work / no_show)"
+    ABSENCE |o--o{ SHIFT_CHANGE : causes
+
+    %% ---------- Email ----------
+    USER ||--o{ EMAIL_LOG : "is emailed"
+
+    %% ======================================================
+    ORGANIZATION {
+        uuid id PK
+        string name
+        datetime created_at
+    }
+
+    LOCATION {
+        uuid id PK
+        uuid organization_id FK
+        string name
+        string address "also used as LOCATION in the ICS feed"
+        string timezone "e.g. Europe/Amsterdam"
+        datetime created_at
+    }
+
+    USER {
+        uuid id PK
+        string name
+        string email UK
+        string phone "for the Call buttons and the staff banner"
+        string password_hash
+        string calendar_token UK "secret part of the ICS subscription link"
+        datetime created_at
+    }
+
+    MEMBERSHIP {
+        uuid id PK
+        uuid user_id FK
+        uuid organization_id FK
+        uuid location_id FK "null = all locations (owner)"
+        string role "owner / manager / staff (staff = read-only + own availability)"
+        string status "invited / active / disabled"
+        string invite_token UK
+        datetime created_at
+    }
+
+    OPENING_HOURS {
+        uuid id PK
+        uuid location_id FK
+        int day_of_week "0 = Mon ... 6 = Sun"
+        time open_time
+        time close_time "earlier than open_time = next day"
+    }
+
+    OPENING_EXCEPTION {
+        uuid id PK
+        uuid location_id FK
+        date exception_date
+        boolean is_closed
+        time open_time "used when not closed"
+        time close_time
+        string reason "Christmas / private party / tournament"
+    }
+
+    POSITION {
+        uuid id PK
+        uuid organization_id FK
+        string name "Bar / Floor / Kitchen"
+        string color
+    }
+
+    MEMBERSHIP_POSITION {
+        uuid id PK
+        uuid membership_id FK
+        uuid position_id FK
+    }
+
+    SHIFT {
+        uuid id PK "also the UID in the ICS feed"
+        uuid location_id FK
+        uuid position_id FK
+        uuid user_id FK "null = open shift"
+        datetime starts_at
+        datetime ends_at "can be after midnight"
+        string status "draft / published / cancelled"
+        text notes
+        uuid created_by FK
+        datetime published_at
+        datetime updated_at "LAST-MODIFIED in the ICS feed"
+    }
+
+    SHIFT_CHANGE {
+        uuid id PK
+        uuid shift_id FK
+        string type "created / published / edited / assigned / released / cancelled"
+        uuid from_user_id FK "who had the shift before"
+        uuid to_user_id FK "who has it now"
+        uuid absence_id FK "set when released because of an absence"
+        string summary "e.g. 17:00-01:00 to 18:00-01:00"
+        boolean emailed "was the person emailed?"
+        uuid changed_by FK
+        datetime created_at
+    }
+
+    AVAILABILITY {
+        uuid id PK
+        uuid user_id FK
+        int day_of_week "0 = Mon ... 6 = Sun, null for a date row"
+        date date "null for a weekly-pattern row"
+        string status "available / partly / unavailable"
+        time start_time "only for partly: available from"
+        time end_time "only for partly: available until"
+        string note
+        uuid updated_by FK "the person (via the link) or a manager"
+        datetime updated_at
+    }
+
+    AVAILABILITY_REQUEST {
+        uuid id PK
+        uuid location_id FK
+        date week_start "Monday of the week"
+        datetime deadline_at "soft: late answers still count"
+        boolean send_reminder "email 24 h before the deadline"
+        datetime reminder_sent_at
+        uuid created_by FK
+        datetime created_at
+    }
+
+    AVAILABILITY_RESPONSE {
+        uuid id PK
+        uuid availability_request_id FK
+        uuid user_id FK
+        string link_token UK "personal login link in the email, works until the deadline"
+        datetime sent_at
+        datetime opened_at "null = not opened yet"
+        datetime saved_at "null = not filled in yet"
+        uuid saved_by FK "the person, or a manager (told in person)"
+        string note "e.g. exams, max 2 shifts"
+    }
+
+    ABSENCE {
+        uuid id PK
+        uuid user_id FK
+        string type "time_off / sick / cant_work / no_show"
+        uuid shift_id FK "only for cant_work and no_show"
+        date start_date
+        date end_date
+        string reason "Holiday / Study / Personal / Other (never medical)"
+        text note "only visible to managers"
+        uuid created_by FK "always a manager in the MVP"
+        datetime created_at
+        datetime updated_at
+    }
+
+    EMAIL_LOG {
+        uuid id PK
+        uuid user_id FK "who got the email"
+        uuid location_id FK
+        string type "invite / availability_link / availability_reminder / schedule_published / shift_changed / shift_cancelled / shift_assigned / open_shift"
+        string subject
+        uuid shift_id FK "for shift emails"
+        uuid availability_request_id FK "for availability emails"
+        string status "sent / failed / bounced"
+        string provider_id "id from the email service"
+        uuid created_by FK "the manager who triggered it, null = automatic"
+        datetime sent_at
+    }

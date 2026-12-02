@@ -1,0 +1,59 @@
+flowchart LR
+    %% EMPLOYEE: every scenario and action in the planner (MVP).
+    %% Read each row from left to right. The "why" behind it is in 00-decisions.md.
+
+    subgraph Legend["Colors"]
+        direction TB
+        L1["In the web app"]:::app ~~~ L2["In person, phone or WhatsApp"]:::talk ~~~ L3["Email from the app"]:::mail ~~~ L4["Result"]:::result
+    end
+
+    E(("Employee"))
+    E --> S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10
+
+    S1["1 · First time"]:::scenario
+    S1 --> A1["Gets an invite, with the calendar link"]:::mail --> A2["Sets a password and logs in"]:::app --> A3["Sees own shifts and the team schedule (read-only)"]:::app
+    A3 --> A4["Tells the manager which days they can work"]:::talk
+
+    S2["2 · Can't work on some days"]:::scenario
+    S2 --> B1["Tells the manager: every week, or only certain days"]:::talk --> B2["Manager enters it"]:::result
+
+    S3["3 · Schedule is published"]:::scenario
+    S3 --> C1["Gets 'Your schedule is out' (only with shifts)"]:::mail --> C2["Looks at own shifts and who else works"]:::app
+
+    S4["4 · Manager changes or cancels a shift"]:::scenario
+    S4 --> D1["Gets 'Shift changed' or 'Shift cancelled' (if the manager left the box on)"]:::mail --> D2["Schedule and calendar are updated"]:::result
+
+    S5["5 · Can't make a shift"]:::scenario
+    S5 --> F1["Calls or messages the manager"]:::talk
+    F1 -->|manager says yes| F2["Shift leaves own schedule and calendar as soon as someone else has it"]:::result
+    F1 -->|manager says no| F3["Still scheduled, nothing changes"]:::result
+
+    S6["6 · Is sick"]:::scenario
+    S6 --> G1["Calls or messages the manager (is never asked what is wrong)"]:::talk --> G2["Shifts leave own schedule and calendar as soon as someone else has them"]:::result
+    G1 -->|better sooner, or still sick| G3["Tells the manager, who changes it"]:::talk
+
+    S7["7 · Wants time off"]:::scenario
+    S7 --> H1["Asks the manager"]:::talk
+    H1 -->|manager says yes| H2["Manager enters it and finds someone for shifts in that period"]:::result
+    H1 -->|manager says no| H3["Nothing changes"]:::result
+    H2 -->|plans change| H4["Tells the manager, who deletes it"]:::talk
+
+    S8["8 · Is asked to take a shift"]:::scenario
+    S8 --> I1["Manager calls"]:::talk
+    I1 -->|yes| I2["Gets 'You work Tue 12:00 Bar'"]:::mail --> I3["Shift is in own schedule and calendar"]:::result
+    I1 -->|no| I4["Nothing changes"]:::result
+
+    S9["9 · Wants shifts in own calendar"]:::scenario
+    S9 --> J1["Taps 'Add to my calendar'"]:::app
+    J1 -->|subscribe| J2["Calendar updates by itself (Google can take up to 24 h)"]:::result
+    J1 -->|download .ics| J3["One-time copy, does not update"]:::result
+    J2 -->|link shared by accident| J4["Taps 'Reset link', the old link stops working"]:::app
+
+    S10["10 · Leaves the company"]:::scenario
+    S10 --> K1["Account is switched off"]:::result --> K2["Calendar link stops working, manager picks someone else for the shifts"]:::result
+
+    classDef scenario fill:#1C1917,color:#FFF4DE,stroke:#1C1917
+    classDef app fill:#FDE3B5,color:#1C1917,stroke:#E8930C
+    classDef talk fill:#DCEBFB,color:#1C1917,stroke:#4A90D9
+    classDef mail fill:#DDF3E0,color:#1C1917,stroke:#3E9B4F
+    classDef result fill:#F1F0EE,color:#1C1917,stroke:#A8A29E

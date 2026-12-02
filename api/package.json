@@ -1,0 +1,52 @@
+{
+  "name": "@bardash/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "NODE_ENV=production node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/deploy.ts",
+    "db:deploy": "node dist/db/deploy.js",
+    "db:reset": "tsx scripts/db-reset.ts",
+    "user:add": "tsx scripts/user-add.ts",
+    "user:password-link": "tsx scripts/user-password-link.ts"
+  },
+  "dependencies": {
+    "@bardash/shared": "*",
+    "@node-rs/argon2": "^2.2.2",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "1.0.0-rc.5",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.1",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "passport-microsoft": "^2.1.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "uuid": "^14.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/connect-pg-simple": "^7.0.3",
+    "@types/cookie-signature": "^1.1.2",
+    "@types/express": "^5.0.6",
+    "@types/express-session": "^1.19.0",
+    "@types/passport": "^1.0.17",
+    "@types/passport-google-oauth20": "^2.0.17",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "cookie-signature": "^1.2.2",
+    "drizzle-kit": "1.0.0-rc.5",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.1",
+    "tsx": "^4.23.15"
+  }
+}

@@ -1,0 +1,67 @@
+flowchart LR
+    %% MANAGER: every scenario and action in the planner (MVP).
+    %% The owner can do all of this too, on every location. Rows 1 and 10 are owner only.
+    %% Read each row from left to right. The "why" behind it is in 00-decisions.md.
+
+    subgraph Legend["Colors"]
+        direction TB
+        L1["In the dashboard"]:::app ~~~ L2["In person, phone or WhatsApp"]:::talk ~~~ L3["Email from the app"]:::mail ~~~ L4["Result"]:::result
+    end
+
+    M(("Manager"))
+    M --> S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10
+
+    S1["1 · Set up the team (owner)"]:::scenario
+    S1 --> A1["Creates locations and positions (Bar, Floor, Kitchen)"]:::app --> A2["Invites people, picks role and positions"]:::app --> A3["Invite to set a password"]:::mail
+
+    S2["2 · Set opening hours"]:::scenario
+    S2 --> B1["Sets hours per weekday and closed days (Christmas)"]:::app --> B2["Week view shows the opening hours in the header of each day"]:::result
+    B1 --> B3["Day view makes the closed hours darker"]:::result
+
+    S3["3 · Enter availability"]:::scenario
+    S3 --> C1["Someone tells the manager when they can't work"]:::talk
+    C1 -->|every week| C2["Changes the standard week on the Availability page"]:::app --> C4["Planner shows 'Unavailable' on those days"]:::result
+    C1 -->|certain days| C3["Adds an exception: from-until, reason is optional"]:::app --> C4
+    C4 -->|already has a shift then| C5["Shift gets a warning. It never changes by itself"]:::result --> FC
+
+    S4["4 · Plan and publish a week"]:::scenario
+    S4 --> D1["Plans people freely during opening hours, or copies last week (drafts)"]:::app --> D2["Moves, edits or deletes drafts"]:::app --> D3["Publishes the week"]:::app --> D4["'Your schedule is out' to people with shifts"]:::mail
+    D2 -->|person unavailable, or bar closed| D5["Warning only, the manager decides"]:::result --> D3
+
+    S5["5 · Change a published shift"]:::scenario
+    S5 --> E1["Changes time or person"]:::app --> E3["'Shift changed' or 'Shift cancelled' (box is on by default)"]:::mail
+    S5 --> E2["Deletes the shift, it becomes cancelled"]:::app --> E3
+    S5 -->|shift is in the past| E4["Locked: only add a note"]:::result
+
+    S6["6 · Someone is sick"]:::scenario
+    S6 --> F1["Employee calls or messages (never ask what is wrong)"]:::talk --> F2["Opens the shift and taps 'Mark sick'"]:::app --> F3["Shift turns grey, with the word Sick"]:::result --> FC
+    F2 -->|better sooner| F4["Taps 'Undo sick'"]:::app
+    F1 -->|sick for more days| F5["Adds an exception, reason Sick"]:::app --> F3
+
+    S7["7 · Someone can't make a shift"]:::scenario
+    S7 --> G1["Employee calls or messages"]:::talk
+    G1 -->|yes| G2["Adds an exception for that day"]:::app --> G3["Shift gets a warning"]:::result --> FC
+    G1 -->|no| G4["Employee stays scheduled"]:::result
+
+    S8["8 · Someone wants time off"]:::scenario
+    S8 --> H1["Employee asks"]:::talk --> H2["Checks the planner"]:::app
+    H2 -->|yes| H3["Adds an exception, reason Holiday"]:::app --> H4["Planned shifts get a warning"]:::result --> FC
+    H2 -->|no| H5["Nothing changes"]:::result
+    H3 -->|plans change| H6["Deletes the exception"]:::app
+
+    S9["9 · Someone leaves the company"]:::scenario
+    S9 --> J1["Switches the account off"]:::app --> J2["Future shifts get a warning, calendar link stops working"]:::result --> FC
+
+    S10["10 · Overview (owner)"]:::scenario
+    S10 --> K1["Switches between locations"]:::app --> K2["Sees sick reports"]:::app
+
+    FC["PICK SOMEONE ELSE · when a shift is sick or has a warning"]:::scenario
+    FC --> N1["Sees in the planner who is available"]:::app --> N2["Calls someone"]:::talk
+    N2 -->|yes| N3["Opens the shift and picks them as the person"]:::app --> N4["'You work Tue 12:00 Bar' (box is on by default)"]:::mail
+    N2 -->|no| N5["Nothing changes, calls the next person"]:::result
+
+    classDef scenario fill:#1C1917,color:#FFF4DE,stroke:#1C1917
+    classDef app fill:#FDE3B5,color:#1C1917,stroke:#E8930C
+    classDef talk fill:#DCEBFB,color:#1C1917,stroke:#4A90D9
+    classDef mail fill:#DDF3E0,color:#1C1917,stroke:#3E9B4F
+    classDef result fill:#F1F0EE,color:#1C1917,stroke:#A8A29E

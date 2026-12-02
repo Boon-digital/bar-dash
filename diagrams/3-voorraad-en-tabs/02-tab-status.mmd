@@ -1,0 +1,8 @@
+stateDiagram-v2
+    %% What happens to a TAB_LINE and to stock
+    [*] --> active : staff taps a product (sale movement)
+    active --> cancelled_not_made : Undo (10 s) / Mis-tap / Guest doesn't want it
+    active --> cancelled_made : Spilled / Broken / Sent back
+    cancelled_not_made --> [*] : sale_reversal movement (stock back)
+    cancelled_made --> [*] : waste movement (stock stays gone)
+    active --> [*] : tab closed ("Has the guest paid?")

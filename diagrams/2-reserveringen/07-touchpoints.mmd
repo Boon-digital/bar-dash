@@ -1,0 +1,49 @@
+flowchart LR
+    subgraph Guest
+        W1["Widget: pick type, date, time"]
+        W2["Widget: enter details and book"]
+        E1["Email: confirmation"]
+        E2["Email: reminder 24h"]
+        C1["Cancel page (token link)"]
+    end
+    subgraph Staff_and_Manager["Staff / Manager"]
+        S1["Today's reservations, mark arrived"]
+        M1["Approve, move, phone or walk-in booking"]
+        M2["Tables & games, opening hours, widget settings"]
+    end
+    subgraph Owner
+        O1["Overview: reservations and occupancy"]
+    end
+
+    LOC[(LOCATION)]
+    RT[(RESOURCE_TYPE)]
+    RS[(RESOURCE)]
+    OH[(OPENING_HOURS)]
+    OE[(OPENING_EXCEPTION)]
+    G[(GUEST)]
+    R[(RESERVATION)]
+    RR[(RESERVATION_RESOURCE)]
+
+    W1 -.-> LOC
+    W1 -.-> RT
+    W1 -.-> OH
+    W1 -.-> OE
+    W1 -.-> RS
+    W1 -.-> RR
+    W2 --> G
+    W2 --> R
+    W2 --> RR
+    E1 -.-> R
+    E2 --> R
+    C1 --> R
+    S1 --> R
+    M1 --> R
+    M1 --> RR
+    M1 --> G
+    M2 --> RT
+    M2 --> RS
+    M2 --> OH
+    M2 --> OE
+    M2 --> LOC
+    O1 -.-> R
+    O1 -.-> RR

@@ -1,0 +1,27 @@
+sequenceDiagram
+    title Calling in sick (MVP · the manager enters it)
+    actor T as Tom (staff)
+    actor M as Manager
+    participant D as Dashboard
+    participant A as Bar Dash (server)
+    actor O as Staff who fit
+
+    T->>M: phone call or WhatsApp "I'm sick" (never ask what is wrong)
+    M->>D: Add absence, Sick, today until Wed 2, Make these shifts open
+    D->>A: ABSENCE type sick (created_by = manager)
+    A->>A: every shift of Tom in that period: user_id empty + SHIFT_CHANGE "released"
+    A-->>D: alert "Tom Bakker is sick, 2 Bar shifts are open" + Find cover
+    M->>D: Find cover
+    M->>O: calls someone who fits
+    O-->>M: "Yes"
+    M->>D: Assign (Email the person I assign on)
+    A-->>O: Email "You work today 12.00 Bar"
+
+    alt Tom is better sooner
+        T->>M: "I'm better"
+        M->>D: end date to today
+        Note over A: released shifts are not given back automatically
+    else Tom is still sick
+        T->>M: "Still sick tomorrow"
+        M->>D: move the end date (Make these shifts open again)
+    end

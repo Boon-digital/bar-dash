@@ -1,0 +1,16 @@
+stateDiagram-v2
+    %% Life of a SHIFT (MVP). "Open" = user_id is empty. Only managers change shifts.
+    [*] --> draft : manager creates (or "Copy last week")
+    draft --> published : "Publish week" (people with shifts get an email)
+    draft --> [*] : manager deletes (drafts are really deleted)
+
+    state published {
+        [*] --> assigned
+        [*] --> open
+        open --> assigned : manager assigns via Find cover (email on by default)
+        assigned --> open : manager adds an absence with "Make these shifts open" / membership disabled
+        assigned --> assigned : manager edits time or person (email on by default)
+    }
+
+    published --> cancelled : manager deletes a published shift (person gets an email)
+    cancelled --> [*]

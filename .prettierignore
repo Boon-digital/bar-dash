@@ -1,0 +1,9 @@
+dist
+package-lock.json
+api/drizzle
+web/src/routeTree.gen.ts
+coverage
+playwright-report
+test-results
+blueprint.md
+diagrams

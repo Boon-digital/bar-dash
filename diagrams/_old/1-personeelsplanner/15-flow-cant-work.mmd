@@ -1,0 +1,19 @@
+sequenceDiagram
+    title Can't make it (not sick, MVP)
+    actor L as Lisa (staff)
+    actor M as Manager
+    participant D as Dashboard
+    participant A as Bar Dash (server)
+
+    L->>M: WhatsApp "I can't make Fri 18.00, I have an exam"
+    alt the manager says yes
+        M-->>L: "OK, I'll find someone"
+        M->>D: Add absence, Can't work, Fri 4 Dec, Make these shifts open
+        D->>A: ABSENCE type cant_work (shift_id, created_by = manager)
+        A->>A: SHIFT.user_id empty + SHIFT_CHANGE "released"
+        Note over L: the shift leaves Lisa's schedule and calendar
+        M->>D: Find cover (see the open shift flow)
+    else the manager says no
+        M-->>L: "Sorry, we are short that night"
+        Note over A: nothing changes in the app
+    end

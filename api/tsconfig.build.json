@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    // The production build uses the compiled shared package (shared/dist) via node_modules
+    "paths": {}
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,134 @@
+# BarDash
+
+The dashboard for a bar: reservations, staff planner, stock and tabs. The plan is in `blueprint.md` and `diagrams/`.
+
+It uses the same stack and base as Miceflow 3.0. So far you can log in, admins can manage users (Team → Users), and there are empty pages for Reservations, Roster and Availability.
+
+## Folders
+
+| Folder    | What                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| `web/`    | The React app (Vite, TanStack Router/Query, shadcn/ui, Tailwind)        |
+| `api/`    | The Express server with Drizzle and Postgres                            |
+| `shared/` | Code that both web and api use (database tables, zod schemas)           |
+| `tests/`  | End-to-end tests with Playwright (a real browser through the whole app) |
+
+The Vitest tests live in a `tests/` folder per package: `web/tests/`, `api/tests/` and `shared/tests/`.
+
+## The first time
+
+You need: Node 24 (`nvm use`) and Docker Desktop.
+
+1. Install the packages and start the database:
+
+   ```sh
+   npm install
+   docker compose up -d
+   npx playwright install chromium   # browser for the e2e tests
+   ```
+
+2. Make the file `api/.env` with your local settings (never commit this file):
+
+   ```sh
+   DATABASE_URL=postgresql://bardash:bardash@localhost:5433/bardash
+   APP_URL=http://localhost:5180
+   # Make your own with: openssl rand -base64 32
+   SESSION_SECRET=
+
+   # "todo" is enough to start the app and log in with a password. See "Google and Microsoft" below
+   GOOGLE_CLIENT_ID=todo
+   GOOGLE_CLIENT_SECRET=todo
+   MICROSOFT_CLIENT_ID=todo
+   MICROSOFT_CLIENT_SECRET=todo
+   ```
+
+3. Make the tables, and add yourself as the first admin:
+
+   ```sh
+   npm run db:migrate
+   npm run user:add -- --email you@example.com --name "Your name" --role admin
+   npm run user:password-link -- --email you@example.com
+   ```
+
+4. Start the app with `npm run dev`, and open the link from step 3 to choose your password. You are logged in right away.
+
+After that you add others in the app itself, via **Team → Users**. As long as Google and Microsoft are not set up, they need a password: open the `⋯` menu next to their name, choose **Create password link** and send them that link yourself.
+
+### Google and Microsoft
+
+Only people in the `users` table can get in, also with Google or Microsoft: we recognise someone by their email address. To make those two buttons work, you need an OAuth app at each of them. Put its id and secret in `api/.env`, and add these callback addresses to it:
+
+- Google Cloud Console → Credentials → the OAuth client → _Authorized redirect URIs_: `http://localhost:5180/api/auth/google/callback`
+- Azure Portal → App registrations → the app → Authentication → _Redirect URIs_: `http://localhost:5180/api/auth/microsoft/callback`
+
+## Every day
+
+```sh
+docker compose up -d   # if the database isn't running yet
+npm run dev            # API on http://localhost:3100, web on http://localhost:5180
+```
+
+Open http://localhost:5180. Vite forwards everything under `/api` to the API. So the browser sees one address and you don't need CORS.
+
+The ports are different from Miceflow's (3000, 5173 and 5432), so both apps can run at the same time.
+
+## Scripts
+
+| Command                      | What it does                                                           |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`                | Start API and web together, with automatic reloading                   |
+| `npm test`                   | All Vitest tests (shared, api, web)                                    |
+| `npm run test:e2e`           | The Playwright tests (starts `npm run dev` itself if it isn't running) |
+| `npm run typecheck`          | Check TypeScript                                                       |
+| `npm run lint`               | Check ESLint and Prettier                                              |
+| `npm run format`             | Format all code neatly (Prettier + ESLint)                             |
+| `npm run build`              | Build everything for production                                        |
+| `npm start`                  | Start the built app (Express serves both API and web on port 3100)     |
+| `npm run db:generate`        | Make a new migration after a change in `shared/src/db/` (see Database) |
+| `npm run db:migrate`         | Run new migrations on your local database                              |
+| `npm run db:reset`           | Empty the local database and run all migrations again                  |
+| `npm run user:add`           | Add a user from the command line                                       |
+| `npm run user:password-link` | Make a one-time link to choose a password (valid for 3 days)           |
+
+## Database
+
+Postgres runs in Docker. Connect with TablePlus (or another tool):
+
+| Field    | Value       |
+| -------- | ----------- |
+| Host     | `localhost` |
+| Port     | `5433`      |
+| User     | `bardash`   |
+| Password | `bardash`   |
+| Database | `bardash`   |
+
+The Vitest tests use a separate database, `bardash_test`. That way they never touch your local data. The Playwright tests use the app itself, so they add a test admin (`e2e-admin@bardash.test`) to your local database.
+
+### Add a table or column
+
+1. Change or add a table in `shared/src/db/`. Always use `pgTable` from `columns.ts`: in code a column is called `createdAt`, in the database `created_at`
+2. `npm run db:generate`: Drizzle compares the tables with the migrations and writes a new migration in `api/drizzle/`. Read through the SQL
+3. `npm run db:migrate`: runs the new migration on your local database (the tests do that themselves)
+
+## Roles and rights
+
+What each role may do is in one list: `shared/src/permissions.ts`. The code always asks for a right (`roster.view`), never for a role (`admin`).
+
+| Right           | What                  | admin | user |
+| --------------- | --------------------- | ----- | ---- |
+| `reservations`  | See the reservations  | yes   | no   |
+| `roster.view`   | See the roster        | yes   | yes  |
+| `roster.manage` | Change the roster     | yes   | no   |
+| `availability`  | See the availability  | yes   | no   |
+| `users`         | Add and remove people | yes   | no   |
+
+Making something new that not everyone may use? Check the right in two places:
+
+- **API** (the real protection): `router.use(requirePermission('roster.manage'))`, from `api/src/lib/auth.ts`
+- **Web** (only hides what you can't use): `requirePermission(context.user, 'roster.view')` in the `beforeLoad` of a page, or `can(user.role, 'roster.manage')` around a button
+
+## Themes
+
+You choose a theme via your name at the bottom left → **Settings** → **Appearance**, just like light, dark or system. The choice is saved in your browser.
+
+To add or update a theme from [tweakcn](https://tweakcn.com), copy the link to its JSON and run `npm run theme:add -- <link>`. Do **not** use `npx shadcn add <link>`: that overwrites the colours in `index.css`, and then you only have one theme.

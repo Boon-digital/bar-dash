@@ -1,0 +1,27 @@
+sequenceDiagram
+    title Roster in your own calendar (ICS)
+    actor St as Staff member
+    participant W as Web app (role staff)
+    participant A as Bar Dash (server)
+    participant C as Calendar app (Apple / Google / Outlook)
+
+    Note over St: the invite email already has the link
+    St->>W: Schedule, Add to my calendar
+    W->>A: get or create USER.calendar_token
+    A-->>W: webcal://(our domain)/cal/abc123.ics
+    St->>C: Subscribe in Calendar (one tap on iPhone, paste the link in Google)
+    loop every refresh (Apple within an hour, Google up to 24 h)
+        C->>A: GET /cal/abc123.ics (no login, the token is the key)
+        A->>A: own published shifts (4 weeks back to the future) + time off
+        A-->>C: VEVENT per shift (UID = SHIFT.id, LAST-MODIFIED = updated_at)
+    end
+    Note over C: cancelled shifts are left out, so they disappear
+    opt link shared by accident
+        St->>W: Reset link
+        W->>A: new calendar_token
+        A-->>C: the old link returns nothing
+    end
+    opt Download .ics
+        St->>W: Download .ics
+        A-->>St: one-time file (does not update)
+    end

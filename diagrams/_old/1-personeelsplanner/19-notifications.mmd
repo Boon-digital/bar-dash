@@ -1,0 +1,35 @@
+flowchart LR
+    %% MVP: the app only sends email. No push, no WhatsApp, no in-app inbox, no shift reminders.
+    %% Every email is logged in EMAIL_LOG. S = staff, M = manager.
+    %% Managers and the owner get no planner emails: staff contact them directly, the dashboard shows the rest.
+
+    subgraph A["EMAIL · automatic"]
+        direction TB
+        A1["S · Invite: set password + calendar link"]
+        A2["S · Availability reminder, 24 h before the deadline (if ticked)"]
+        A1 ~~~ A2
+    end
+
+    subgraph B["EMAIL · after a manager action"]
+        direction TB
+        B1["S · Fill in your availability (personal link)"]
+        B2["S · Your schedule for week N is out (only people with shifts)"]
+        B3["S · Shift changed (checkbox, on by default)"]
+        B4["S · Shift cancelled"]
+        B5["S · You work ... (Assign in Find cover)"]
+        B6["S · Open shift, call your manager if you can (optional)"]
+        B7["S · Remind now (availability)"]
+        B1 ~~~ B2 ~~~ B3 ~~~ B4 ~~~ B5 ~~~ B6 ~~~ B7
+    end
+
+    subgraph C["NOT IN THE APP · in person, phone, WhatsApp or email"]
+        direction TB
+        C1["S to M · I'm sick / I'm better / still sick"]
+        C2["S to M · I can't make a shift"]
+        C3["S to M · Can I have time off?"]
+        C4["M to S · Availability link pasted in the team group"]
+        C5["M to S · Calls to find cover"]
+        C1 ~~~ C2 ~~~ C3 ~~~ C4 ~~~ C5
+    end
+
+    A ~~~ B ~~~ C

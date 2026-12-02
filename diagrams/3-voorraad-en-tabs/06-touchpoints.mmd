@@ -1,0 +1,62 @@
+flowchart LR
+    subgraph Staff
+        T0["iPad: unlock with PIN"]
+        T1["Open tab"]
+        T2["Add product to tab"]
+        T3["Cancel tab line"]
+        T4["Close tab"]
+        T5["Report waste"]
+        T6["Count stock"]
+    end
+    subgraph Manager
+        K1["Book in delivery"]
+        K2["Start / complete stock count"]
+        K3["Low-stock warnings"]
+        K4["Menu, categories, recipes, stock items"]
+        K5["iPad: edit grid (manager PIN)"]
+    end
+    subgraph Owner
+        O1["Overview: tab totals, waste, low stock"]
+    end
+
+    ME[(MEMBERSHIP)]
+    TABS[(TAB)]
+    TL[(TAB_LINE)]
+    CAT[(CATEGORY)]
+    PR[(PRODUCT)]
+    RCP[(RECIPE_LINE)]
+    SI[(STOCK_ITEM)]
+    SM[(STOCK_MOVEMENT)]
+    SC[(STOCK_COUNT)]
+    SCL[(STOCK_COUNT_LINE)]
+    RS[(RESOURCE)]
+    R[(RESERVATION)]
+
+    T0 -.-> ME
+    T1 --> TABS
+    T1 -.-> RS
+    T1 -.-> R
+    T2 -.-> CAT
+    T2 -.-> PR
+    T2 -.-> RCP
+    T2 --> TL
+    T2 --> SM
+    T3 --> TL
+    T3 --> SM
+    T4 --> TABS
+    T5 --> SM
+    T6 --> SCL
+    K1 --> SM
+    K2 --> SC
+    K2 --> SM
+    K3 -.-> SI
+    K3 -.-> SM
+    K4 --> CAT
+    K4 --> PR
+    K4 --> RCP
+    K4 --> SI
+    K5 --> PR
+    O1 -.-> TABS
+    O1 -.-> TL
+    O1 -.-> SM
+    O1 -.-> SI

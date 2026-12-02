@@ -1,0 +1,26 @@
+sequenceDiagram
+    title Open shift: the manager finds cover (staff can't claim in the MVP)
+    actor M as Manager
+    participant D as Dashboard
+    participant A as Bar Dash (server)
+    actor S1 as Sanne (staff)
+    actor S2 as Mehmet (staff)
+
+    M->>D: Find cover on Tue 1 Dec 12.00 Bar
+    D->>A: who fits?
+    Note over A: fits = can work Bar (MEMBERSHIP_POSITION),<br/>available (AVAILABILITY), not absent (ABSENCE),<br/>no overlapping SHIFT
+    A-->>D: "Can work Bar and are free · 2" and "Not possible · 4" with the reason
+    alt someone says yes on the phone
+        M->>S1: Call (USER.phone)
+        S1-->>M: "Yes, I'll come"
+        M->>D: Assign Sanne ("Email the person I assign" on)
+        D->>A: SHIFT.user_id = Sanne + SHIFT_CHANGE "assigned"
+        A-->>S1: Email "You work Tue 1 Dec 12.00 Bar" (in her calendar on next refresh)
+    else nobody picks up
+        M->>D: Email 2 people
+        A-->>S1: Email "Open shift Tue 12.00 Bar. Can you work? Call Mark."
+        A-->>S2: same email
+        S2->>M: calls back
+        M->>D: Assign Mehmet
+        A-->>S2: Email "You work Tue 1 Dec 12.00 Bar"
+    end

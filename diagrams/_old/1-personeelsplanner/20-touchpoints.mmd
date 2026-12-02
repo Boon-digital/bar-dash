@@ -1,0 +1,81 @@
+flowchart LR
+    subgraph Staff["Staff (same web app, role staff, desktop or phone)"]
+        P1["Schedule: own shifts + team, read-only"]
+        P2["Availability: week + weekly pattern"]
+        P3["Add to my calendar: link, download, reset"]
+        P4["Calendar app (ICS feed)"]
+        P5["Personal link in the email (logs in)"]
+    end
+    subgraph Manager["Manager (dashboard)"]
+        M1["Schedule editor (drafts, copy week)"]
+        M2["Publish week / changes with email"]
+        M3["Send availability link + answers"]
+        M4["Availability of a person"]
+        M5["Add absence: sick, time off, can't work, no-show"]
+        M6["Find cover: call + assign"]
+        M7["Opening hours and closed days"]
+    end
+    subgraph Owner["Owner (dashboard)"]
+        O1["Organization, locations, positions"]
+        O2["Invite users, role + positions"]
+        O3["Planner overview"]
+    end
+
+    US[(USER)]
+    ME[(MEMBERSHIP)]
+    MP[(MEMBERSHIP_POSITION)]
+    PO[(POSITION)]
+    SH[(SHIFT)]
+    SC[(SHIFT_CHANGE)]
+    AV[(AVAILABILITY)]
+    AR[(AVAILABILITY_REQUEST)]
+    AS[(AVAILABILITY_RESPONSE)]
+    AB[(ABSENCE)]
+    EL[(EMAIL_LOG)]
+    OH[(OPENING_HOURS)]
+    OE[(OPENING_EXCEPTION)]
+
+    P1 -.-> SH
+    P2 --> AV
+    P2 --> AS
+    P2 -.-> SH
+    P3 --> US
+    P4 -.-> US
+    P4 -.-> SH
+    P4 -.-> AB
+    P5 --> AS
+
+    M1 --> SH
+    M1 -.-> PO
+    M1 -.-> MP
+    M1 -.-> AV
+    M1 -.-> AB
+    M1 -.-> OH
+    M1 -.-> OE
+    M2 --> SH
+    M2 --> SC
+    M2 --> EL
+    M3 --> AR
+    M3 --> AS
+    M3 --> EL
+    M4 --> AV
+    M4 --> AS
+    M5 --> AB
+    M5 --> SH
+    M5 --> SC
+    M6 -.-> MP
+    M6 -.-> AV
+    M6 -.-> AB
+    M6 --> SH
+    M6 --> SC
+    M6 --> EL
+    M7 --> OH
+    M7 --> OE
+
+    O1 --> PO
+    O2 --> US
+    O2 --> ME
+    O2 --> MP
+    O2 --> EL
+    O3 -.-> SH
+    O3 -.-> AB

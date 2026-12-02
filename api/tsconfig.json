@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // In development and tests we use the TypeScript source of shared directly (no build step needed)
+    "paths": {
+      "@bardash/shared": ["../shared/src/index.ts"]
+    }
+  },
+  "include": ["src", "scripts", "tests", "drizzle.config.ts", "vitest.config.ts"]
+}

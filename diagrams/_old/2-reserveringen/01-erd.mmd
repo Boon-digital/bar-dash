@@ -1,0 +1,127 @@
+erDiagram
+    %% Phase 2 · Reservations
+    %% Tables from phase 1 are shown short (only the fields this phase uses).
+    %% Fields marked "NEW in phase 2" are added to an existing table in this phase.
+
+    %% ---------- From phase 1 ----------
+    ORGANIZATION ||--o{ LOCATION : owns
+    ORGANIZATION ||--o{ GUEST : knows
+    LOCATION ||--o{ OPENING_HOURS : "open during"
+    LOCATION ||--o{ OPENING_EXCEPTION : has
+
+    %% ---------- Reservations ----------
+    LOCATION ||--o{ RESOURCE_TYPE : offers
+    RESOURCE_TYPE ||--o{ RESOURCE : contains
+    RESOURCE_TYPE |o--o{ OPENING_HOURS : "own hours (optional)"
+    RESOURCE_TYPE |o--o{ OPENING_EXCEPTION : "limited to"
+    LOCATION ||--o{ RESERVATION : receives
+    GUEST |o--o{ RESERVATION : makes
+    RESOURCE_TYPE ||--o{ RESERVATION : "booked as"
+    RESERVATION ||--o{ RESERVATION_RESOURCE : "assigned to"
+    RESOURCE ||--o{ RESERVATION_RESOURCE : "used in"
+    USER |o--o{ RESERVATION : "creates (phone / walk-in)"
+
+    %% ======================================================
+    ORGANIZATION {
+        uuid id PK
+        string name
+    }
+
+    USER {
+        uuid id PK
+        string name
+    }
+
+    LOCATION {
+        uuid id PK
+        uuid organization_id FK
+        string name
+        string address
+        string timezone "e.g. Europe/Amsterdam"
+        string phone "NEW in phase 2: shown in widget and emails"
+        string email "NEW in phase 2: reply-to for guest emails"
+        string logo_url "NEW in phase 2"
+        string widget_key UK "NEW in phase 2: public key to embed the widget"
+        string widget_color "NEW in phase 2: button color in the widget"
+        int booking_window_days "NEW in phase 2: book up to X days ahead"
+        int min_notice_min "NEW in phase 2: last booking X min before start"
+        int cancel_deadline_hours "NEW in phase 2: guest can cancel until X h before"
+    }
+
+    GUEST {
+        uuid id PK
+        uuid organization_id FK
+        string name
+        string email "used to recognise returning guests"
+        string phone
+        text notes
+        datetime anonymized_at "GDPR: set when personal data is wiped"
+        datetime created_at
+    }
+
+    RESOURCE_TYPE {
+        uuid id PK
+        uuid location_id FK
+        string name "Dining table / Pool table / Darts / Karaoke room"
+        string icon "lucide icon name"
+        string booking_mode "per_person / per_resource"
+        int default_duration_min
+        int slot_interval_min "15 / 30 / 60"
+        int min_party_size
+        int max_party_size
+        int approval_threshold "party size above this needs manager approval"
+        boolean active
+    }
+
+    RESOURCE {
+        uuid id PK
+        uuid resource_type_id FK
+        string name "Table 4 / Pool table 1"
+        int min_capacity
+        int max_capacity
+        boolean combinable "can be joined with other resources"
+        boolean active "never deleted, only switched off"
+    }
+
+    OPENING_HOURS {
+        uuid id PK
+        uuid location_id FK "from phase 1"
+        uuid resource_type_id FK "NEW in phase 2: null = whole location"
+        int day_of_week "0 = Mon ... 6 = Sun"
+        time open_time
+        time close_time "earlier than open_time = next day"
+    }
+
+    OPENING_EXCEPTION {
+        uuid id PK
+        uuid location_id FK
+        uuid resource_type_id FK "NEW in phase 2: null = whole location"
+        date exception_date
+        boolean is_closed
+        time open_time "used when not closed"
+        time close_time
+        string reason "Christmas / private party / tournament"
+    }
+
+    RESERVATION {
+        uuid id PK
+        uuid location_id FK
+        uuid guest_id FK "null for anonymous walk-in"
+        uuid resource_type_id FK
+        int party_size
+        datetime starts_at
+        datetime ends_at
+        string status "requested / confirmed / declined / arrived / completed / cancelled / no_show"
+        string source "widget / phone / walk_in"
+        string cancel_token UK "secret link for the guest"
+        text notes
+        datetime reminder_sent_at
+        uuid created_by FK "null when booked via widget"
+        datetime created_at
+    }
+
+    RESERVATION_RESOURCE {
+        uuid id PK
+        uuid reservation_id FK
+        uuid resource_id FK
+    }

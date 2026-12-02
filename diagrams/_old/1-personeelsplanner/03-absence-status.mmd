@@ -1,0 +1,16 @@
+stateDiagram-v2
+    %% ABSENCE has no status field in the MVP: no requests, no approval.
+    %% Staff tell the manager (in person, phone, WhatsApp or email); only a manager adds, edits or deletes.
+    %% Upcoming / current / past simply follow from the dates.
+    [*] --> upcoming : manager adds it (starts later, e.g. time off)
+    [*] --> current : manager adds it (starts today, e.g. sick)
+    upcoming --> current : start date is reached
+    current --> current : manager changes the end date (better sooner, still sick)
+    current --> past : end date has passed
+    upcoming --> [*] : manager deletes it (plans changed)
+    past --> [*]
+    note right of current
+        On save, "Make these shifts open"
+        releases the person's shifts in the period.
+        Shifts are never given back automatically.
+    end note

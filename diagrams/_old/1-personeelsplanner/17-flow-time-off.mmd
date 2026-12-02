@@ -1,0 +1,26 @@
+sequenceDiagram
+    title Time off (MVP · asked in person, entered by the manager)
+    actor L as Lisa (staff)
+    actor M as Manager
+    participant D as Dashboard
+    participant A as Bar Dash (server)
+    participant C as Lisa's calendar
+
+    L->>M: "Can I have 22 to 28 Dec off?" (in person, WhatsApp or email)
+    M->>D: checks the planner for that week
+    alt yes
+        M-->>L: "Yes"
+        M->>D: Add absence, Time off, 22 to 28 Dec, reason Holiday
+        D->>A: read Lisa's shifts in that period
+        A-->>D: "Shifts in this period · 1 · becomes open"
+        M->>D: Add absence (Make these shifts open is on)
+        D->>A: ABSENCE type time_off + SHIFT released + SHIFT_CHANGE
+        C->>A: next refresh
+        A-->>C: all-day "Time off" event, the shift is gone
+    else no
+        M-->>L: "Sorry, that week is too busy"
+    end
+    opt Lisa changes her mind
+        L->>M: "I don't need it anymore"
+        M->>D: delete the absence (shifts are not given back automatically)
+    end

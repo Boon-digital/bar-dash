@@ -1,0 +1,26 @@
+[
+  {
+    "name": "supabase",
+    "label": "Kiwi"
+  },
+  {
+    "name": "claude",
+    "label": "Apricot"
+  },
+  {
+    "name": "darkmatter",
+    "label": "Tangerine"
+  },
+  {
+    "name": "light-green",
+    "label": "Lime"
+  },
+  {
+    "name": "lara",
+    "label": "Cherry"
+  },
+  {
+    "name": "sakura",
+    "label": "Raspberry"
+  }
+]

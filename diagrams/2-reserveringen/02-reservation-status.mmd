@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> requested : party size above approval_threshold
+    [*] --> confirmed : otherwise (auto)
+    requested --> confirmed : manager approves
+    requested --> declined : manager declines
+    confirmed --> arrived : staff marks arrival
+    confirmed --> cancelled : guest (link) or staff
+    confirmed --> no_show : staff
+    arrived --> completed
+    declined --> [*]
+    cancelled --> [*]
+    no_show --> [*]
+    completed --> [*]

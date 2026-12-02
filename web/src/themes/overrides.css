@@ -1,0 +1,167 @@
+/* Our own changes to the generated themes. They live here and not in the theme files,
+   because `npm run theme:add` overwrites those. Loaded after the themes, so these win.
+   Each theme sets its dark colours with `.dark` in the selector, which is more specific than the light rule here.
+   So a change that counts in both modes is written twice: once in the light block, once in the dark block.
+   The numbers after a colour are its contrast: text needs 4.5:1, borders and focus rings 3:1.
+   The themes go by their tweakcn names here (data-theme). The names people see, fruits, are the labels in
+   themes.json: changing the name itself would reset everyone's stored choice to the default theme */
+
+/* Fonts that replace the ones the theme came with (see Supabase and Darkmatter below) */
+@import '@fontsource-variable/noto-sans';
+@import '@fontsource-variable/space-grotesk';
+
+/* Supabase (shown as Kiwi), made as consistent as the Claude theme: every shade has one job, in a clear order */
+[data-theme='supabase'] {
+  --font-sans: 'Noto Sans Variable', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --sidebar: oklch(0.9702 0 0); /* #f5f5f5 (background #fcfcfc, hover #ededed) */
+  /* A panel is white on the off-white page, so it reads as a sheet on top (it was the page colour) */
+  --popover: oklch(1 0 0);
+  /* Text in a panel as dark as on the page. It was grey, lighter than the labels: the order was the wrong way round */
+  --popover-foreground: oklch(0.2046 0 0); /* the same as --foreground */
+  /* Labels clearly lighter than the values (they were almost as dark), and still easy to read: 5.2:1 */
+  --muted-foreground: oklch(0.53 0 0);
+  /* Input borders darker than the divider lines (--border), so fields stand out more than lines: 1.8:1, like Claude.
+     They were lighter than the lines, almost invisible (1.05:1) */
+  --input: oklch(0.8 0 0);
+  /* The focus ring a deeper green than the button, so it shows on white: 3.6:1 (was 1.5:1). The button keeps its
+     bright green: its dark text is easy to read on it */
+  --ring: oklch(0.6 0.13 160);
+  --sidebar-ring: oklch(0.6 0.13 160);
+}
+
+.dark [data-theme='supabase'],
+[data-theme='supabase'].dark {
+  --font-sans: 'Noto Sans Variable', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --sidebar: oklch(0.2046 0 0); /* #171717, the same as --card (background #121212) */
+  /* The theme's red is so dark that red text (errors, Delete) barely shows on the dark background.
+     This is the red of the Claude dark theme, with white text on it */
+  --destructive: oklch(0.6368 0.2078 25.3313);
+  --destructive-foreground: oklch(1 0 0);
+  /* Plain grey text like every other grey in this theme (it had a hint of blue), and as bright in a panel as on the
+     page (it was greyer there, about as grey as the labels) */
+  --foreground: oklch(0.93 0 0);
+  --card-foreground: oklch(0.93 0 0);
+  --popover-foreground: oklch(0.93 0 0);
+  /* Input borders lighter than the panel (they were the same colour, so a field had no visible edge): 1.8:1 */
+  --input: oklch(0.42 0 0);
+  /* One green for the button and the focus ring (they were two: 0.44 and 0.80). A bit lighter than the old button,
+     so it shows on the dark page (3.3:1), with its light text still easy to read on it (4.5:1) */
+  --primary: oklch(0.5 0.11 157);
+  --ring: oklch(0.5 0.11 157);
+  --sidebar-primary: oklch(0.5 0.11 157);
+  --sidebar-ring: oklch(0.5 0.11 157);
+}
+
+/* Light Green (shown as Lime) */
+[data-theme='light-green'] {
+  /* The darker off-white on the sidebar and white on the page (the theme has them the other way round), so the
+     sidebar stands apart from the page. Dark mode: see below */
+  --background: oklch(1 0 0);
+  --sidebar: oklch(0.9892 0.0054 117.9205);
+  /* The page you are on, in the sidebar: a light lime, the colour of the button. It was a grey you could not see
+     against the sidebar (1.02:1), now 1.11:1 */
+  --sidebar-accent: oklch(0.95 0.04 128);
+  /* The highlighted item in a menu or dropdown: the same light lime (was a mint you could hardly see, 1.05:1) */
+  --accent: oklch(0.96 0.04 128);
+  /* The focus ring a deeper green than the lime button, so it shows on white: 3.4:1 (was 1.3:1). The button keeps
+     its lime: its black text is easy to read on it */
+  --ring: oklch(0.62 0.17 135);
+  --sidebar-ring: oklch(0.62 0.17 135);
+  /* Input borders darker than the divider lines (they were the same colour): 1.9:1 */
+  --input: oklch(0.8 0.02 256);
+  /* A red that reads well as text on white: 4.8:1 (was 3.8:1). shadcn's standard red */
+  --destructive: oklch(0.577 0.245 27.325);
+}
+
+.dark [data-theme='light-green'],
+[data-theme='light-green'].dark {
+  /* Layers, like the Claude theme, so the page and the sidebar are no longer one colour: the sidebar darkest (set
+     back, like the off-white sidebar in light mode), the page a step lighter, a panel another step. The sidebar
+     keeps the theme's own navy (0.13), nothing gets darker than that; the page and the panels are lighter instead.
+     All the same navy, only lighter or darker. Sidebar against the page 1.08:1, panel 1.12:1 */
+  --background: oklch(0.185 0.04 265);
+  --card: oklch(0.235 0.04 265);
+  --popover: oklch(0.235 0.04 265);
+  /* The theme's red was so dark you could hardly read it (2.4:1). The red of the other dark themes: 5.4:1 */
+  --destructive: oklch(0.6368 0.2078 25.3313);
+  /* Input borders lighter than the lines and the panel (they were the line colour): 1.9:1 against a panel */
+  --input: oklch(0.4 0.04 260);
+}
+
+/* Darkmatter (shown as Tangerine) */
+[data-theme='darkmatter'] {
+  /* A normal (not monospace) font, so long names fit better in tables */
+  --font-sans: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  /* Dark text on the orange button, as in dark mode (white was hard to read on it, 3.1:1): 5.7:1 */
+  --primary-foreground: oklch(0.2101 0.0318 264.6645);
+  --sidebar-primary-foreground: oklch(0.2101 0.0318 264.6645);
+  /* Input borders darker than the divider lines (they were the same colour): 1.9:1 */
+  --input: oklch(0.8 0.006 264);
+  /* A red that reads well as text on white: 4.8:1 (was 3.8:1). shadcn's standard red */
+  --destructive: oklch(0.577 0.245 27.325);
+}
+
+.dark [data-theme='darkmatter'],
+[data-theme='darkmatter'].dark {
+  --font-sans: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  /* A real red: the theme used its teal here, so errors and Delete looked teal. The red of the other dark themes:
+     5.0:1. Dark text on it, like this theme's other buttons */
+  --destructive: oklch(0.6368 0.2078 25.3313);
+  /* Layers, like the Claude theme: the page darkest, the sidebar a step lighter, a panel another step, so you see
+     what lies on what (they were all the same black). Plain grey, like the other greys (the page had a hint of
+     purple). The panel stays a bit apart from the sidebar colour, so the header of a table in a panel (a mix of the
+     two) still differs from its rows */
+  --background: oklch(0.18 0 0);
+  --sidebar: oklch(0.2 0 0);
+  --popover: oklch(0.24 0 0);
+  /* The hover colour of a row, lighter than the panel, so it also shows in a table inside a panel */
+  --muted: oklch(0.29 0 0);
+  /* Lines you can see (1.2:1 against a panel, they were 1.18 against the page) and input borders lighter than the
+     lines: 1.8:1 against a panel */
+  --border: oklch(0.3 0 0);
+  --sidebar-border: oklch(0.3 0 0);
+  --input: oklch(0.4 0 0);
+}
+
+/* Lara (shown as Cherry) */
+[data-theme='lara'] {
+  /* The highlighted item in a menu or dropdown: a calm grey. It was the red of the button, with white text, and red
+     reads as "danger" */
+  --accent: oklch(0.95 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  /* Input borders darker than the divider lines (they were the same colour): 1.8:1 */
+  --input: oklch(0.8 0 0);
+}
+
+.dark [data-theme='lara'],
+[data-theme='lara'].dark {
+  /* The highlighted menu item: grey instead of red, as in light mode */
+  --accent: oklch(0.35 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  /* Labels clearly lighter than the values (they were almost as light): 7.6:1 on the page, 5.8:1 in a panel */
+  --muted-foreground: oklch(0.708 0 0);
+  /* One red: the sidebar and its focus ring used a lighter red than the button */
+  --sidebar-primary: oklch(0.637 0.237 25.331);
+  --sidebar-ring: oklch(0.637 0.237 25.331);
+  /* Input borders lighter than the lines (they were the same colour): 2.0:1 against a panel */
+  --input: oklch(0.45 0 0);
+}
+
+/* Claude (shown as Apricot): the light theme has no real red (it is almost black). This is shadcn's standard red.
+   Dark mode has its own red, and its rule (attribute + .dark) is more specific, so it still wins */
+[data-theme='claude'] {
+  --destructive: oklch(0.577 0.245 27.325);
+}
+
+/* The amber of the BarDash logo instead of the theme's own orange, as in Figma. The same in light and dark mode, so
+   both selectors are here. Dark text on it: 7.2:1 (white would be hard to read, 2.4:1) */
+[data-theme='claude'],
+.dark [data-theme='claude'],
+[data-theme='claude'].dark {
+  --primary: #e8930c;
+  --primary-foreground: #1c1917;
+  --ring: #e8930c;
+  --sidebar-primary: #e8930c;
+  --sidebar-primary-foreground: #1c1917;
+  --sidebar-ring: #e8930c;
+}

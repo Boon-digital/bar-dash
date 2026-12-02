@@ -1,0 +1,31 @@
+sequenceDiagram
+    title Collecting availability for a week (MVP)
+    actor M as Manager
+    participant D as Dashboard
+    participant A as Bar Dash (server)
+    actor St as Staff member
+    participant W as Web app (role staff)
+
+    M->>D: Send availability link (week 51, deadline Sun 6 Dec 23.59)
+    D->>A: AVAILABILITY_REQUEST + one AVAILABILITY_RESPONSE per person (link_token)
+    A-->>St: Email "Fill in your availability for week 51" with a personal link (EMAIL_LOG)
+    opt the manager also uses WhatsApp
+        M->>D: Copy link for WhatsApp
+        M-->>St: pastes it in the team group (general link, normal login)
+    end
+    St->>W: opens the personal link (the token logs in)
+    W->>A: set opened_at, read weekly pattern + date rows (AVAILABILITY)
+    A-->>W: week 51 filled in from the weekly pattern
+    St->>W: Friday to "No", adds a note, Save week 51
+    W->>A: date rows in AVAILABILITY (updated_by = staff) + saved_at
+    A-->>D: "5 of 8 filled in"
+
+    opt someone tells the manager in person
+        St->>M: "I can't on Tuesdays this month"
+        M->>D: Availability of a person, change it, Save
+        D->>A: AVAILABILITY (updated_by = manager), saved_by = manager
+    end
+
+    Note over A: 24 hours before the deadline (if the box was ticked)
+    A-->>St: reminder email to people who did not save yet
+    Note over A: after the deadline answers still count, marked late

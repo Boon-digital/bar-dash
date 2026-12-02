@@ -1,0 +1,283 @@
+erDiagram
+    %% ---------- Tenancy & users ----------
+    ORGANIZATION ||--o{ LOCATION : owns
+    ORGANIZATION ||--o{ MEMBERSHIP : has
+    ORGANIZATION ||--o{ GUEST : knows
+    ORGANIZATION ||--o{ POSITION : defines
+    USER ||--o{ MEMBERSHIP : has
+    LOCATION |o--o{ MEMBERSHIP : "scoped to"
+
+    %% ---------- Reservations ----------
+    LOCATION ||--o{ RESOURCE_TYPE : offers
+    RESOURCE_TYPE ||--o{ RESOURCE : contains
+    RESOURCE_TYPE ||--o{ OPENING_HOURS : "open during"
+    LOCATION ||--o{ OPENING_EXCEPTION : has
+    RESOURCE_TYPE |o--o{ OPENING_EXCEPTION : "limited to"
+    LOCATION ||--o{ RESERVATION : receives
+    GUEST |o--o{ RESERVATION : makes
+    RESOURCE_TYPE ||--o{ RESERVATION : "booked as"
+    RESERVATION ||--o{ RESERVATION_RESOURCE : "assigned to"
+    RESOURCE ||--o{ RESERVATION_RESOURCE : "used in"
+
+    %% ---------- Planner ----------
+    LOCATION ||--o{ SHIFT : schedules
+    POSITION ||--o{ SHIFT : "filled as"
+    USER ||--o{ SHIFT : works
+    USER ||--o{ AVAILABILITY : "standard week"
+    USER ||--o{ AVAILABILITY_EXCEPTION : "unavailable on"
+
+    %% ---------- Stock ----------
+    LOCATION ||--o{ STOCK_ITEM : stocks
+    LOCATION ||--o{ PRODUCT : sells
+    PRODUCT ||--o{ RECIPE_LINE : "made of"
+    STOCK_ITEM ||--o{ RECIPE_LINE : "used in"
+    STOCK_ITEM ||--o{ STOCK_MOVEMENT : "changed by"
+    USER ||--o{ STOCK_MOVEMENT : records
+    LOCATION ||--o{ STOCK_COUNT : holds
+    STOCK_COUNT ||--o{ STOCK_COUNT_LINE : contains
+    STOCK_ITEM ||--o{ STOCK_COUNT_LINE : "counted in"
+    STOCK_COUNT |o--o{ STOCK_MOVEMENT : causes
+
+    %% ---------- Tabs ----------
+    LOCATION ||--o{ TAB : has
+    RESOURCE |o--o{ TAB : "seated at"
+    RESERVATION |o--o{ TAB : "belongs to"
+    USER ||--o{ TAB : opens
+    TAB ||--o{ TAB_LINE : contains
+    PRODUCT ||--o{ TAB_LINE : "ordered as"
+    USER ||--o{ TAB_LINE : adds
+    TAB_LINE |o--o{ STOCK_MOVEMENT : causes
+
+    %% ======================================================
+    ORGANIZATION {
+        uuid id PK
+        string name
+        datetime created_at
+    }
+
+    LOCATION {
+        uuid id PK
+        uuid organization_id FK
+        string name
+        string address
+        string timezone "e.g. Europe/Amsterdam"
+        string widget_key UK "public key to embed the widget"
+        datetime created_at
+    }
+
+    USER {
+        uuid id PK
+        string name
+        string email UK
+        string phone
+        string password_hash
+        datetime created_at
+    }
+
+    MEMBERSHIP {
+        uuid id PK
+        uuid user_id FK
+        uuid organization_id FK
+        uuid location_id FK "null = all locations (owner)"
+        string role "owner / manager / staff"
+        string status "invited / active / disabled"
+        string invite_token UK
+        datetime created_at
+    }
+
+    GUEST {
+        uuid id PK
+        uuid organization_id FK
+        string name
+        string email "used to recognise returning guests"
+        string phone
+        text notes
+        datetime anonymized_at "GDPR: set when personal data is wiped"
+        datetime created_at
+    }
+
+    RESOURCE_TYPE {
+        uuid id PK
+        uuid location_id FK
+        string name "Dining table / Pool table / Darts"
+        string booking_mode "per_person / per_resource"
+        int default_duration_min
+        int slot_interval_min "15 / 30 / 60"
+        int min_party_size
+        int max_party_size
+        int approval_threshold "party size above this needs manager approval"
+        boolean active
+    }
+
+    RESOURCE {
+        uuid id PK
+        uuid resource_type_id FK
+        string name "Table 4 / Pool table 1"
+        int min_capacity
+        int max_capacity
+        boolean combinable "can be joined with other resources"
+        boolean active
+    }
+
+    OPENING_HOURS {
+        uuid id PK
+        uuid resource_type_id FK
+        int day_of_week "0 = Mon ... 6 = Sun"
+        time open_time
+        time close_time "earlier than open_time = next day"
+    }
+
+    OPENING_EXCEPTION {
+        uuid id PK
+        uuid location_id FK
+        uuid resource_type_id FK "null = whole location"
+        date exception_date
+        boolean is_closed
+        time open_time "used when not closed"
+        time close_time
+        string reason "Christmas / private party / tournament"
+    }
+
+    RESERVATION {
+        uuid id PK
+        uuid location_id FK
+        uuid guest_id FK "null for anonymous walk-in"
+        uuid resource_type_id FK
+        int party_size
+        datetime starts_at
+        datetime ends_at
+        string status "requested / confirmed / declined / arrived / completed / cancelled / no_show"
+        string source "widget / phone / walk_in"
+        string cancel_token UK "secret link for the guest"
+        text notes
+        datetime reminder_sent_at
+        uuid created_by FK "null when booked via widget"
+        datetime created_at
+    }
+
+    RESERVATION_RESOURCE {
+        uuid id PK
+        uuid reservation_id FK
+        uuid resource_id FK
+    }
+
+    POSITION {
+        uuid id PK
+        uuid organization_id FK
+        string name "Bar / Floor / Kitchen"
+        string color
+    }
+
+    SHIFT {
+        uuid id PK
+        uuid location_id FK
+        uuid position_id FK
+        uuid user_id FK "the person who works, never empty"
+        datetime starts_at
+        datetime ends_at
+        string status "draft / published"
+        text notes
+        uuid created_by FK
+    }
+
+    AVAILABILITY {
+        uuid id PK
+        uuid user_id FK
+        int day_of_week "0 = Mon ... 6 = Sun, no row = available all day"
+        boolean is_available "false = not available that day"
+        time start_time "empty = all day"
+        time end_time "empty = all day, earlier than start_time = next day"
+    }
+
+    AVAILABILITY_EXCEPTION {
+        uuid id PK
+        uuid user_id FK
+        date start_date "always unavailable, whole days"
+        date end_date
+        string reason "Sick / Holiday / School / Personal / Other, can be empty"
+        text note "optional, only managers see it"
+        uuid created_by FK "the manager who entered it"
+        datetime created_at
+    }
+
+    STOCK_ITEM {
+        uuid id PK
+        uuid location_id FK
+        string name "Gin / Tonic / Beer keg"
+        string unit "ml / g / pcs (base unit)"
+        decimal minimum_quantity "low-stock warning below this"
+        decimal cost_per_unit "purchase price per base unit"
+        boolean active
+    }
+
+    PRODUCT {
+        uuid id PK
+        uuid location_id FK
+        string name "Gin-tonic / Beer / Pool per hour"
+        string category "Beer / Wine / Soft drinks / Games"
+        decimal price
+        boolean active
+    }
+
+    RECIPE_LINE {
+        uuid id PK
+        uuid product_id FK
+        uuid stock_item_id FK
+        decimal quantity "in the stock item's base unit"
+    }
+
+    STOCK_MOVEMENT {
+        uuid id PK
+        uuid stock_item_id FK
+        string type "delivery / sale / sale_reversal / waste / count_adjustment / correction"
+        decimal quantity "positive = in, negative = out"
+        uuid user_id FK
+        uuid tab_line_id FK "set for sale / sale_reversal"
+        uuid stock_count_id FK "set for count_adjustment"
+        string note "e.g. bottle broken"
+        datetime created_at
+    }
+
+    STOCK_COUNT {
+        uuid id PK
+        uuid location_id FK
+        string status "open / completed"
+        uuid started_by FK
+        datetime started_at
+        datetime completed_at
+    }
+
+    STOCK_COUNT_LINE {
+        uuid id PK
+        uuid stock_count_id FK
+        uuid stock_item_id FK
+        decimal expected_quantity "snapshot: sum of movements"
+        decimal counted_quantity
+    }
+
+    TAB {
+        uuid id PK
+        uuid location_id FK
+        string name "Jan / Group at pool 2"
+        uuid resource_id FK "optional"
+        uuid reservation_id FK "optional"
+        string status "open / closed / cancelled"
+        uuid opened_by FK
+        uuid closed_by FK
+        datetime opened_at
+        datetime closed_at
+    }
+
+    TAB_LINE {
+        uuid id PK
+        uuid tab_id FK
+        uuid product_id FK
+        int quantity
+        decimal price_per_unit "copied from PRODUCT at time of adding"
+        string status "active / cancelled"
+        uuid added_by FK
+        datetime added_at
+        uuid cancelled_by FK
+        string cancel_reason
+        datetime cancelled_at
+    }
