@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
+import { errorMessage } from '@/lib/api'
 
 interface Props<T extends FieldValues, O> {
   form: UseFormReturn<T, unknown, O>
@@ -22,6 +24,7 @@ export function RecordForm<T extends FieldValues, O>({
   onDirtyChange,
   children,
 }: Props<T, O>) {
+  const { t } = useTranslation()
   const isDirty = form.formState.isDirty
 
   useEffect(() => {
@@ -35,7 +38,7 @@ export function RecordForm<T extends FieldValues, O>({
     try {
       await onSubmit(values)
     } catch (error) {
-      form.setError('root', { message: error instanceof Error ? error.message : 'Something went wrong' })
+      form.setError('root', { message: errorMessage(error) })
     }
   }
 
@@ -50,10 +53,10 @@ export function RecordForm<T extends FieldValues, O>({
           <FieldError className="mr-auto">{form.formState.errors.root.message}</FieldError>
         )}
         <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button type="submit" disabled={form.formState.isSubmitting}>
-          Save
+          {t('common.save')}
         </Button>
       </div>
     </form>

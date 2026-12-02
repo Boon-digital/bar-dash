@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
 // For a panel that is loading: a few lines with a name and a value
-export function DetailSkeleton({ fields = 6, label = 'Loading' }: { fields?: number; label?: string }) {
+export function DetailSkeleton({ fields = 6, label }: { fields?: number; label: string }) {
   return (
     <div className="flex flex-col divide-y p-4" aria-busy="true" aria-label={label}>
       {Array.from({ length: fields }, (_, i) => (

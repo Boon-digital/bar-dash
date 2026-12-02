@@ -152,16 +152,3 @@
 [data-theme='claude'] {
   --destructive: oklch(0.577 0.245 27.325);
 }
-
-/* The amber of the BarDash logo instead of the theme's own orange, as in Figma. The same in light and dark mode, so
-   both selectors are here. Dark text on it: 7.2:1 (white would be hard to read, 2.4:1) */
-[data-theme='claude'],
-.dark [data-theme='claude'],
-[data-theme='claude'].dark {
-  --primary: #e8930c;
-  --primary-foreground: #1c1917;
-  --ring: #e8930c;
-  --sidebar-primary: #e8930c;
-  --sidebar-primary-foreground: #1c1917;
-  --sidebar-ring: #e8930c;
-}

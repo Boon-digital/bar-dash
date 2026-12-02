@@ -1,25 +1,24 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Check, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { modes, useTheme, type Mode } from '@/lib/theme'
 import { themes } from '@/themes'
+import { SectionTitle } from './SectionTitle'
 
-const modeOptions: Record<Mode, { label: string; icon: LucideIcon }> = {
-  light: { label: 'Light', icon: Sun },
-  dark: { label: 'Dark', icon: Moon },
-  system: { label: 'System', icon: Monitor },
-}
+const modeIcons: Record<Mode, LucideIcon> = { light: Sun, dark: Moon, system: Monitor }
 
 // Changes apply straight away, so there is no save button
 export function AppearanceSettings() {
+  const { t } = useTranslation()
   const { theme, setTheme, mode, setMode } = useTheme()
 
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <SectionTitle title="Color mode" description="System follows the setting of your computer." />
+        <SectionTitle title={t('settings.mode.title')} description={t('settings.mode.description')} />
         <RadioGroup
-          aria-label="Color mode"
+          aria-label={t('settings.mode.title')}
           value={mode}
           onValueChange={(value) => {
             const next = modes.find((m) => m === value)
@@ -29,7 +28,7 @@ export function AppearanceSettings() {
           className="grid grid-cols-3 gap-2"
         >
           {modes.map((m) => {
-            const { label, icon: Icon } = modeOptions[m]
+            const Icon = modeIcons[m]
 
             return (
               <Radio.Root
@@ -38,7 +37,7 @@ export function AppearanceSettings() {
                 className="flex flex-col items-center gap-1.5 rounded-lg border p-3 text-sm outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 data-checked:border-primary data-checked:bg-accent"
               >
                 <Icon className="size-5" />
-                {label}
+                {t(`settings.mode.${m}`)}
               </Radio.Root>
             )
           })}
@@ -46,9 +45,9 @@ export function AppearanceSettings() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <SectionTitle title="Theme" description="The colours, font and corners of the app." />
+        <SectionTitle title={t('settings.theme.title')} description={t('settings.theme.description')} />
         <RadioGroup<string>
-          aria-label="Theme"
+          aria-label={t('settings.theme.title')}
           value={theme}
           onValueChange={setTheme}
           className="grid grid-cols-3 gap-2 sm:gap-4"
@@ -73,15 +72,6 @@ export function AppearanceSettings() {
           ))}
         </RadioGroup>
       </section>
-    </div>
-  )
-}
-
-function SectionTitle({ title, description }: { title: string; description: string }) {
-  return (
-    <div>
-      <h3 className="font-medium">{title}</h3>
-      <p className="text-sm text-muted-foreground">{description}</p>
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { AppShellSkeleton } from '@/components/layout/AppShellSkeleton'
 import { settingsSections, type SettingsSection } from '@/features/settings/SettingsDialog'
 import { ApiError } from '@/lib/api'
 import { currentUserQuery } from '@/lib/auth'
+import { applyLanguage } from '@/lib/i18n'
 
 // ?settings=appearance opens Settings on every page, so you can link to it and it stays open after reloading
 const searchSchema = z.object({
@@ -20,7 +21,11 @@ export const Route = createFileRoute('/_app')({
     try {
       // Pages below can read the user with Route.useRouteContext()
       // ensureQueryData uses the tanstack query to see if we have the data but we basicly just call currentUserQuery
-      return { user: await context.queryClient.ensureQueryData(currentUserQuery) }
+      const user = await context.queryClient.ensureQueryData(currentUserQuery)
+      // Before the page is drawn, so you never see a flash of the wrong language
+      await applyLanguage(user.language)
+
+      return { user }
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) throw redirect({ to: '/login' })
 

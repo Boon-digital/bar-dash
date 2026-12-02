@@ -1,5 +1,7 @@
 import { Link, useRouterState, type LinkProps } from '@tanstack/react-router'
+import type { ParseKeys } from 'i18next'
 import { CalendarCheck, CalendarClock, CalendarDays, Users, type LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { can, type Permission, type User } from '@bardash/shared'
 import { BarDashLogo } from './BarDashLogo'
 import {
@@ -19,7 +21,8 @@ import {
 import { UserMenu } from './UserMenu'
 
 interface NavItem {
-  title: string
+  // The name of the text in src/locales/
+  title: ParseKeys
   to: NonNullable<LinkProps['to']>
   icon: LucideIcon
   // The right you need to see this item
@@ -27,16 +30,18 @@ interface NavItem {
 }
 
 const mainItems: NavItem[] = [
-  { title: 'Reservations', to: '/reservations', icon: CalendarDays, permission: 'reservations' },
+  { title: 'menu.reservations', to: '/reservations', icon: CalendarDays, permission: 'reservations' },
 ]
 
 const teamItems: NavItem[] = [
-  { title: 'Roster', to: '/roster', icon: CalendarClock, permission: 'roster.view' },
-  { title: 'Availability', to: '/availability', icon: CalendarCheck, permission: 'availability' },
-  { title: 'Users', to: '/users', icon: Users, permission: 'users' },
+  { title: 'menu.roster', to: '/roster', icon: CalendarClock, permission: 'roster.view' },
+  { title: 'menu.availability', to: '/availability', icon: CalendarCheck, permission: 'availability' },
+  { title: 'menu.users', to: '/users', icon: Users, permission: 'users' },
 ]
 
 export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSettings: () => void }) {
+  const { t } = useTranslation()
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -54,7 +59,7 @@ export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSetting
 
       <SidebarContent>
         <NavGroup items={mainItems} user={user} />
-        <NavGroup label="Team" items={teamItems} user={user} />
+        <NavGroup label={t('menu.team')} items={teamItems} user={user} />
       </SidebarContent>
 
       <SidebarFooter>
@@ -65,6 +70,7 @@ export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSetting
 }
 
 function NavGroup({ label, items, user }: { label?: string; items: NavItem[]; user: User }) {
+  const { t } = useTranslation()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { isMobile, setOpenMobile } = useSidebar()
   const allowedItems = items.filter((item) => can(user.role, item.permission))
@@ -84,10 +90,10 @@ function NavGroup({ label, items, user }: { label?: string; items: NavItem[]; us
               <SidebarMenuButton
                 render={<Link to={item.to} onClick={() => isMobile && setOpenMobile(false)} />}
                 isActive={pathname.startsWith(item.to)}
-                tooltip={item.title}
+                tooltip={t(item.title)}
               >
                 <item.icon />
-                <span>{item.title}</span>
+                <span>{t(item.title)}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}

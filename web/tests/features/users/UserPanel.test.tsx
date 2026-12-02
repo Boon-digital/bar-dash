@@ -15,7 +15,7 @@ const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
   const input = JSON.parse(init.body as string) as Partial<User>
 
   if (input.email === me.email) {
-    const error = { code: 'CONFLICT', message: 'A user with this email already exists' }
+    const error = { code: 'EMAIL_IN_USE', message: 'For developers' }
 
     return Response.json({ error }, { status: 409 })
   }
@@ -60,7 +60,7 @@ describe('UserPanel', () => {
 
     // Back in view mode, with the new name
     expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Copy name' })).toHaveTextContent('Anna Bakker')
+    expect(screen.getByRole('button', { name: 'Copy Name' })).toHaveTextContent('Anna Bakker')
     expect(anna).toMatchObject({ name: 'Anna Bakker', email: 'anna@bardash.test', role: 'admin' })
   })
 

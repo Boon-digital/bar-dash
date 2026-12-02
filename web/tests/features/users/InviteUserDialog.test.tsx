@@ -20,7 +20,7 @@ describe('InviteUserDialog', () => {
     await userEvent.type(screen.getByLabelText('Email'), 'not-an-email')
     await userEvent.click(screen.getByRole('button', { name: 'Invite' }))
 
-    expect(await screen.findByText('Name is required')).toBeInTheDocument()
+    expect(await screen.findByText('Fill in this field')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
     expect(fetch).not.toHaveBeenCalled()
   })
@@ -41,7 +41,7 @@ describe('InviteUserDialog', () => {
   })
 
   it('shows it at the email field when the user already exists', async () => {
-    const conflict = { error: { code: 'CONFLICT', message: 'This user already exists' } }
+    const conflict = { error: { code: 'EMAIL_IN_USE', message: 'For developers' } }
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(conflict, { status: 409 })))
     await openDialog()
 
@@ -49,7 +49,7 @@ describe('InviteUserDialog', () => {
     await userEvent.type(screen.getByLabelText('Name'), 'Anna')
     await userEvent.click(screen.getByRole('button', { name: 'Invite' }))
 
-    expect(await screen.findByText('This user already exists')).toBeInTheDocument()
+    expect(await screen.findByText('A user with this email already exists')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
   })
 })

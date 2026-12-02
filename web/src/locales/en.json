@@ -1,0 +1,204 @@
+{
+  "common": {
+    "actions": "Actions",
+    "cancel": "Cancel",
+    "close": "Close",
+    "edit": "Edit",
+    "loading": "Loading",
+    "notifications": "Notifications",
+    "save": "Save",
+    "tryAgain": "Try again"
+  },
+  "copy": {
+    "button": "Copy",
+    "clickToCopy": "Click to copy",
+    "copied": "Copied",
+    "failed": "Could not copy. Select the text and copy it yourself.",
+    "field": "Copy {{field}}"
+  },
+  "discard": {
+    "title": "Discard changes?",
+    "description": "Your changes are not saved. If you leave now, they are lost.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing"
+  },
+  "menu": {
+    "title": "Menu",
+    "description": "The pages of BarDash",
+    "toggle": "Open or close the menu",
+    "team": "Team",
+    "reservations": "Reservations",
+    "roster": "Roster",
+    "availability": "Availability",
+    "users": "Users",
+    "settings": "Settings",
+    "logOut": "Log out",
+    "logOutFailed": "Logging out failed. Please try again."
+  },
+  "impersonation": {
+    "logInAs": "Log in as {{name}}",
+    "loggedInAs": "You are logged in as",
+    "stop": "Stop",
+    "stopFailed": "Stopping failed. Please try again."
+  },
+  "reservations": {
+    "emptyTitle": "No reservations yet",
+    "emptyDescription": "Reservations will show up here."
+  },
+  "roster": {
+    "emptyTitle": "No shifts yet",
+    "emptyDescription": "The roster will show up here."
+  },
+  "availability": {
+    "emptyTitle": "No availability yet",
+    "emptyDescription": "When everyone can work will show up here."
+  },
+  "roles": {
+    "admin": "Admin",
+    "user": "User"
+  },
+  "users": {
+    "description": "Only people on this list can log in to BarDash.",
+    "loading": "Loading users",
+    "loadFailed": "Could not load users",
+    "you": "(you)",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "lastLoginWith": "Last login with",
+    "never": "Never",
+    "password": "Password",
+    "passwordSet": "Set",
+    "passwordNotSet": "Not set",
+    "added": "Added",
+    "providers": {
+      "google": "Google",
+      "microsoft": "Microsoft",
+      "password": "Password"
+    },
+    "panel": {
+      "title": "User details",
+      "kind": "User",
+      "kindEditing": "Editing user",
+      "loading": "Loading user",
+      "loadFailed": "Could not load this user",
+      "notFoundTitle": "User not found",
+      "notFoundDescription": "Maybe their access was removed.",
+      "neverLoggedIn": "Never logged in",
+      "ownRole": "You cannot change your own role.",
+      "saved": "User saved"
+    },
+    "invite": {
+      "button": "Invite user",
+      "title": "Invite user",
+      "description": "They can log in with Google or Microsoft, using exactly this email address.",
+      "roleDescription": "Admins can do everything. Users can only see the roster.",
+      "submit": "Invite",
+      "done": "{{name}} can now log in"
+    },
+    "passwordLink": {
+      "label": "Password link",
+      "explanation": "A link to choose a new password. You send it yourself.",
+      "create": "Create link",
+      "creating": "Creating the link",
+      "createFailed": "Could not create a link",
+      "title": "Password link for {{name}}",
+      "description": "Send this link to {{name}} yourself, for example by email. Anyone with the link can choose the password, so only send it to them.",
+      "currentKeepsWorking": "Their current password keeps working until they choose a new one.",
+      "copied": "Link copied",
+      "validUntil": "Works once, until {{date}}."
+    },
+    "remove": {
+      "label": "Remove access",
+      "explanation": "They can no longer log in. You can invite them again later.",
+      "button": "Remove",
+      "title": "Remove {{name}}?",
+      "description": "{{email}} can no longer log in. You can invite them again later.",
+      "confirm": "Remove access",
+      "done": "{{name}} can no longer log in"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "sections": {
+      "appearance": "Appearance",
+      "language": "Language"
+    },
+    "mode": {
+      "title": "Color mode",
+      "description": "System follows the setting of your computer.",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "theme": {
+      "title": "Theme",
+      "description": "The colours, font and corners of the app."
+    },
+    "language": {
+      "title": "Language",
+      "description": "Only for you, and on every device where you log in."
+    }
+  },
+  "login": {
+    "description": "Log in with your work account",
+    "google": "Continue with Google",
+    "microsoft": "Continue with Microsoft",
+    "orPassword": "Or with a password",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "errors": {
+      "no-access": {
+        "title": "No access",
+        "description": "This account has not been invited to BarDash. Ask an admin to add you."
+      },
+      "failed": {
+        "title": "Login failed",
+        "description": "Something went wrong while logging in. Please try again."
+      }
+    }
+  },
+  "setPassword": {
+    "title": "Choose a password",
+    "description": "After this you can log in with your email and password",
+    "checking": "Checking the link",
+    "linkFailedTitle": "This link does not work",
+    "linkFailedDescription": "It has expired or was already used. Ask an admin for a new link.",
+    "email": "Email",
+    "newPassword": "New password",
+    "hint": "At least 12 characters. A short sentence works well.",
+    "repeatPassword": "Repeat password",
+    "submit": "Save password and log in"
+  },
+  "validation": {
+    "required": "Fill in this field",
+    "email": "Enter a valid email address",
+    "minLength": "Use at least {{min}} characters",
+    "maxLength": "Use at most {{max}} characters",
+    "passwordsDoNotMatch": "The passwords do not match",
+    "invalid": "This is not valid"
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Something is not filled in correctly",
+    "UNAUTHORIZED": "You are not logged in",
+    "FORBIDDEN": "You are not allowed to do this",
+    "NOT_FOUND": "This does not exist (any more)",
+    "CONFLICT": "This already exists",
+    "LOGIN_INCORRECT": "Email or password is incorrect",
+    "LINK_EXPIRED": "This link has expired or was already used",
+    "EMAIL_IN_USE": "A user with this email already exists",
+    "EMAIL_OF_REMOVED_USER": "This email belongs to a removed user. Invite them again instead",
+    "TOO_MANY_REQUESTS": "Too many failed attempts. Please try again in 15 minutes",
+    "INTERNAL_ERROR": "Something went wrong. Please try again",
+    "SERVICE_UNAVAILABLE": "BarDash is not available right now. Please try again later",
+    "NETWORK_ERROR": "Could not reach BarDash. Check your internet connection",
+    "UNKNOWN_ERROR": "Something went wrong. Please try again"
+  },
+  "pageError": {
+    "title": "This page could not be loaded",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "This page does not exist (any more).",
+    "toStart": "To the start page"
+  }
+}

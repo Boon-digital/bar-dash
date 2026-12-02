@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Pencil, SearchX, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import type { InviteUser, User } from '@bardash/shared'
 import { DetailField, DetailItem } from '@/components/panel/DetailField'
 import { RecordPanel, usePanel } from '@/components/panel/RecordPanel'
@@ -11,7 +12,6 @@ import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import { usersQuery, useUpdateUser } from './api'
-import { providerLabels } from './labels'
 import { RoleBadge } from './RoleBadge'
 import { UserActions } from './UserActions'
 import { UserForm } from './UserForm'
@@ -24,6 +24,7 @@ interface Props {
 
 // The panel on /users/<id>: view a user, edit them, or do something with them (password link, remove)
 export function UserPanel({ id, currentUser, onClose }: Props) {
+  const { t } = useTranslation()
   // The list already has everything about a user, so we look them up in there instead of asking the API again
   const users = useQuery(usersQuery)
   const user = users.data?.find((user) => user.id === id)
@@ -34,15 +35,23 @@ export function UserPanel({ id, currentUser, onClose }: Props) {
 
   if (!user) {
     return (
-      <RecordPanel title="User details" panel={panel}>
+      <RecordPanel title={t('users.panel.title')} panel={panel}>
         {users.isPending ? (
-          <DetailSkeleton label="Loading user" />
+          <DetailSkeleton label={t('users.panel.loading')} />
         ) : (
           <div className="p-4">
             {users.isError ? (
-              <ErrorState title="Could not load this user" error={users.error} onRetry={() => void users.refetch()} />
+              <ErrorState
+                title={t('users.panel.loadFailed')}
+                error={users.error}
+                onRetry={() => void users.refetch()}
+              />
             ) : (
-              <EmptyState icon={SearchX} title="User not found" description="Maybe their access was removed." />
+              <EmptyState
+                icon={SearchX}
+                title={t('users.panel.notFoundTitle')}
+                description={t('users.panel.notFoundDescription')}
+              />
             )}
           </div>
         )}
@@ -54,14 +63,20 @@ export function UserPanel({ id, currentUser, onClose }: Props) {
 
   async function save(values: InviteUser) {
     await updateUser.mutateAsync({ id, ...values })
-    toast.success('User saved')
+    toast.success(t('users.panel.saved'))
     setEditing(false)
   }
 
   if (editing) {
     return (
       // The name stays the title, so you see who you are changing
-      <RecordPanel icon={UserRound} kind="Editing user" title={user.name} confirmClose={dirty} panel={panel}>
+      <RecordPanel
+        icon={UserRound}
+        kind={t('users.panel.kindEditing')}
+        title={user.name}
+        confirmClose={dirty}
+        panel={panel}
+      >
         <UserForm
           user={user}
           isYou={isYou}
@@ -76,12 +91,12 @@ export function UserPanel({ id, currentUser, onClose }: Props) {
   return (
     <RecordPanel
       icon={UserRound}
-      kind="User"
+      kind={t('users.panel.kind')}
       title={user.name}
       actions={
         <Button variant="outline" size="sm" className="cursor-pointer" onClick={() => setEditing(true)}>
           <Pencil />
-          Edit
+          {t('common.edit')}
         </Button>
       }
       panel={panel}
@@ -89,16 +104,18 @@ export function UserPanel({ id, currentUser, onClose }: Props) {
       <div className="flex flex-col gap-8 p-4">
         {/* Name, email and role in the same order as in UserForm, so nothing jumps when you click Edit */}
         <dl className="divide-y">
-          <DetailField label="Name" value={user.name} />
-          <DetailField label="Email" value={user.email} />
-          <DetailItem label="Role">
+          <DetailField label={t('users.name')} value={user.name} />
+          <DetailField label={t('users.email')} value={user.email} />
+          <DetailItem label={t('users.role')}>
             <RoleBadge role={user.role} />
           </DetailItem>
-          <DetailItem label="Last login with">
-            {user.lastProvider ? providerLabels[user.lastProvider] : 'Never logged in'}
+          <DetailItem label={t('users.lastLoginWith')}>
+            {user.lastProvider ? t(`users.providers.${user.lastProvider}`) : t('users.panel.neverLoggedIn')}
           </DetailItem>
-          <DetailItem label="Password">{user.hasPassword ? 'Set' : 'Not set'}</DetailItem>
-          <DetailItem label="Added">{formatDate(user.createdAt)}</DetailItem>
+          <DetailItem label={t('users.password')}>
+            {user.hasPassword ? t('users.passwordSet') : t('users.passwordNotSet')}
+          </DetailItem>
+          <DetailItem label={t('users.added')}>{formatDate(user.createdAt)}</DetailItem>
         </dl>
 
         <UserActions user={user} currentUser={currentUser} onRemoved={onClose} />

@@ -3,6 +3,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { inviteUserSchema, type InviteUser } from '@bardash/shared'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,13 +19,15 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ApiError } from '@/lib/api'
+import { ApiError, errorMessage } from '@/lib/api'
 import { useInviteUser } from './api'
-import { roleOptions } from './labels'
+import { useRoleOptions } from './use-role-options'
 
 const emptyForm: InviteUser = { email: '', name: '', role: 'user' }
 
 export function InviteUserDialog() {
+  const { t } = useTranslation()
+  const roleOptions = useRoleOptions()
   const [open, setOpen] = useState(false)
   const inviteUser = useInviteUser()
   // The same schema as the API uses, so the form shows the same errors before anything is sent
@@ -39,15 +42,12 @@ export function InviteUserDialog() {
   async function onSubmit(values: InviteUser) {
     try {
       const user = await inviteUser.mutateAsync(values)
-      toast.success(`${user.name} can now log in`)
+      toast.success(t('users.invite.done', { name: user.name }))
       handleOpenChange(false)
     } catch (error) {
-      // CONFLICT = this email is already on the list
-      if (error instanceof ApiError && error.code === 'CONFLICT') {
-        form.setError('email', { message: error.message })
-      } else {
-        form.setError('root', { message: error instanceof Error ? error.message : 'Something went wrong' })
-      }
+      // 409 = this email is already on the list: show that at the email
+      const field = error instanceof ApiError && error.status === 409 ? 'email' : 'root'
+      form.setError(field, { message: errorMessage(error) })
     }
   }
 
@@ -55,16 +55,14 @@ export function InviteUserDialog() {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button />}>
         <UserPlus />
-        Invite user
+        {t('users.invite.button')}
       </DialogTrigger>
       <DialogContent>
         {/* noValidate: let our own checks show the errors, not the browser's popups */}
         <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
           <DialogHeader>
-            <DialogTitle>Invite user</DialogTitle>
-            <DialogDescription>
-              They can log in with Google or Microsoft, using exactly this email address.
-            </DialogDescription>
+            <DialogTitle>{t('users.invite.title')}</DialogTitle>
+            <DialogDescription>{t('users.invite.description')}</DialogDescription>
           </DialogHeader>
 
           <FieldGroup>
@@ -73,7 +71,7 @@ export function InviteUserDialog() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="invite-email">Email</FieldLabel>
+                  <FieldLabel htmlFor="invite-email">{t('users.email')}</FieldLabel>
                   <Input
                     {...field}
                     id="invite-email"
@@ -90,7 +88,7 @@ export function InviteUserDialog() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="invite-name">Name</FieldLabel>
+                  <FieldLabel htmlFor="invite-name">{t('users.name')}</FieldLabel>
                   <Input {...field} id="invite-name" autoComplete="off" aria-invalid={fieldState.invalid} />
                   <FieldError errors={[fieldState.error]} />
                 </Field>
@@ -101,7 +99,7 @@ export function InviteUserDialog() {
               control={form.control}
               render={({ field }) => (
                 <Field>
-                  <FieldLabel htmlFor="invite-role">Role</FieldLabel>
+                  <FieldLabel htmlFor="invite-role">{t('users.role')}</FieldLabel>
                   {/* items: so the closed select shows "User", not the raw value "user" */}
                   <Select name={field.name} items={roleOptions} value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger id="invite-role">
@@ -115,7 +113,7 @@ export function InviteUserDialog() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <FieldDescription>Admins can do everything. Users can only see the roster.</FieldDescription>
+                  <FieldDescription>{t('users.invite.roleDescription')}</FieldDescription>
                 </Field>
               )}
             />
@@ -123,9 +121,9 @@ export function InviteUserDialog() {
           </FieldGroup>
 
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button type="button" variant="outline" />}>{t('common.cancel')}</DialogClose>
             <Button type="submit" disabled={form.formState.isSubmitting}>
-              Invite
+              {t('users.invite.submit')}
             </Button>
           </DialogFooter>
         </form>

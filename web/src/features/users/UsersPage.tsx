@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { canImpersonate, type User } from '@bardash/shared'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ErrorState } from '@/components/states/ErrorState'
@@ -7,7 +8,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { formatDate } from '@/lib/format'
 import { usersQuery } from './api'
 import { InviteUserDialog } from './InviteUserDialog'
-import { providerLabels } from './labels'
 import { LogInAsButton } from './LogInAsButton'
 import { RoleBadge } from './RoleBadge'
 
@@ -18,19 +18,16 @@ interface Props {
 }
 
 export function UsersPage({ currentUser, onOpen }: Props) {
+  const { t } = useTranslation()
   const users = useQuery(usersQuery)
 
   return (
     <>
-      <PageHeader
-        title="Users"
-        description="Only people on this list can log in to BarDash."
-        actions={<InviteUserDialog />}
-      />
+      <PageHeader title={t('menu.users')} description={t('users.description')} actions={<InviteUserDialog />} />
       {users.isPending ? (
         <TableSkeleton />
       ) : users.isError ? (
-        <ErrorState title="Could not load users" error={users.error} onRetry={() => void users.refetch()} />
+        <ErrorState title={t('users.loadFailed')} error={users.error} onRetry={() => void users.refetch()} />
       ) : (
         <UsersTable users={users.data} currentUser={currentUser} onOpen={onOpen} />
       )}
@@ -39,6 +36,8 @@ export function UsersPage({ currentUser, onOpen }: Props) {
 }
 
 function UsersTable({ users, currentUser, onOpen }: Props & { users: User[] }) {
+  const { t } = useTranslation()
+
   return (
     // The header has the sidebar color, without a hover color.
     // overflow-hidden so the colored header follows the rounded corners
@@ -46,14 +45,14 @@ function UsersTable({ users, currentUser, onOpen }: Props & { users: User[] }) {
       <Table>
         <TableHeader className="bg-sidebar">
           <TableRow className="hover:bg-transparent">
-            <TableHead>Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead>Last login with</TableHead>
-            <TableHead>Password</TableHead>
-            <TableHead>Added</TableHead>
+            <TableHead>{t('users.name')}</TableHead>
+            <TableHead>{t('users.email')}</TableHead>
+            <TableHead>{t('users.role')}</TableHead>
+            <TableHead>{t('users.lastLoginWith')}</TableHead>
+            <TableHead>{t('users.password')}</TableHead>
+            <TableHead>{t('users.added')}</TableHead>
             <TableHead className="w-12">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t('common.actions')}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -69,7 +68,7 @@ function UsersTable({ users, currentUser, onOpen }: Props & { users: User[] }) {
             >
               <TableCell className="font-medium">
                 {user.name}
-                {user.id === currentUser.id && <span className="ml-2 text-muted-foreground">(you)</span>}
+                {user.id === currentUser.id && <span className="ml-2 text-muted-foreground">{t('users.you')}</span>}
               </TableCell>
               <TableCell>{user.email}</TableCell>
               <TableCell>
@@ -77,12 +76,18 @@ function UsersTable({ users, currentUser, onOpen }: Props & { users: User[] }) {
               </TableCell>
               <TableCell>
                 {user.lastProvider ? (
-                  providerLabels[user.lastProvider]
+                  t(`users.providers.${user.lastProvider}`)
                 ) : (
-                  <span className="text-muted-foreground">Never</span>
+                  <span className="text-muted-foreground">{t('users.never')}</span>
                 )}
               </TableCell>
-              <TableCell>{user.hasPassword ? 'Set' : <span className="text-muted-foreground">Not set</span>}</TableCell>
+              <TableCell>
+                {user.hasPassword ? (
+                  t('users.passwordSet')
+                ) : (
+                  <span className="text-muted-foreground">{t('users.passwordNotSet')}</span>
+                )}
+              </TableCell>
               <TableCell>{formatDate(user.createdAt)}</TableCell>
               {/* stopPropagation: a click or Enter on the eye does not open the row too.
                   py-0: the button is taller than the text, and would make only these rows higher */}
@@ -102,8 +107,10 @@ function UsersTable({ users, currentUser, onOpen }: Props & { users: User[] }) {
 }
 
 function TableSkeleton() {
+  const { t } = useTranslation()
+
   return (
-    <div className="flex flex-col gap-2" aria-busy="true" aria-label="Loading users">
+    <div className="flex flex-col gap-2" aria-busy="true" aria-label={t('users.loading')}>
       {Array.from({ length: 4 }, (_, i) => (
         <Skeleton key={i} className="h-10 w-full" />
       ))}

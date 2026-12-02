@@ -21,6 +21,12 @@ describe('apiFetch', () => {
     expect(error).toMatchObject({ status: 404, code: 'NOT_FOUND', message: 'Contact not found' })
   })
 
+  it('throws NETWORK_ERROR when there is no answer', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+
+    await expect(apiFetch('/api/health')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+  })
+
   it('throws UNKNOWN_ERROR when the response is not in our error format', async () => {
     mockFetch(502, '<html>Bad gateway</html>')
 

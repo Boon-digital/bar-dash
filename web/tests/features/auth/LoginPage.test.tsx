@@ -37,7 +37,7 @@ describe('LoginPage', () => {
   })
 
   it('shows the message when the password is wrong', async () => {
-    const wrong = { error: { code: 'UNAUTHORIZED', message: 'Email or password is incorrect' } }
+    const wrong = { error: { code: 'LOGIN_INCORRECT', message: 'For developers' } }
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(wrong, { status: 401 })))
     const onLoggedIn = vi.fn()
     render(<LoginPage onLoggedIn={onLoggedIn} />)

@@ -1,10 +1,11 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { inviteUserSchema, type InviteUser, type User } from '@bardash/shared'
 import { SelectField, TextField } from '@/components/form/fields'
 import { RecordForm } from '@/components/form/RecordForm'
-import { ApiError } from '@/lib/api'
-import { roleOptions } from './labels'
+import { ApiError, errorMessage } from '@/lib/api'
+import { useRoleOptions } from './use-role-options'
 
 interface Props {
   user: User
@@ -18,6 +19,8 @@ interface Props {
 
 // The edit mode of UserPanel. The same fields and the same checks as when you invite someone
 export function UserForm({ user, isYou, onSubmit, ...props }: Props) {
+  const { t } = useTranslation()
+  const roleOptions = useRoleOptions()
   const form = useForm({
     resolver: zodResolver(inviteUserSchema),
     defaultValues: { name: user.name, email: user.email, role: user.role },
@@ -27,25 +30,25 @@ export function UserForm({ user, isYou, onSubmit, ...props }: Props) {
     try {
       await onSubmit(values)
     } catch (error) {
-      // CONFLICT = someone else already has this email. Anything else shows next to the buttons
-      if (!(error instanceof ApiError) || error.code !== 'CONFLICT') throw error
+      // 409 = someone else already has this email. Anything else shows next to the buttons
+      if (!(error instanceof ApiError) || error.status !== 409) throw error
 
-      form.setError('email', { message: error.message })
+      form.setError('email', { message: errorMessage(error) })
     }
   }
 
   return (
     <RecordForm form={form} onSubmit={submit} {...props}>
       <div className="divide-y">
-        <TextField control={form.control} name="name" label="Name" autoFocus />
-        <TextField control={form.control} name="email" label="Email" type="email" />
+        <TextField control={form.control} name="name" label={t('users.name')} autoFocus />
+        <TextField control={form.control} name="email" label={t('users.email')} type="email" />
         <SelectField
           control={form.control}
           name="role"
-          label="Role"
+          label={t('users.role')}
           options={roleOptions}
           disabled={isYou}
-          description={isYou ? 'You cannot change your own role.' : undefined}
+          description={isYou ? t('users.panel.ownRole') : undefined}
         />
       </div>
     </RecordForm>

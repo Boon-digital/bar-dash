@@ -1,5 +1,6 @@
 import { ChevronsUpDown, LogOut, Settings } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import type { User } from '@bardash/shared'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -7,6 +8,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/c
 import { logout } from '@/lib/auth'
 
 export function UserMenu({ user, onOpenSettings }: { user: User; onOpenSettings: () => void }) {
+  const { t } = useTranslation()
   const { isMobile, setOpenMobile } = useSidebar()
 
   function openSettings() {
@@ -20,7 +22,7 @@ export function UserMenu({ user, onOpenSettings }: { user: User; onOpenSettings:
     try {
       await logout()
     } catch {
-      toast.error('Logging out failed. Please try again.')
+      toast.error(t('menu.logOutFailed'))
     }
   }
 
@@ -45,11 +47,11 @@ export function UserMenu({ user, onOpenSettings }: { user: User; onOpenSettings:
           <DropdownMenuContent side={isMobile ? 'top' : 'right'} align="end" className="min-w-56">
             <DropdownMenuItem onClick={openSettings}>
               <Settings />
-              Settings
+              {t('menu.settings')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut />
-              Log out
+              {t('menu.logOut')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

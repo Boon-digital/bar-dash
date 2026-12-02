@@ -7,6 +7,7 @@ import {
   passwordLoginSchema,
   passwordTokenSchema,
   setPasswordSchema,
+  updateMeSchema,
   type AuthProvider,
   type CurrentUser,
 } from '@bardash/shared'
@@ -14,7 +15,7 @@ import { requireAuth, requirePermission } from '../../lib/auth.ts'
 import { AppError } from '../../lib/errors.ts'
 import { logger } from '../../lib/logger.ts'
 import { SESSION_COOKIE, logIn } from '../../lib/session.ts'
-import { getActiveUser, toUserResponse } from '../users/users.service.ts'
+import { getActiveUser, toUserResponse, updateMe } from '../users/users.service.ts'
 import { findLinkOwner, loginWithPassword, setPasswordWithLink } from './password.service.ts'
 
 export const authRoutes = Router()
@@ -62,6 +63,12 @@ authRoutes.post('/password/set', async (req, res) => {
 authRoutes.get('/me', requireAuth, (req, res) => {
   const me: CurrentUser = { ...toUserResponse(req.user!), impersonating: req.user!.id !== req.realUser!.id }
   res.json(me)
+})
+
+// Everyone may change their own settings, so this needs no permission
+authRoutes.patch('/me', requireAuth, async (req, res) => {
+  const user = await updateMe(req.user!.id, updateMeSchema.parse(req.body))
+  res.json(toUserResponse(user))
 })
 
 // Log in as someone else. We only add who to the session, so the admin can go back without logging in again

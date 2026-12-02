@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { KeyRound, UserX } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import type { User } from '@bardash/shared'
 import {
   AlertDialog,
@@ -14,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { errorMessage } from '@/lib/api'
 import { useCreatePasswordLink, useDeleteUser } from './api'
 import { PasswordLinkDialog } from './PasswordLinkDialog'
 
@@ -25,6 +27,7 @@ interface Props {
 
 // What you can do with a user, at the bottom of their panel
 export function UserActions({ user, currentUser, onRemoved }: Props) {
+  const { t } = useTranslation()
   const deleteUser = useDeleteUser()
   const createPasswordLink = useCreatePasswordLink()
   const [showLink, setShowLink] = useState(false)
@@ -43,43 +46,43 @@ export function UserActions({ user, currentUser, onRemoved }: Props) {
   async function remove() {
     try {
       await deleteUser.mutateAsync(user.id)
-      toast.success(`${user.name} can no longer log in`)
+      toast.success(t('users.remove.done', { name: user.name }))
       onRemoved()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Something went wrong')
+      toast.error(errorMessage(error))
     }
   }
 
   return (
-    <section aria-label="Actions" className="flex flex-col gap-1">
-      <h3 className="text-sm font-medium">Actions</h3>
+    <section aria-label={t('common.actions')} className="flex flex-col gap-1">
+      <h3 className="text-sm font-medium">{t('common.actions')}</h3>
       <div className="divide-y">
-        <ActionRow title="Password link" description="A link to choose a new password. You send it yourself.">
+        <ActionRow title={t('users.passwordLink.label')} description={t('users.passwordLink.explanation')}>
           <Button variant="outline" size="sm" onClick={openPasswordLink}>
             <KeyRound />
-            Create link
+            {t('users.passwordLink.create')}
           </Button>
         </ActionRow>
 
         {/* You cannot remove yourself, so nobody locks themselves out by accident */}
         {user.id !== currentUser.id && (
-          <ActionRow title="Remove access" description="They can no longer log in. You can invite them again later.">
+          <ActionRow title={t('users.remove.label')} description={t('users.remove.explanation')}>
             <AlertDialog>
               <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
                 <UserX />
-                Remove
+                {t('users.remove.button')}
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Remove {user.name}?</AlertDialogTitle>
+                  <AlertDialogTitle>{t('users.remove.title', { name: user.name })}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    {user.email} can no longer log in. You can invite them again later.
+                    {t('users.remove.description', { email: user.email })}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
                   <AlertDialogAction variant="destructive" onClick={() => void remove()}>
-                    Remove access
+                    {t('users.remove.confirm')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

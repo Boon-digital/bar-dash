@@ -28,7 +28,7 @@ export async function loginWithPassword(email: string, password: string) {
   const valid = await verify(user?.passwordHash ?? (await dummyHash), password)
 
   // The same message for every case: unknown email, no password set, or wrong password
-  if (!user?.passwordHash || !valid) throw new AppError('UNAUTHORIZED', 'Email or password is incorrect')
+  if (!user?.passwordHash || !valid) throw new AppError('LOGIN_INCORRECT', 'Email or password is incorrect')
 
   const [loggedIn] = await db
     .update(users)
@@ -62,7 +62,7 @@ export async function createPasswordLink(userId: string) {
   return { url: `${env.APP_URL}/set-password#${token}`, expiresAt }
 }
 
-const linkExpired = () => new AppError('NOT_FOUND', 'This link has expired or was already used')
+const linkExpired = () => new AppError('LINK_EXPIRED', 'This link has expired or was already used')
 
 export async function findLinkOwner(token: string) {
   const [link] = await db

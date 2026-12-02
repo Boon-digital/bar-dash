@@ -3,6 +3,8 @@ import { createdAt, deletedAt, id, pgTable, updatedAt } from './columns.ts'
 
 export const userRoleEnum = pgEnum('user_role', ['admin', 'user'])
 export const authProviderEnum = pgEnum('auth_provider', ['google', 'microsoft', 'password'])
+// Each language has a file with all texts: web/src/locales/
+export const languageEnum = pgEnum('language', ['en', 'nl'])
 
 // Only invited users can log in: we recognise someone by email, not by provider
 export const users = pgTable('users', {
@@ -11,6 +13,8 @@ export const users = pgTable('users', {
   name: text().notNull(),
   role: userRoleEnum().notNull().default('user'),
   lastProvider: authProviderEnum(),
+  // Empty until you choose one in Settings. The app then follows the language of your browser
+  language: languageEnum(),
   // Optional: only for people who log in with a password instead of Google or Microsoft
   passwordHash: text(),
   createdAt: createdAt(),

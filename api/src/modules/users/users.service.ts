@@ -1,5 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm'
-import { passwordTokens, users, type InviteUser, type UpdateUser, type User } from '@bardash/shared'
+import { passwordTokens, users, type InviteUser, type UpdateMe, type UpdateUser, type User } from '@bardash/shared'
 import { db, type DbUser } from '../../db/index.ts'
 import { AppError } from '../../lib/errors.ts'
 import { notDeleted } from '../../lib/soft-delete.ts'
@@ -12,6 +12,7 @@ export function toUserResponse(user: DbUser): User {
     name: user.name,
     role: user.role,
     lastProvider: user.lastProvider,
+    language: user.language,
     // Never the hash itself: the browser only needs to know whether there is one
     hasPassword: user.passwordHash !== null,
     createdAt: user.createdAt.toISOString(),
@@ -33,7 +34,7 @@ export async function inviteUser(input: InviteUser) {
     .from(users)
     .where(eq(users.email, input.email))
 
-  if (existing && !existing.deletedAt) throw new AppError('CONFLICT', 'A user with this email already exists')
+  if (existing && !existing.deletedAt) throw new AppError('EMAIL_IN_USE', 'A user with this email already exists')
 
   if (existing) {
     const [restored] = await db
@@ -74,6 +75,17 @@ export async function updateUser(id: string, input: UpdateUser, currentUser: DbU
   return updated!
 }
 
+// What someone changes about themselves in Settings
+export async function updateMe(id: string, input: UpdateMe) {
+  const [updated] = await db
+    .update(users)
+    .set(input)
+    .where(eq(users.id, id))
+    .returning()
+
+  return updated!
+}
+
 async function checkEmailIsFree(email: string) {
   const [existing] = await db
     .select()
@@ -83,10 +95,9 @@ async function checkEmailIsFree(email: string) {
   if (!existing) return
 
   // Someone who was removed is not in the list any more, but still has their email
-  if (existing.deletedAt)
-    throw new AppError('CONFLICT', 'This email belongs to a removed user. Invite them again instead')
+  if (existing.deletedAt) throw new AppError('EMAIL_OF_REMOVED_USER', 'This email belongs to a removed user')
 
-  throw new AppError('CONFLICT', 'A user with this email already exists')
+  throw new AppError('EMAIL_IN_USE', 'A user with this email already exists')
 }
 
 export async function deleteUser(id: string, currentUser: DbUser) {

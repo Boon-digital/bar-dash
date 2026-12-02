@@ -39,6 +39,7 @@ export function testUser(overrides: Partial<User> = {}): User {
     name: 'Anna de Vries',
     role: 'user',
     lastProvider: 'google',
+    language: null,
     hasPassword: false,
     createdAt: '2026-01-15T09:00:00.000Z',
     ...overrides,

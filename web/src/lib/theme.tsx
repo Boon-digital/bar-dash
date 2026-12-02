@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { defaultTheme, themes } from '@/themes'
+import { read, store } from './storage'
 
 export const modes = ['light', 'dark', 'system'] as const
 export type Mode = (typeof modes)[number]
@@ -58,22 +59,6 @@ export function useTheme() {
   if (!context) throw new Error('useTheme must be used inside <ThemeProvider>')
 
   return context
-}
-
-function store(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // Not remembered, but it still works for this visit
-  }
-}
-
-function read(key: string) {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
 }
 
 function readStoredMode(): Mode {

@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import type { UserRole } from '@bardash/shared'
 import { Badge } from '@/components/ui/badge'
-import { roleLabels } from './labels'
 
 export function RoleBadge({ role }: { role: UserRole }) {
-  return <Badge variant={role === 'admin' ? 'default' : 'secondary'}>{roleLabels[role]}</Badge>
+  const { t } = useTranslation()
+
+  return <Badge variant={role === 'admin' ? 'default' : 'secondary'}>{t(`roles.${role}`)}</Badge>
 }

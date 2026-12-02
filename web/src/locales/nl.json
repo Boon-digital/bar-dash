@@ -1,0 +1,204 @@
+{
+  "common": {
+    "actions": "Acties",
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "edit": "Bewerken",
+    "loading": "Laden",
+    "notifications": "Meldingen",
+    "save": "Opslaan",
+    "tryAgain": "Opnieuw proberen"
+  },
+  "copy": {
+    "button": "Kopiëren",
+    "clickToCopy": "Klik om te kopiëren",
+    "copied": "Gekopieerd",
+    "failed": "Kopiëren lukte niet. Selecteer de tekst en kopieer die zelf.",
+    "field": "{{field}} kopiëren"
+  },
+  "discard": {
+    "title": "Wijzigingen weggooien?",
+    "description": "Je wijzigingen zijn niet opgeslagen. Als je nu weggaat, ben je ze kwijt.",
+    "discard": "Weggooien",
+    "keepEditing": "Verder bewerken"
+  },
+  "menu": {
+    "title": "Menu",
+    "description": "De pagina's van BarDash",
+    "toggle": "Menu openen of sluiten",
+    "team": "Team",
+    "reservations": "Reserveringen",
+    "roster": "Rooster",
+    "availability": "Beschikbaarheid",
+    "users": "Gebruikers",
+    "settings": "Instellingen",
+    "logOut": "Uitloggen",
+    "logOutFailed": "Uitloggen is mislukt. Probeer het opnieuw."
+  },
+  "impersonation": {
+    "logInAs": "Inloggen als {{name}}",
+    "loggedInAs": "Je bent ingelogd als",
+    "stop": "Stoppen",
+    "stopFailed": "Stoppen is mislukt. Probeer het opnieuw."
+  },
+  "reservations": {
+    "emptyTitle": "Nog geen reserveringen",
+    "emptyDescription": "Reserveringen komen hier te staan."
+  },
+  "roster": {
+    "emptyTitle": "Nog geen diensten",
+    "emptyDescription": "Het rooster komt hier te staan."
+  },
+  "availability": {
+    "emptyTitle": "Nog geen beschikbaarheid",
+    "emptyDescription": "Hier komt te staan wanneer iedereen kan werken."
+  },
+  "roles": {
+    "admin": "Beheerder",
+    "user": "Gebruiker"
+  },
+  "users": {
+    "description": "Alleen mensen op deze lijst kunnen inloggen bij BarDash.",
+    "loading": "Gebruikers laden",
+    "loadFailed": "De gebruikers konden niet worden geladen",
+    "you": "(jij)",
+    "name": "Naam",
+    "email": "E-mail",
+    "role": "Rol",
+    "lastLoginWith": "Laatst ingelogd met",
+    "never": "Nooit",
+    "password": "Wachtwoord",
+    "passwordSet": "Ingesteld",
+    "passwordNotSet": "Niet ingesteld",
+    "added": "Toegevoegd",
+    "providers": {
+      "google": "Google",
+      "microsoft": "Microsoft",
+      "password": "Wachtwoord"
+    },
+    "panel": {
+      "title": "Gegevens van de gebruiker",
+      "kind": "Gebruiker",
+      "kindEditing": "Gebruiker bewerken",
+      "loading": "Gebruiker laden",
+      "loadFailed": "Deze gebruiker kon niet worden geladen",
+      "notFoundTitle": "Gebruiker niet gevonden",
+      "notFoundDescription": "Misschien is de toegang ingetrokken.",
+      "neverLoggedIn": "Nog nooit ingelogd",
+      "ownRole": "Je kunt je eigen rol niet aanpassen.",
+      "saved": "Gebruiker opgeslagen"
+    },
+    "invite": {
+      "button": "Gebruiker uitnodigen",
+      "title": "Gebruiker uitnodigen",
+      "description": "Inloggen kan met Google of Microsoft, met precies dit e-mailadres.",
+      "roleDescription": "Beheerders kunnen alles. Gebruikers zien alleen het rooster.",
+      "submit": "Uitnodigen",
+      "done": "{{name}} kan nu inloggen"
+    },
+    "passwordLink": {
+      "label": "Wachtwoordlink",
+      "explanation": "Een link om een nieuw wachtwoord te kiezen. Je verstuurt hem zelf.",
+      "create": "Link maken",
+      "creating": "Link maken",
+      "createFailed": "De link kon niet worden gemaakt",
+      "title": "Wachtwoordlink voor {{name}}",
+      "description": "Stuur deze link zelf naar {{name}}, bijvoorbeeld per e-mail. Iedereen met de link kan het wachtwoord kiezen, dus stuur hem naar niemand anders.",
+      "currentKeepsWorking": "Het huidige wachtwoord blijft werken tot er een nieuw is gekozen.",
+      "copied": "Link gekopieerd",
+      "validUntil": "Werkt één keer, tot {{date}}."
+    },
+    "remove": {
+      "label": "Toegang intrekken",
+      "explanation": "Inloggen kan dan niet meer. Je kunt later opnieuw uitnodigen.",
+      "button": "Intrekken",
+      "title": "Toegang van {{name}} intrekken?",
+      "description": "{{email}} kan dan niet meer inloggen. Je kunt later opnieuw uitnodigen.",
+      "confirm": "Toegang intrekken",
+      "done": "{{name}} kan niet meer inloggen"
+    }
+  },
+  "settings": {
+    "title": "Instellingen",
+    "sections": {
+      "appearance": "Weergave",
+      "language": "Taal"
+    },
+    "mode": {
+      "title": "Kleurmodus",
+      "description": "Systeem volgt de instelling van je computer.",
+      "light": "Licht",
+      "dark": "Donker",
+      "system": "Systeem"
+    },
+    "theme": {
+      "title": "Thema",
+      "description": "De kleuren, het lettertype en de hoeken van de app."
+    },
+    "language": {
+      "title": "Taal",
+      "description": "Alleen voor jou, en op elk apparaat waarop je inlogt."
+    }
+  },
+  "login": {
+    "description": "Log in met je werkaccount",
+    "google": "Doorgaan met Google",
+    "microsoft": "Doorgaan met Microsoft",
+    "orPassword": "Of met een wachtwoord",
+    "email": "E-mail",
+    "password": "Wachtwoord",
+    "submit": "Inloggen",
+    "errors": {
+      "no-access": {
+        "title": "Geen toegang",
+        "description": "Dit account is niet uitgenodigd voor BarDash. Vraag een beheerder om je toe te voegen."
+      },
+      "failed": {
+        "title": "Inloggen is mislukt",
+        "description": "Er ging iets mis tijdens het inloggen. Probeer het opnieuw."
+      }
+    }
+  },
+  "setPassword": {
+    "title": "Kies een wachtwoord",
+    "description": "Daarna kun je inloggen met je e-mail en wachtwoord",
+    "checking": "Link controleren",
+    "linkFailedTitle": "Deze link werkt niet",
+    "linkFailedDescription": "De link is verlopen of al gebruikt. Vraag een beheerder om een nieuwe.",
+    "email": "E-mail",
+    "newPassword": "Nieuw wachtwoord",
+    "hint": "Minstens 12 tekens. Een korte zin werkt goed.",
+    "repeatPassword": "Herhaal het wachtwoord",
+    "submit": "Wachtwoord opslaan en inloggen"
+  },
+  "validation": {
+    "required": "Vul dit veld in",
+    "email": "Vul een geldig e-mailadres in",
+    "minLength": "Gebruik minstens {{min}} tekens",
+    "maxLength": "Gebruik hoogstens {{max}} tekens",
+    "passwordsDoNotMatch": "De wachtwoorden zijn niet hetzelfde",
+    "invalid": "Dit is niet geldig"
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Er is iets niet goed ingevuld",
+    "UNAUTHORIZED": "Je bent niet ingelogd",
+    "FORBIDDEN": "Je mag dit niet doen",
+    "NOT_FOUND": "Dit bestaat niet (meer)",
+    "CONFLICT": "Dit bestaat al",
+    "LOGIN_INCORRECT": "E-mail of wachtwoord klopt niet",
+    "LINK_EXPIRED": "Deze link is verlopen of al gebruikt",
+    "EMAIL_IN_USE": "Er is al een gebruiker met dit e-mailadres",
+    "EMAIL_OF_REMOVED_USER": "Dit e-mailadres is van iemand van wie de toegang is ingetrokken. Nodig diegene opnieuw uit",
+    "TOO_MANY_REQUESTS": "Te veel mislukte pogingen. Probeer het over 15 minuten opnieuw",
+    "INTERNAL_ERROR": "Er ging iets mis. Probeer het opnieuw",
+    "SERVICE_UNAVAILABLE": "BarDash is nu niet bereikbaar. Probeer het later opnieuw",
+    "NETWORK_ERROR": "BarDash is niet bereikbaar. Controleer je internetverbinding",
+    "UNKNOWN_ERROR": "Er ging iets mis. Probeer het opnieuw"
+  },
+  "pageError": {
+    "title": "Deze pagina kon niet worden geladen",
+    "notFoundTitle": "Pagina niet gevonden",
+    "notFoundDescription": "Deze pagina bestaat niet (meer).",
+    "toStart": "Naar de startpagina"
+  }
+}

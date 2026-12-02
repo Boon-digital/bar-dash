@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { XIcon, type LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,6 +44,7 @@ interface Props {
 
 // The floating panel from the right with the details of one record, while the list stays visible behind it
 export function RecordPanel({ panel, title, icon: Icon, kind, actions, confirmClose = false, children }: Props) {
+  const { t } = useTranslation()
   const [askDiscard, setAskDiscard] = useState(false)
   const keepEditing = useRef<HTMLButtonElement>(null)
 
@@ -75,7 +77,7 @@ export function RecordPanel({ panel, title, icon: Icon, kind, actions, confirmCl
           {actions}
           <SheetClose render={<Button variant="ghost" className="cursor-pointer" size="icon-sm" />}>
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('common.close')}</span>
           </SheetClose>
         </SheetHeader>
 
@@ -86,10 +88,8 @@ export function RecordPanel({ panel, title, icon: Icon, kind, actions, confirmCl
           {/* Keep editing is the main button and has the focus: pressing Enter too fast does not lose your work */}
           <AlertDialogContent initialFocus={keepEditing}>
             <AlertDialogHeader>
-              <AlertDialogTitle>Discard changes?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Your changes are not saved. If you leave now, they are lost.
-              </AlertDialogDescription>
+              <AlertDialogTitle>{t('discard.title')}</AlertDialogTitle>
+              <AlertDialogDescription>{t('discard.description')}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogAction
@@ -99,10 +99,10 @@ export function RecordPanel({ panel, title, icon: Icon, kind, actions, confirmCl
                   panel.close()
                 }}
               >
-                Discard
+                {t('discard.discard')}
               </AlertDialogAction>
               <AlertDialogCancel ref={keepEditing} variant="default">
-                Keep editing
+                {t('discard.keepEditing')}
               </AlertDialogCancel>
             </AlertDialogFooter>
           </AlertDialogContent>

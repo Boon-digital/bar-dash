@@ -2,12 +2,12 @@ import { z } from 'zod'
 import { emailSchema } from './user.ts'
 
 // Length makes a password strong, not special characters. The maximum keeps hashing fast
-export const passwordSchema = z.string().min(12, 'Use at least 12 characters').max(128, 'Use at most 128 characters')
+export const passwordSchema = z.string().min(12).max(128)
 
 export const passwordLoginSchema = z.object({
   email: emailSchema,
   // No length rule here: an old password that is too short should still get "incorrect", not a hint
-  password: z.string().min(1, 'Password is required'),
+  password: z.string().min(1),
 })
 export type PasswordLogin = z.infer<typeof passwordLoginSchema>
 

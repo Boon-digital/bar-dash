@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { readStoredSidebarOpen } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -5,10 +6,11 @@ import { cn } from '@/lib/utils'
 // Grey blocks in the shape of the app, shown while we check who is logged in.
 // The menu is as wide as it will be (open or collapsed), so nothing jumps when the app appears
 export function AppShellSkeleton() {
+  const { t } = useTranslation()
   const open = readStoredSidebarOpen() ?? true
 
   return (
-    <div className="flex min-h-svh" aria-busy="true" aria-label="Loading">
+    <div className="flex min-h-svh" aria-busy="true" aria-label={t('common.loading')}>
       <div
         className={cn(
           'hidden flex-col gap-3 border-r bg-sidebar md:flex',

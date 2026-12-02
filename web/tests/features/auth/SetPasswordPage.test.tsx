@@ -23,7 +23,7 @@ async function choosePassword(password: string, confirm: string) {
 
 describe('SetPasswordPage', () => {
   it('says so when the link no longer works', async () => {
-    const expired = { error: { code: 'NOT_FOUND', message: 'This link has expired or was already used' } }
+    const expired = { error: { code: 'LINK_EXPIRED', message: 'For developers' } }
     mockApi(Response.json(expired, { status: 404 }))
 
     renderWithQueryClient(<SetPasswordPage token="old-token" onDone={vi.fn()} />)

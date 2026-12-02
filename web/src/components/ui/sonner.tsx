@@ -1,14 +1,17 @@
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useTheme } from '@/lib/theme'
 
 const Toaster = ({ ...props }: ToasterProps) => {
   // Our own theme hook instead of next-themes (see lib/theme.tsx)
   const { resolvedMode } = useTheme()
+  const { t } = useTranslation()
 
   return (
     <Sonner
       theme={resolvedMode}
+      containerAriaLabel={t('common.notifications')}
       // Colour each toast by its type: green for toast.success, red for toast.error
       richColors
       className="toaster group"

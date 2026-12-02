@@ -141,6 +141,24 @@ The API then knows two people (set in `api/src/lib/auth.ts`). Normally they are 
 
 So for a new table with a `created_by`, always save `req.realUser!.id`, and write a test for it. Otherwise it looks like someone did a thing they never did.
 
+## Languages
+
+The app is in English and Dutch. You choose yours via your name at the bottom left → **Settings** → **Language**. It is saved with your user, so it is the same on every device. Until you choose, the app follows your browser.
+
+All texts are in `web/src/locales/`: one file per language, with the same names in each. So never write text in a component, but:
+
+1. Add it to `en.json` **and** `nl.json`, e.g. `"emptyTitle": "No shifts yet"` under `roster`. Forget one, and `npm run typecheck` fails
+2. Use it: `const { t } = useTranslation()`, and then `t('roster.emptyTitle')`
+
+| What                  | How                                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| A name in the text    | `"done": "{{name}} can now log in"` and `t('users.invite.done', { name: user.name })`                             |
+| A date                | `formatDate(…)` from `web/src/lib/format.ts`                                                                      |
+| An error from the API | `errorMessage(error)`, not `error.message`. Needs its own text? Give it its own code in `shared/src/api-error.ts` |
+| An error in a form    | Happens by itself: `.min(12)` in a schema becomes "Use at least 12 characters" (`web/src/lib/i18n.ts`)            |
+
+A new language: add it to `languageEnum` in `shared/src/db/users.ts`, make a migration, and add its file. TypeScript then shows the other places that need it.
+
 ## Themes
 
 You choose a theme via your name at the bottom left → **Settings** → **Appearance**, just like light, dark or system. The choice is saved in your browser.

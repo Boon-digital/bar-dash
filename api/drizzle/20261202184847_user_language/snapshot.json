@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "76125d69-4718-42ea-ac9b-920c7ba1afc1",
+  "prevIds": [
+    "9146049f-41be-4207-a724-6e892f992099"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "language"
+      ],
+      "writes": [
+        "s|enum|public.language",
+        "n|enum|public.language",
+        "e|enum|public.language",
+        "n|type|public.language"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "language"
+      ],
+      "writes": [
+        "s|col|public.users.language",
+        "n|col|public.users.language",
+        "e|col|public.users.language"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|enum|public.language"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "language",
+        "values": [
+          "en",
+          "nl"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "language",
+        "type": "language",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

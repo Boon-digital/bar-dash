@@ -26,6 +26,42 @@ describe('GET /api/auth/me', () => {
   })
 })
 
+describe('PATCH /api/auth/me', () => {
+  it('saves your language', async () => {
+    const cookie = await loginCookie(await createUser())
+    const me = async () => (await request(app).get('/api/auth/me').set('Cookie', cookie)).body
+
+    expect((await me()).language).toBeNull()
+
+    const res = await request(app).patch('/api/auth/me').set('Cookie', cookie).send({ language: 'nl' })
+
+    expect(res.status).toBe(200)
+    expect((await me()).language).toBe('nl')
+  })
+
+  it('only changes your language, not your role', async () => {
+    const cookie = await loginCookie(await createUser({ role: 'user' }))
+
+    const res = await request(app).patch('/api/auth/me').set('Cookie', cookie).send({ language: 'nl', role: 'admin' })
+
+    expect(res.body).toMatchObject({ language: 'nl', role: 'user' })
+  })
+
+  it('returns 400 for a language we do not have', async () => {
+    const cookie = await loginCookie(await createUser())
+
+    const res = await request(app).patch('/api/auth/me').set('Cookie', cookie).send({ language: 'fr' })
+
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 401 when you are not logged in', async () => {
+    const res = await request(app).patch('/api/auth/me').send({ language: 'nl' })
+
+    expect(res.status).toBe(401)
+  })
+})
+
 describe('POST /api/auth/logout', () => {
   it('ends the session, so the same cookie no longer works', async () => {
     const cookie = await loginCookie(await createUser())
