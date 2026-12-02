@@ -92,7 +92,6 @@
       "button": "Gebruiker uitnodigen",
       "title": "Gebruiker uitnodigen",
       "description": "Inloggen kan met Google of Microsoft, met precies dit e-mailadres.",
-      "roleDescription": "Beheerders kunnen alles. Gebruikers zien alleen het rooster.",
       "submit": "Uitnodigen",
       "done": "{{name}} kan nu inloggen"
     },

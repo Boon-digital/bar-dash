@@ -92,7 +92,6 @@
       "button": "Invite user",
       "title": "Invite user",
       "description": "They can log in with Google or Microsoft, using exactly this email address.",
-      "roleDescription": "Admins can do everything. Users can only see the roster.",
       "submit": "Invite",
       "done": "{{name}} can now log in"
     },
