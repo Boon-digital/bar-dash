@@ -60,6 +60,8 @@ export async function updateUser(id: string, input: UpdateUser, currentUser: DbU
     throw new AppError('FORBIDDEN', 'You cannot remove your own admin role')
   }
 
+  if (input.email && input.email !== user.email) await checkEmailIsFree(input.email)
+
   // Drizzle refuses an update without fields. Nothing sent means nothing to change
   if (Object.values(input).every((value) => value === undefined)) return user
 
@@ -70,6 +72,21 @@ export async function updateUser(id: string, input: UpdateUser, currentUser: DbU
     .returning()
 
   return updated!
+}
+
+async function checkEmailIsFree(email: string) {
+  const [existing] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+
+  if (!existing) return
+
+  // Someone who was removed is not in the list any more, but still has their email
+  if (existing.deletedAt)
+    throw new AppError('CONFLICT', 'This email belongs to a removed user. Invite them again instead')
+
+  throw new AppError('CONFLICT', 'A user with this email already exists')
 }
 
 export async function deleteUser(id: string, currentUser: DbUser) {

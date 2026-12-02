@@ -1,9 +1,15 @@
 import type { DbUser } from '../db/index.ts'
 
-// `req.user` is the logged-in user from the database (set by `loadUser` in lib/auth.ts)
+// Both are set by `loadUser` in lib/auth.ts, and are the same person unless an admin is logged in as someone else:
+// - `req.user`: whose rights and data you get. Use this one for almost everything
+// - `req.realUser`: who is really behind the screen. Use this one to save who did something (created_by)
 declare global {
   namespace Express {
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
     interface User extends DbUser {}
+
+    interface Request {
+      realUser?: DbUser
+    }
   }
 }

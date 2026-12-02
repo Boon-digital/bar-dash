@@ -21,6 +21,13 @@ export const userSchema = createSelectSchema(users, { createdAt: z.iso.datetime(
   .extend({ hasPassword: z.boolean() })
 export type User = z.infer<typeof userSchema>
 
+// The answer to "who am I?". impersonating: an admin who is logged in as this user for now
+export const currentUserSchema = userSchema.extend({ impersonating: z.boolean() })
+export type CurrentUser = z.infer<typeof currentUserSchema>
+
+export const impersonateSchema = z.object({ userId: z.uuid() })
+export type Impersonate = z.infer<typeof impersonateSchema>
+
 // A zod schema in the second argument replaces the one drizzle-zod makes from the column
 export const inviteUserSchema = createInsertSchema(users, {
   email: emailSchema,
@@ -29,5 +36,5 @@ export const inviteUserSchema = createInsertSchema(users, {
 }).pick({ email: true, name: true, role: true })
 export type InviteUser = z.infer<typeof inviteUserSchema>
 
-export const updateUserSchema = inviteUserSchema.pick({ name: true, role: true }).partial()
+export const updateUserSchema = inviteUserSchema.partial()
 export type UpdateUser = z.infer<typeof updateUserSchema>

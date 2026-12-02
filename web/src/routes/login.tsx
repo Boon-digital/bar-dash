@@ -27,7 +27,7 @@ function LoginRoute() {
 
   // Logged in with a password: remember who you are, then go to the app
   function onLoggedIn(user: User) {
-    queryClient.setQueryData(currentUserQuery.queryKey, user)
+    queryClient.setQueryData(currentUserQuery.queryKey, { ...user, impersonating: false })
     void navigate({ to: '/' })
   }
 

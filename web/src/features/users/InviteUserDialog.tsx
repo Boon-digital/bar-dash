@@ -20,13 +20,9 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ApiError } from '@/lib/api'
 import { useInviteUser } from './api'
+import { roleOptions } from './labels'
 
 const emptyForm: InviteUser = { email: '', name: '', role: 'user' }
-
-const roleItems = [
-  { value: 'user', label: 'User' },
-  { value: 'admin', label: 'Admin' },
-]
 
 export function InviteUserDialog() {
   const [open, setOpen] = useState(false)
@@ -107,12 +103,12 @@ export function InviteUserDialog() {
                 <Field>
                   <FieldLabel htmlFor="invite-role">Role</FieldLabel>
                   {/* items: so the closed select shows "User", not the raw value "user" */}
-                  <Select name={field.name} items={roleItems} value={field.value} onValueChange={field.onChange}>
+                  <Select name={field.name} items={roleOptions} value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger id="invite-role">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {roleItems.map((item) => (
+                      {roleOptions.map((item) => (
                         <SelectItem key={item.value} value={item.value}>
                           {item.label}
                         </SelectItem>

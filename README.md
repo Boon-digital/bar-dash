@@ -52,7 +52,7 @@ You need: Node 24 (`nvm use`) and Docker Desktop.
 
 4. Start the app with `npm run dev`, and open the link from step 3 to choose your password. You are logged in right away.
 
-After that you add others in the app itself, via **Team → Users**. As long as Google and Microsoft are not set up, they need a password: open the `⋯` menu next to their name, choose **Create password link** and send them that link yourself.
+After that you add others in the app itself, via **Team → Users**. As long as Google and Microsoft are not set up, they need a password: click their name, choose **Create link** and send them that link yourself.
 
 ### Google and Microsoft
 
@@ -114,18 +114,32 @@ The Vitest tests use a separate database, `bardash_test`. That way they never to
 
 What each role may do is in one list: `shared/src/permissions.ts`. The code always asks for a right (`roster.view`), never for a role (`admin`).
 
-| Right           | What                  | admin | user |
-| --------------- | --------------------- | ----- | ---- |
-| `reservations`  | See the reservations  | yes   | no   |
-| `roster.view`   | See the roster        | yes   | yes  |
-| `roster.manage` | Change the roster     | yes   | no   |
-| `availability`  | See the availability  | yes   | no   |
-| `users`         | Add and remove people | yes   | no   |
+| Right           | What                          | admin | user |
+| --------------- | ----------------------------- | ----- | ---- |
+| `reservations`  | See the reservations          | yes   | no   |
+| `roster.view`   | See the roster                | yes   | yes  |
+| `roster.manage` | Change the roster             | yes   | no   |
+| `availability`  | See the availability          | yes   | no   |
+| `users`         | Add, change and remove people | yes   | no   |
+| `impersonate`   | Log in as someone else        | yes   | no   |
 
 Making something new that not everyone may use? Check the right in two places:
 
 - **API** (the real protection): `router.use(requirePermission('roster.manage'))`, from `api/src/lib/auth.ts`
 - **Web** (only hides what you can't use): `requirePermission(context.user, 'roster.view')` in the `beforeLoad` of a page, or `can(user.role, 'roster.manage')` around a button
+
+### Log in as someone else
+
+To test the app as another role, or to see a problem the way someone else sees it: **Team → Users**, and click the eye at the end of their row. You then have their rights and their data, and what you change is real. The bar at the top shows who you are; **Stop** makes you yourself again. It works for everyone who does not have the right `impersonate` themselves, so not for other admins.
+
+The API then knows two people (set in `api/src/lib/auth.ts`). Normally they are the same:
+
+| In the code    | Who                             | Use it for                              |
+| -------------- | ------------------------------- | --------------------------------------- |
+| `req.user`     | The person you are logged in as | Almost everything: rights, "my" data    |
+| `req.realUser` | Who is really behind the screen | Who did it: `created_by`, `changed_by`… |
+
+So for a new table with a `created_by`, always save `req.realUser!.id`, and write a test for it. Otherwise it looks like someone did a thing they never did.
 
 ## Themes
 

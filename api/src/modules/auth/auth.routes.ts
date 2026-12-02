@@ -1,11 +1,20 @@
 import { Router, type RequestHandler } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import passport from 'passport'
-import { passwordLoginSchema, passwordTokenSchema, setPasswordSchema, type AuthProvider } from '@bardash/shared'
-import { requireAuth } from '../../lib/auth.ts'
+import {
+  canImpersonate,
+  impersonateSchema,
+  passwordLoginSchema,
+  passwordTokenSchema,
+  setPasswordSchema,
+  type AuthProvider,
+  type CurrentUser,
+} from '@bardash/shared'
+import { requireAuth, requirePermission } from '../../lib/auth.ts'
 import { AppError } from '../../lib/errors.ts'
+import { logger } from '../../lib/logger.ts'
 import { SESSION_COOKIE, logIn } from '../../lib/session.ts'
-import { toUserResponse } from '../users/users.service.ts'
+import { getActiveUser, toUserResponse } from '../users/users.service.ts'
 import { findLinkOwner, loginWithPassword, setPasswordWithLink } from './password.service.ts'
 
 export const authRoutes = Router()
@@ -51,7 +60,35 @@ authRoutes.post('/password/set', async (req, res) => {
 })
 
 authRoutes.get('/me', requireAuth, (req, res) => {
-  res.json(toUserResponse(req.user!))
+  const me: CurrentUser = { ...toUserResponse(req.user!), impersonating: req.user!.id !== req.realUser!.id }
+  res.json(me)
+})
+
+// Log in as someone else. We only add who to the session, so the admin can go back without logging in again
+authRoutes.post('/impersonate', requirePermission('impersonate'), async (req, res) => {
+  const { userId } = impersonateSchema.parse(req.body)
+  const user = await getActiveUser(userId)
+
+  if (!canImpersonate(req.user!.role, user.role)) {
+    throw new AppError('FORBIDDEN', 'You cannot log in as another admin')
+  }
+
+  req.session.impersonatedUserId = user.id
+  logger.info({ userId: req.user!.id, impersonatedUserId: user.id }, `${req.user!.name} logged in as ${user.name}`)
+  res.status(204).end()
+})
+
+// Back to yourself. No permission needed: at this moment you only have the rights of the other person
+authRoutes.delete('/impersonate', requireAuth, (req, res) => {
+  if (req.session.impersonatedUserId) {
+    logger.info(
+      { userId: req.realUser!.id, impersonatedUserId: req.user!.id },
+      `${req.realUser!.name} stopped being logged in as ${req.user!.name}`,
+    )
+    delete req.session.impersonatedUserId
+  }
+
+  res.status(204).end()
 })
 
 authRoutes.post('/logout', (req, res, next) => {

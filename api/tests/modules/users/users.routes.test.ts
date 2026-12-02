@@ -100,6 +100,48 @@ describe('/api/users', () => {
     expect(res.body.role).toBe('admin')
   })
 
+  it('changes the name and email, with a lowercase email', async () => {
+    const user = await createUser()
+
+    const res = await request(app)
+      .patch(`/api/users/${user.id}`)
+      .set('Cookie', adminCookie)
+      .send({ name: 'Lisa Bakker', email: 'Lisa@BarDash.test' })
+
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ name: 'Lisa Bakker', email: 'lisa@bardash.test', role: 'user' })
+  })
+
+  it('lets you save a user without changing the email', async () => {
+    const user = await createUser({ email: 'lisa@bardash.test' })
+
+    const res = await request(app)
+      .patch(`/api/users/${user.id}`)
+      .set('Cookie', adminCookie)
+      .send({ name: 'Lisa Bakker', email: 'lisa@bardash.test' })
+
+    expect(res.status).toBe(200)
+  })
+
+  it('returns 409 when you change the email to one that is already in use', async () => {
+    const user = await createUser()
+    const removed = await createUser({ email: 'removed@bardash.test' })
+    await db
+      .update(users)
+      .set({ deletedAt: new Date() })
+      .where(eq(users.id, removed.id))
+
+    const patch = (email: string) =>
+      request(app).patch(`/api/users/${user.id}`).set('Cookie', adminCookie).send({ email })
+    const inUse = await patch('admin@bardash.test')
+    const inUseByRemoved = await patch('removed@bardash.test')
+
+    expect(inUse.status).toBe(409)
+    expect(inUse.body.error.message).toContain('already exists')
+    expect(inUseByRemoved.status).toBe(409)
+    expect(inUseByRemoved.body.error.message).toContain('removed user')
+  })
+
   it('does not let you remove your own admin role', async () => {
     const res = await request(app).patch(`/api/users/${admin.id}`).set('Cookie', adminCookie).send({ role: 'user' })
 

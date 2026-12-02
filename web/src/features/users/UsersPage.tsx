@@ -1,43 +1,23 @@
-import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CircleAlert, KeyRound, MoreHorizontal, ShieldCheck, ShieldOff, UserX } from 'lucide-react'
-import { toast } from 'sonner'
-import type { AuthProvider, User } from '@bardash/shared'
+import { canImpersonate, type User } from '@bardash/shared'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { ErrorState } from '@/components/states/ErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { useCreatePasswordLink, useDeleteUser, useUpdateUser, usersQuery } from './api'
+import { formatDate } from '@/lib/format'
+import { usersQuery } from './api'
 import { InviteUserDialog } from './InviteUserDialog'
-import { PasswordLinkDialog } from './PasswordLinkDialog'
+import { providerLabels } from './labels'
+import { LogInAsButton } from './LogInAsButton'
+import { RoleBadge } from './RoleBadge'
 
-const providerLabels: Record<AuthProvider, string> = {
-  google: 'Google',
-  microsoft: 'Microsoft',
-  password: 'Password',
+interface Props {
+  currentUser: User
+  // Opens the panel of this user (UserPanel), where you can edit them
+  onOpen: (id: string) => void
 }
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function UsersPage({ currentUser }: { currentUser: User }) {
+export function UsersPage({ currentUser, onOpen }: Props) {
   const users = useQuery(usersQuery)
 
   return (
@@ -50,158 +30,74 @@ export function UsersPage({ currentUser }: { currentUser: User }) {
       {users.isPending ? (
         <TableSkeleton />
       ) : users.isError ? (
-        <Alert variant="destructive">
-          <CircleAlert />
-          <AlertTitle>Could not load users</AlertTitle>
-          <AlertDescription>{users.error.message}</AlertDescription>
-        </Alert>
+        <ErrorState title="Could not load users" error={users.error} onRetry={() => void users.refetch()} />
       ) : (
-        <UsersTable users={users.data} currentUser={currentUser} />
+        <UsersTable users={users.data} currentUser={currentUser} onOpen={onOpen} />
       )}
     </>
   )
 }
 
-function UsersTable({ users, currentUser }: { users: User[]; currentUser: User }) {
-  const updateUser = useUpdateUser()
-  const deleteUser = useDeleteUser()
-  const createPasswordLink = useCreatePasswordLink()
-  // The user we show a password link for
-  const [linkUser, setLinkUser] = useState<User | null>(null)
-  // The user we ask "are you sure?" about. One dialog for the whole table
-  const [userToRemove, setUserToRemove] = useState<User | null>(null)
-
-  function changeRole(user: User) {
-    const role = user.role === 'admin' ? 'user' : 'admin'
-    updateUser.mutate(
-      { id: user.id, role },
-      {
-        onSuccess: () => toast.success(`${user.name} is now ${role === 'admin' ? 'an admin' : 'a user'}`),
-        onError: (error) => toast.error(error.message),
-      },
-    )
-  }
-
-  // Created on click, not when the dialog opens: then there is exactly one link per click
-  function showPasswordLink(user: User) {
-    setLinkUser(user)
-    createPasswordLink.mutate(user.id)
-  }
-
-  function closePasswordLink() {
-    setLinkUser(null)
-    createPasswordLink.reset()
-  }
-
-  function removeUser(user: User) {
-    deleteUser.mutate(user.id, {
-      onSuccess: () => toast.success(`${user.name} can no longer log in`),
-      onError: (error) => toast.error(error.message),
-    })
-  }
-
+function UsersTable({ users, currentUser, onOpen }: Props & { users: User[] }) {
   return (
-    <>
-      {/* The header has the sidebar color, without a hover color.
-          overflow-hidden so the colored header follows the rounded corners */}
-      <div className="overflow-hidden rounded-xl border">
-        <Table>
-          <TableHeader className="bg-sidebar">
-            <TableRow className="hover:bg-transparent">
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Last login with</TableHead>
-              <TableHead>Password</TableHead>
-              <TableHead>Added</TableHead>
-              <TableHead className="w-12">
-                <span className="sr-only">Actions</span>
-              </TableHead>
+    // The header has the sidebar color, without a hover color.
+    // overflow-hidden so the colored header follows the rounded corners
+    <div className="overflow-hidden rounded-xl border">
+      <Table>
+        <TableHeader className="bg-sidebar">
+          <TableRow className="hover:bg-transparent">
+            <TableHead>Name</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead>Last login with</TableHead>
+            <TableHead>Password</TableHead>
+            <TableHead>Added</TableHead>
+            <TableHead className="w-12">
+              <span className="sr-only">Actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {users.map((user) => (
+            // tabIndex and Enter: so it also works without a mouse
+            <TableRow
+              key={user.id}
+              tabIndex={0}
+              className="cursor-pointer"
+              onClick={() => onOpen(user.id)}
+              onKeyDown={(event) => event.key === 'Enter' && onOpen(user.id)}
+            >
+              <TableCell className="font-medium">
+                {user.name}
+                {user.id === currentUser.id && <span className="ml-2 text-muted-foreground">(you)</span>}
+              </TableCell>
+              <TableCell>{user.email}</TableCell>
+              <TableCell>
+                <RoleBadge role={user.role} />
+              </TableCell>
+              <TableCell>
+                {user.lastProvider ? (
+                  providerLabels[user.lastProvider]
+                ) : (
+                  <span className="text-muted-foreground">Never</span>
+                )}
+              </TableCell>
+              <TableCell>{user.hasPassword ? 'Set' : <span className="text-muted-foreground">Not set</span>}</TableCell>
+              <TableCell>{formatDate(user.createdAt)}</TableCell>
+              {/* stopPropagation: a click or Enter on the eye does not open the row too.
+                  py-0: the button is taller than the text, and would make only these rows higher */}
+              <TableCell
+                className="py-0"
+                onClick={(event) => event.stopPropagation()}
+                onKeyDown={(event) => event.stopPropagation()}
+              >
+                {canImpersonate(currentUser.role, user.role) && <LogInAsButton user={user} />}
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {users.map((user) => {
-              const isYou = user.id === currentUser.id
-
-              return (
-                <TableRow key={user.id}>
-                  <TableCell className="font-medium">
-                    {user.name}
-                    {isYou && <span className="ml-2 text-muted-foreground">(you)</span>}
-                  </TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>
-                    <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                      {user.role === 'admin' ? 'Admin' : 'User'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {user.lastProvider ? (
-                      providerLabels[user.lastProvider]
-                    ) : (
-                      <span className="text-muted-foreground">Never</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {user.hasPassword ? 'Set' : <span className="text-muted-foreground">Not set</span>}
-                  </TableCell>
-                  <TableCell>{dateFormat.format(new Date(user.createdAt))}</TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        render={<Button variant="ghost" size="icon" aria-label={`Actions for ${user.name}`} />}
-                      >
-                        <MoreHorizontal />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => showPasswordLink(user)}>
-                          <KeyRound />
-                          Create password link
-                        </DropdownMenuItem>
-                        {/* You cannot change or remove yourself, so nobody locks themselves out by accident */}
-                        <DropdownMenuItem disabled={isYou} onClick={() => changeRole(user)}>
-                          {user.role === 'admin' ? <ShieldOff /> : <ShieldCheck />}
-                          {user.role === 'admin' ? 'Make user' : 'Make admin'}
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive" disabled={isYou} onClick={() => setUserToRemove(user)}>
-                          <UserX />
-                          Remove access
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
-      </div>
-
-      <PasswordLinkDialog
-        user={linkUser}
-        link={createPasswordLink.data}
-        error={createPasswordLink.error}
-        onClose={closePasswordLink}
-      />
-
-      <AlertDialog open={userToRemove !== null} onOpenChange={(open) => !open && setUserToRemove(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove {userToRemove?.name}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {userToRemove?.email} can no longer log in. You can invite them again later.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={() => userToRemove && removeUser(userToRemove)}>
-              Remove access
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   )
 }
 

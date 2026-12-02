@@ -16,7 +16,7 @@ function SetPasswordRoute() {
 
   // Choosing a password also logged you in
   function onDone(user: User) {
-    queryClient.setQueryData(currentUserQuery.queryKey, user)
+    queryClient.setQueryData(currentUserQuery.queryKey, { ...user, impersonating: false })
     void navigate({ to: '/' })
   }
 

@@ -1,11 +1,12 @@
 import { Outlet } from '@tanstack/react-router'
-import type { User } from '@bardash/shared'
+import type { CurrentUser } from '@bardash/shared'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { SettingsDialog, type SettingsSection } from '@/features/settings/SettingsDialog'
 import { AppSidebar } from './AppSidebar'
+import { ImpersonationBanner } from './ImpersonationBanner'
 
 interface Props {
-  user: User
+  user: CurrentUser
   settings?: SettingsSection
   onSettingsChange: (section: SettingsSection | undefined) => void
 }
@@ -17,6 +18,7 @@ export function AppLayout({ user, settings, onSettingsChange }: Props) {
       <AppSidebar user={user} onOpenSettings={() => onSettingsChange('appearance')} />
       {/* min-w-0: a wide table then scrolls inside its own box, instead of making the whole page wider */}
       <SidebarInset className="min-w-0">
+        {user.impersonating && <ImpersonationBanner name={user.name} />}
         {/* On a phone the menu is hidden off-screen, so it needs a button out here to open it */}
         <header className="flex h-12 shrink-0 items-center border-b px-4 md:hidden">
           <SidebarTrigger className="-ml-1" />

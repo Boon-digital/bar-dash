@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 import { AppLayout } from '@/components/layout/AppLayout'
@@ -33,9 +35,19 @@ export const Route = createFileRoute('/_app')({
 
 function AppRoute() {
   const { user } = Route.useRouteContext()
+  // Asks again who you are when you come back to this tab
+  const me = useQuery({ ...currentUserQuery, refetchOnWindowFocus: 'always' })
+  const currentUser = me.data ?? user
+  const isSomeoneElse = currentUser.id !== user.id
   const { settings } = Route.useSearch()
   // Not Route.useNavigate(): that one starts from "/" (this layout has no path of its own), not from this page
   const navigate = useNavigate()
+
+  // All tabs share one login. Logged in as someone else in another tab? Then this page still shows the old user,
+  // so load it again
+  useEffect(() => {
+    if (isSomeoneElse) window.location.reload()
+  }, [isSomeoneElse])
 
   // Opening adds a step to the history (Back closes it again); closing or switching parts does not
   function changeSettings(section: SettingsSection | undefined) {
@@ -46,5 +58,5 @@ function AppRoute() {
     })
   }
 
-  return <AppLayout user={user} settings={settings} onSettingsChange={changeSettings} />
+  return <AppLayout user={currentUser} settings={settings} onSettingsChange={changeSettings} />
 }

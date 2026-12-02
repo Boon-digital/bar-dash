@@ -1,24 +1,44 @@
 import { and, eq } from 'drizzle-orm'
-import type { RequestHandler } from 'express'
-import { can, users, type Permission } from '@bardash/shared'
-import { db } from '../db/index.ts'
+import type { Request, RequestHandler } from 'express'
+import { can, canImpersonate, users, type Permission } from '@bardash/shared'
+import { db, type DbUser } from '../db/index.ts'
 import { AppError } from './errors.ts'
 import { notDeleted } from './soft-delete.ts'
 
 // Looks up the user of the session on every API request. A deleted user is logged out right away.
 export const loadUser: RequestHandler = async (req, _res, next) => {
-  const userId = req.session.userId
+  const realUser = await findUser(req.session.userId)
 
-  if (userId) {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(and(eq(users.id, userId), notDeleted(users)))
-
-    if (user) req.user = user
+  if (realUser) {
+    req.realUser = realUser
+    req.user = (await findImpersonatedUser(req, realUser)) ?? realUser
   }
 
   next()
+}
+
+// Who the admin is logged in as. Nobody, if that is no longer allowed: then the admin is themselves again
+async function findImpersonatedUser(req: Request, realUser: DbUser) {
+  if (!req.session.impersonatedUserId) return undefined
+
+  const user = await findUser(req.session.impersonatedUserId)
+
+  if (user && canImpersonate(realUser.role, user.role)) return user
+
+  delete req.session.impersonatedUserId
+
+  return undefined
+}
+
+async function findUser(id: string | undefined) {
+  if (!id) return undefined
+
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.id, id), notDeleted(users)))
+
+  return user
 }
 
 export const requireAuth: RequestHandler = (req, _res, next) => {
