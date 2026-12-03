@@ -1,45 +1,39 @@
 erDiagram
-    %% ---------- Tenancy & users ----------
-    ORGANIZATION ||--o{ LOCATION : owns
-    ORGANIZATION ||--o{ MEMBERSHIP : has
-    ORGANIZATION ||--o{ GUEST : knows
-    ORGANIZATION ||--o{ POSITION : defines
-    USER ||--o{ MEMBERSHIP : has
-    LOCATION |o--o{ MEMBERSHIP : "scoped to"
+    %% One bar per installation: COMPANY has exactly one row.
+    %% That is why no other table has a company_id, and COMPANY has no lines.
+
+    %% ---------- Users ----------
+    USER ||--o{ PASSWORD_TOKEN : "chooses a password with"
+
+    %% ---------- Hours (of the bar and of the staff) ----------
+    %% user_id empty = opening hours of the bar, user_id filled = availability of that person.
+    %% An exception replaces the whole day: the normal week is ignored on that date.
+    USER |o--o{ SCHEDULE_HOURS : "normal week"
+    USER |o--o{ SCHEDULE_EXCEPTION : "other on these dates"
 
     %% ---------- Reservations ----------
-    LOCATION ||--o{ RESOURCE_TYPE : offers
     RESOURCE_TYPE ||--o{ RESOURCE : contains
-    RESOURCE_TYPE ||--o{ OPENING_HOURS : "open during"
-    LOCATION ||--o{ OPENING_EXCEPTION : has
-    RESOURCE_TYPE |o--o{ OPENING_EXCEPTION : "limited to"
-    LOCATION ||--o{ RESERVATION : receives
+    RESOURCE_TYPE |o--o{ SCHEDULE_HOURS : "own hours (phase 2)"
+    RESOURCE_TYPE |o--o{ SCHEDULE_EXCEPTION : "limited to (phase 2)"
     GUEST |o--o{ RESERVATION : makes
     RESOURCE_TYPE ||--o{ RESERVATION : "booked as"
     RESERVATION ||--o{ RESERVATION_RESOURCE : "assigned to"
     RESOURCE ||--o{ RESERVATION_RESOURCE : "used in"
 
     %% ---------- Planner ----------
-    LOCATION ||--o{ SHIFT : schedules
     POSITION ||--o{ SHIFT : "filled as"
     USER ||--o{ SHIFT : works
-    USER ||--o{ AVAILABILITY : "standard week"
-    USER ||--o{ AVAILABILITY_EXCEPTION : "unavailable on"
 
     %% ---------- Stock ----------
-    LOCATION ||--o{ STOCK_ITEM : stocks
-    LOCATION ||--o{ PRODUCT : sells
     PRODUCT ||--o{ RECIPE_LINE : "made of"
     STOCK_ITEM ||--o{ RECIPE_LINE : "used in"
     STOCK_ITEM ||--o{ STOCK_MOVEMENT : "changed by"
     USER ||--o{ STOCK_MOVEMENT : records
-    LOCATION ||--o{ STOCK_COUNT : holds
     STOCK_COUNT ||--o{ STOCK_COUNT_LINE : contains
     STOCK_ITEM ||--o{ STOCK_COUNT_LINE : "counted in"
     STOCK_COUNT |o--o{ STOCK_MOVEMENT : causes
 
     %% ---------- Tabs ----------
-    LOCATION ||--o{ TAB : has
     RESOURCE |o--o{ TAB : "seated at"
     RESERVATION |o--o{ TAB : "belongs to"
     USER ||--o{ TAB : opens
@@ -49,19 +43,19 @@ erDiagram
     TAB_LINE |o--o{ STOCK_MOVEMENT : causes
 
     %% ======================================================
-    ORGANIZATION {
+    COMPANY {
         uuid id PK
-        string name
-        datetime created_at
-    }
-
-    LOCATION {
-        uuid id PK
-        uuid organization_id FK
-        string name
-        string address
+        string name "what guests and staff see: De Gouden Bal"
+        string legal_name "De Gouden Bal B.V."
+        string address "emails and calendar"
         string timezone "e.g. Europe/Amsterdam"
-        string widget_key UK "public key to embed the widget"
+        string phone "phase 2: widget and guest emails"
+        string email "phase 2: widget and guest emails"
+        string logo_url "phase 2"
+        string widget_color "phase 2: button color"
+        int booking_window_days "phase 2: book up to X days ahead"
+        int min_notice_min "phase 2: last booking X min before start"
+        int cancel_deadline_hours "phase 2: guest can cancel until X h before"
         datetime created_at
     }
 
@@ -69,25 +63,23 @@ erDiagram
         uuid id PK
         string name
         string email UK
-        string phone
+        string phone "so the manager can call someone"
+        string role "developer / admin (manager) / user (staff)"
         string password_hash
         datetime created_at
+        datetime deleted_at "set when someone leaves"
     }
 
-    MEMBERSHIP {
+    PASSWORD_TOKEN {
         uuid id PK
         uuid user_id FK
-        uuid organization_id FK
-        uuid location_id FK "null = all locations (owner)"
-        string role "owner / manager / staff"
-        string status "invited / active / disabled"
-        string invite_token UK
+        string token_hash UK "one-time link, also used for the invite"
+        datetime expires_at
         datetime created_at
     }
 
     GUEST {
         uuid id PK
-        uuid organization_id FK
         string name
         string email "used to recognise returning guests"
         string phone
@@ -98,7 +90,6 @@ erDiagram
 
     RESOURCE_TYPE {
         uuid id PK
-        uuid location_id FK
         string name "Dining table / Pool table / Darts"
         string booking_mode "per_person / per_resource"
         int default_duration_min
@@ -119,28 +110,31 @@ erDiagram
         boolean active
     }
 
-    OPENING_HOURS {
+    SCHEDULE_HOURS {
         uuid id PK
-        uuid resource_type_id FK
-        int day_of_week "0 = Mon ... 6 = Sun"
-        time open_time
-        time close_time "earlier than open_time = next day"
+        uuid user_id FK "empty = the bar, filled = this person"
+        uuid resource_type_id FK "phase 2: own hours of one type, else empty"
+        int day_of_week "0 = Mon ... 6 = Sun, no row = closed / unavailable"
+        time start_time "two rows for one day = a break in between"
+        time end_time "earlier than start_time = next day, same = all day"
     }
 
-    OPENING_EXCEPTION {
+    SCHEDULE_EXCEPTION {
         uuid id PK
-        uuid location_id FK
-        uuid resource_type_id FK "null = whole location"
-        date exception_date
-        boolean is_closed
-        time open_time "used when not closed"
-        time close_time
-        string reason "Christmas / private party / tournament"
+        uuid user_id FK "empty = the bar, filled = this person"
+        uuid resource_type_id FK "phase 2: only for one type, else empty"
+        date start_date
+        date end_date "same as start_date for a single day"
+        time start_time "both times empty = closed / unavailable all day"
+        time end_time "both filled = the hours for the whole day"
+        string reason "bar: Christmas, staff: Sick / Holiday / ..., can be empty"
+        text note "optional, only managers see it"
+        uuid created_by FK "the manager who entered it"
+        datetime created_at
     }
 
     RESERVATION {
         uuid id PK
-        uuid location_id FK
         uuid guest_id FK "null for anonymous walk-in"
         uuid resource_type_id FK
         int party_size
@@ -163,15 +157,14 @@ erDiagram
 
     POSITION {
         uuid id PK
-        uuid organization_id FK
-        string name "Bar / Floor / Kitchen"
-        string color
+        string name UK "Bar / Floor / Kitchen"
+        string color "blue / green / violet / pink / teal / orange / dark"
+        datetime deleted_at "not for new shifts anymore, old shifts keep it"
     }
 
     SHIFT {
         uuid id PK
-        uuid location_id FK
-        uuid position_id FK
+        uuid position_id FK "per shift, a person has no fixed position"
         uuid user_id FK "the person who works, never empty"
         datetime starts_at
         datetime ends_at
@@ -180,29 +173,8 @@ erDiagram
         uuid created_by FK
     }
 
-    AVAILABILITY {
-        uuid id PK
-        uuid user_id FK
-        int day_of_week "0 = Mon ... 6 = Sun, no row = available all day"
-        boolean is_available "false = not available that day"
-        time start_time "empty = all day"
-        time end_time "empty = all day, earlier than start_time = next day"
-    }
-
-    AVAILABILITY_EXCEPTION {
-        uuid id PK
-        uuid user_id FK
-        date start_date "always unavailable, whole days"
-        date end_date
-        string reason "Sick / Holiday / School / Personal / Other, can be empty"
-        text note "optional, only managers see it"
-        uuid created_by FK "the manager who entered it"
-        datetime created_at
-    }
-
     STOCK_ITEM {
         uuid id PK
-        uuid location_id FK
         string name "Gin / Tonic / Beer keg"
         string unit "ml / g / pcs (base unit)"
         decimal minimum_quantity "low-stock warning below this"
@@ -212,7 +184,6 @@ erDiagram
 
     PRODUCT {
         uuid id PK
-        uuid location_id FK
         string name "Gin-tonic / Beer / Pool per hour"
         string category "Beer / Wine / Soft drinks / Games"
         decimal price
@@ -240,7 +211,6 @@ erDiagram
 
     STOCK_COUNT {
         uuid id PK
-        uuid location_id FK
         string status "open / completed"
         uuid started_by FK
         datetime started_at
@@ -257,7 +227,6 @@ erDiagram
 
     TAB {
         uuid id PK
-        uuid location_id FK
         string name "Jan / Group at pool 2"
         uuid resource_id FK "optional"
         uuid reservation_id FK "optional"

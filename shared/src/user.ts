@@ -25,7 +25,7 @@ export const userSchema = createSelectSchema(users, { createdAt: z.iso.datetime(
   .extend({ hasPassword: z.boolean() })
 export type User = z.infer<typeof userSchema>
 
-// The answer to "who am I?". impersonating: an admin who is logged in as this user for now
+// The answer to "who am I?". impersonating: a developer who is logged in as this user for now
 export const currentUserSchema = userSchema.extend({ impersonating: z.boolean() })
 export type CurrentUser = z.infer<typeof currentUserSchema>
 

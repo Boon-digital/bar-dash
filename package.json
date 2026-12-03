@@ -24,6 +24,7 @@
     "db:reset": "npm run db:reset -w api",
     "theme:add": "npm run theme:add -w web --",
     "user:add": "npm run user:add -w api --",
+    "user:role": "npm run user:role -w api --",
     "user:password-link": "npm run user:password-link -w api --"
   },
   "devDependencies": {

@@ -9,8 +9,7 @@ import { useRoleOptions } from './use-role-options'
 
 interface Props {
   user: User
-  // You can change your own name and email, but not your own role
-  isYou: boolean
+  currentUser: User
   // Throws an ApiError when saving fails; the form shows it
   onSubmit: (values: InviteUser) => Promise<void>
   onCancel: () => void
@@ -18,9 +17,11 @@ interface Props {
 }
 
 // The edit mode of UserPanel. The same fields and the same checks as when you invite someone
-export function UserForm({ user, isYou, onSubmit, ...props }: Props) {
+export function UserForm({ user, currentUser, onSubmit, ...props }: Props) {
   const { t } = useTranslation()
-  const roleOptions = useRoleOptions()
+  const roleOptions = useRoleOptions(currentUser)
+  // You can change your own name and email, but not your own role
+  const isYou = user.id === currentUser.id
   const form = useForm({
     resolver: zodResolver(inviteUserSchema),
     defaultValues: { name: user.name, email: user.email, role: user.role },

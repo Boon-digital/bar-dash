@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('sends you to the login page when you are not logged in', async ({ page }) => {
-  await page.goto('/reservations')
+  await page.goto('/roster')
 
   await expect(page).toHaveURL('/login')
   await expect(page.getByRole('link', { name: 'Continue with Google' })).toBeVisible()

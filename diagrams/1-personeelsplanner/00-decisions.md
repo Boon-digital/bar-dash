@@ -11,6 +11,12 @@ Each item: **question** → answer. _Why_ in one line.
 
 > **Planning made simpler (2026-12-02, asked by Ruben):** a shift is always **someone who is there**. There are no open shifts, no "Find cover" and no no-shows. One small dialog does everything with a shift. See **section P**. It wins over every older decision about open shifts, claiming, Find cover, no-shows and the edit sheet (4, 8, 12, 19, 20, 30, 31, 33, 35, 38, 41, 45, 46, 58, 66–68, 70).
 
+> **One company, no locations (2026-12-03, grill with Ruben):** one bar per installation, no owner role, and a position belongs to a shift instead of a person. See **section Q**. It wins over every older decision about locations, the owner, memberships, positions per person and the "Call or WhatsApp Mark" line (3, 4, 7, 26, 34, 48, 53, 57, 58, 60, 62, 63, 89).
+
+> **Shared tables for hours (2026-12-03, asked by Ruben):** opening hours and availability use the same two tables. See **section R**. It wins over the data model in 62 and over "nothing filled in = available" in 71.
+
+> **The Company page (2026-12-03, grill with Ruben):** how the three tabs work and in which order we build them. See **section S**. For the bar it wins over 109 (two exceptions on one date).
+
 ---
 
 ## A. Apps and people
@@ -242,6 +248,81 @@ _In a small bar, sick calls, time off and "I can't on Friday" already happen by 
 88. **Which emails are left?** → Invite, "Your schedule is out", "Shift changed", "Shift cancelled" and "You work Tue 12:00 Bar".
 89. **Owner overview?** → Location switcher and sick reports. No tiles for open shifts or no-shows.
 
+## Q. One company, no locations (grill with Ruben, 2026-12-03)
+
+_This section is about the whole app, not only the planner._
+
+90. **What does "one company" mean?** → One bar per installation. `COMPANY` has exactly one row and no other table has a `company_id`. A second bar gets its own copy of the app with its own database.
+    _Why: it is the simplest, and bars can never see each other's data. The downside: every copy is updated separately, and many bars in one app later is a lot of work._
+91. **Which tables go?** → `ORGANIZATION`, `LOCATION` and `MEMBERSHIP`. The role and "switched off" are on the person (`role`, `deleted_at`), and an invite is a one-time password link (`PASSWORD_TOKEN`). The code already works like this.
+92. **Is there an owner?** → No. The roles are `admin` (owner and managers), `user` (staff) and the hidden `developer`. "Manager" in the diagrams = `admin`, "staff" or "employee" = `user`.
+    _Why: without locations there was hardly any difference left. The code asks for a right and not for a role, so adding a role later is easy._
+93. **What do we store about the company?** → `name` (what guests and staff see), `legal_name` ("De Gouden Bal B.V."), `address` and `timezone`. Phase 2 adds phone, email, logo and the widget settings. No KvK or VAT number.
+94. **Widget key?** → Gone. It said which bar a booking was for, and now the web address already does that.
+95. **"Can't make a shift? Call or WhatsApp Mark"?** → Gone from the staff pages and the emails. Staff know who to call.
+96. **Does a person have a position?** → No. A position belongs to a **shift**: Lisa does Bar on Monday and Floor on Saturday.
+    _Why: people have to be able to take another position._
+97. **How does the Schedule look then?** → One list of people sorted by name, without the groups Bar, Floor and Kitchen. Everyone has one row. The colour of a shift shows the position. The bottom row counts the people per position, and a 0 gets a warning sign. The Day view changes in the same way.
+    _Why: you see all shifts, hours and unavailable days of a person together, and still see if a position is filled._
+98. **Who is in the Schedule?** → Everyone in People, except developers.
+99. **Where do you set up the bar?** → On one page **Company**, with tabs: Details, Opening hours and Positions. Phase 2 adds Tables & games and Booking widget. It replaces the Opening hours page. **Settings** is only about yourself (language, appearance).
+100. **Positions?** → A list you can edit, each with a name and a colour. A new bar starts with Bar, Floor and Kitchen. If you remove one, you can't pick it for new shifts, but old shifts keep it.
+101. **Are positions the same as the groups in Tables & games?** → No, only the cards look the same. A position is what **staff** does, a group is what a **guest** can book. Nobody books the Kitchen.
+
+## R. Shared tables for hours (asked by Ruben, 2026-12-03)
+
+102. **Which tables?** → Two, for the bar and the staff together: **`SCHEDULE_HOURS`** (the normal week) and **`SCHEDULE_EXCEPTION`** (certain dates). They replace `OPENING_HOURS`, `OPENING_EXCEPTION`, `STAFF_AVAILABILITY` and `STAFF_ABSENCE`.
+    _Why: the rules are the same for both, so we write and test them once. In the app they are still called "Opening hours" and "Availability"._
+103. **Whose hours are they?** → `user_id` empty = the bar, `user_id` filled = that person. There is no `company_id`, because there is only one company (90).
+104. **How do you find the hours on a date?** → Look for an exception on that date first. If there is one, it **replaces the whole day**. If not, use the normal week.
+    _Example: the bar is normally open 16:00–01:00 and closes an hour early on 24 December. The exception is 16:00–00:00, not "1 hour less"._
+105. **Closed or unavailable?** → In the normal week: no row for that day. In an exception: both times empty. There is no `is_closed` or `is_available`, so a row can never say two things at once. The database checks that both times are filled, or both are empty.
+106. **A break in the middle of the day?** → Two rows for that day. In an exception you also enter both blocks, even if only one changed.
+107. **A new person?** → Starts with "All day" on all seven days (`start_time` = `end_time` = 00:00). So everyone is still available until the manager changes it.
+    _Why: "no row" now means unavailable, the same as closed for the bar._
+108. **More days in a row?** → One exception with `start_date` and `end_date`, e.g. a holiday from 22 to 28 December.
+109. **Two exceptions on the same date?** → For staff: the one without times wins, sick is sick. For the bar the app refuses them if they clash (127).
+110. **Can everyone see these tables?** → No. Opening hours are public, but the reasons and notes of staff are only for managers (73, 77). So every query for the bar asks for `user_id` empty.
+
+## S. The Company page (grill with Ruben, 2026-12-03)
+
+**The page**
+
+111. **In which order do we build it?** → One tab at a time: **Details**, then **Positions**, then **Opening hours**. A tab shows up when it works.
+    _Why: every step is small enough to check and to learn from._
+112. **Who can do what?** → The right `company` (it replaces `openingHours`) is for admins and developers: they see the page and can change it. Everyone who is logged in may **read** the company, the positions and the opening hours, because the Schedule needs them.
+113. **Addresses?** → Every tab has its own: `/company/details`, `/company/positions`, `/company/opening-hours`. So reloading or sharing a link opens the right tab.
+
+**Details**
+
+114. **Where does the one row come from?** → The migration makes it: "My bar", Europe/Amsterdam. You can only read and change it, not add or remove one.
+    _Why: the code never has to ask "what if there is no company yet?"_
+115. **What must be filled in?** → Name and timezone. Legal name and address can be empty. The address is one text field. You pick the timezone from a list you can search in.
+116. **Leaving without saving?** → The app asks "Discard changes?", also for another page or the Back button. Only if something really changed.
+
+**Positions**
+
+117. **Colour?** → One of 7 fixed colours: blue, green, violet, pink, teal, orange and dark. We save the word, not the colour itself. A new position starts with a colour that is still free. Two positions may have the same colour.
+    _Why: every theme, light and dark, can then show a version you can read._
+118. **Order?** → By name, on the cards, in the list for a shift and in the count rows.
+119. **The same name twice?** → Not possible ("bar" = "Bar"). If you add one that was removed, the old one comes back with the colour you pick now.
+    _Why: otherwise an old week could show two rows called "Dishes"._
+120. **Removing one?** → Every shift that has it keeps it, also the planned ones. The app asks first. You can't remove the last one, because every shift needs a position.
+121. **What does a new bar start with?** → Bar, Floor and Kitchen, in English. They are names someone typed, so they are not translated.
+
+**Opening hours**
+
+122. **A break in the normal week?** → Not in the screen yet: one opening and one closing time per day. The table can already store it (106).
+123. **Before anyone fills them in?** → Closed on all seven days.
+    _Why: example hours look real, so nobody notices that they are wrong._
+124. **Picking a time?** → From a list, in steps of 15 minutes. Earlier than the opening time = the next night, and the list says "next day". The hours belong to the day you open. The same time twice is an error.
+125. **From when does a change count?** → Right away, for every week, also when you look back. "Use these hours for every day" sets all seven days, also the closed ones.
+126. **What is in an exception?** → From and Until (the same date = one day), **Closed** or **Other hours**, and a reason: free text, can be empty. Staff see the reason in the Schedule ("Closed · Christmas"). Under the times it says which normal hours they replace.
+127. **Two exceptions on the same date?** → Fine, if they don't clash: 12:00–15:00 and 17:00–23:00 makes the bar open twice. Refused if the hours overlap, or if one of them is closed all day. The app says which one is in the way. This is only for the bar; for staff 109 stays.
+128. **Which exceptions do you see?** → Today and later, the first one on top. A long one stays until its last day. Past ones stay in the database for the Schedule. You can't add one that is completely in the past. Removing one really deletes it.
+
+**Not now:** the phone number of a person (People page), contact details, logo and booking widget (later, with Tables & games), and different hours in an exception of a person (Availability page).
+
 ---
 
 ## ERD changes from this grill
@@ -276,8 +357,8 @@ _In a small bar, sick calls, time off and "I can't on Friday" already happen by 
 
 | Change | Why |
 |---|---|
-| `AVAILABILITY` = the standard week only (`day_of_week`, `is_available`, `start_time`, `end_time`) | same idea as `OPENING_HOURS` |
-| New **`AVAILABILITY_EXCEPTION`** (`start_date`, `end_date`, `reason`, `note`) replaces `TIME_OFF` and the planned `ABSENCE` | same idea as `OPENING_EXCEPTION`, no requests or approval |
+| `AVAILABILITY` → **`STAFF_AVAILABILITY`** = the standard week only (`day_of_week`, `is_available`, `start_time`, `end_time`) | same idea as `OPENING_HOURS` |
+| New **`STAFF_ABSENCE`** (first called `AVAILABILITY_EXCEPTION`) (`start_date`, `end_date`, `reason`, `note`) replaces `TIME_OFF` and the planned `ABSENCE` | same idea as `OPENING_EXCEPTION`, no requests or approval |
 | `AVAILABILITY_REQUEST` and `AVAILABILITY_RESPONSE` are not needed | there is no availability link |
 
 ## ERD changes from section P (these win)
@@ -286,3 +367,23 @@ _In a small bar, sick calls, time off and "I can't on Friday" already happen by 
 |---|---|
 | `SHIFT.user_id` is never empty | a shift always has a person |
 | No field for sick on `SHIFT` | a shift is sick when its person has an exception with reason Sick on that day |
+
+## ERD changes from section Q (these win)
+
+| Change | Why |
+|---|---|
+| `ORGANIZATION` + `LOCATION` → **`COMPANY`** (one row) | one bar per installation |
+| Every `organization_id` and `location_id` is gone | there is only one bar |
+| `MEMBERSHIP` is gone; `USER` gets `role` and `deleted_at`; new **`PASSWORD_TOKEN`** | same as in the code |
+| `MEMBERSHIP_POSITION` is not needed | a person has no fixed position |
+| `POSITION.deleted_at` | old shifts keep a removed position |
+| `OPENING_HOURS.resource_type_id` can be empty (= whole bar) | was already decided in 62 |
+
+## ERD changes from section R (these win)
+
+| Change | Why |
+|---|---|
+| `OPENING_HOURS` + `STAFF_AVAILABILITY` → **`SCHEDULE_HOURS`** (`user_id` empty = the bar) | same structure, same rules |
+| `OPENING_EXCEPTION` + `STAFF_ABSENCE` → **`SCHEDULE_EXCEPTION`** (`user_id` empty = the bar) | same structure, same rules |
+| `is_closed` and `is_available` are gone | no row or no times already says it |
+| `open_time` / `close_time` → `start_time` / `end_time` | a person doesn't "open" |

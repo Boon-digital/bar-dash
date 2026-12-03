@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
-import { inviteUserSchema, type InviteUser } from '@bardash/shared'
+import { inviteUserSchema, type InviteUser, type User } from '@bardash/shared'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -25,9 +25,9 @@ import { useRoleOptions } from './use-role-options'
 
 const emptyForm: InviteUser = { email: '', name: '', role: 'user' }
 
-export function InviteUserDialog() {
+export function InviteUserDialog({ currentUser }: { currentUser: User }) {
   const { t } = useTranslation()
-  const roleOptions = useRoleOptions()
+  const roleOptions = useRoleOptions(currentUser)
   const [open, setOpen] = useState(false)
   const inviteUser = useInviteUser()
   // The same schema as the API uses, so the form shows the same errors before anything is sent

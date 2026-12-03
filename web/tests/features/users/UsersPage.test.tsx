@@ -38,7 +38,7 @@ describe('UsersPage', () => {
   })
 
   it('logs in as a user with the eye, without opening the row', async () => {
-    const me = testUser({ name: 'Ruben Boon', email: 'ruben@bardash.test', role: 'admin' })
+    const me = testUser({ name: 'Ruben Boon', email: 'ruben@bardash.test', role: 'developer' })
     const anna = testUser()
     const assign = vi.fn()
     const onOpen = vi.fn()
@@ -46,7 +46,7 @@ describe('UsersPage', () => {
     mockFetch(200, { data: [anna, me] })
     renderWithQueryClient(<UsersPage currentUser={me} onOpen={onOpen} />)
 
-    // Only for Anna: you cannot log in as an admin
+    // Only for Anna: you cannot log in as a developer
     const eye = await screen.findByRole('button', { name: /^Log in as/ })
     expect(eye).toHaveAccessibleName('Log in as Anna de Vries')
 
@@ -63,6 +63,14 @@ describe('UsersPage', () => {
     eye.focus()
     await userEvent.keyboard('{Enter}')
     expect(onOpen).not.toHaveBeenCalled()
+  })
+
+  it('has no eye for an admin', async () => {
+    mockFetch(200, { data: [testUser()] })
+    renderWithQueryClient(<UsersPage currentUser={testUser({ role: 'admin' })} onOpen={vi.fn()} />)
+
+    expect(await screen.findByText('Anna de Vries')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Log in as/ })).not.toBeInTheDocument()
   })
 
   it('shows the error when the list cannot be loaded', async () => {

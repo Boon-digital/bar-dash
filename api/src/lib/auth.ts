@@ -17,7 +17,7 @@ export const loadUser: RequestHandler = async (req, _res, next) => {
   next()
 }
 
-// Who the admin is logged in as. Nobody, if that is no longer allowed: then the admin is themselves again
+// Who the developer is logged in as. Nobody, if that is no longer allowed: then the developer is themselves again
 async function findImpersonatedUser(req: Request, realUser: DbUser) {
   if (!req.session.impersonatedUserId) return undefined
 

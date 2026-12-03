@@ -71,13 +71,13 @@ authRoutes.patch('/me', requireAuth, async (req, res) => {
   res.json(toUserResponse(user))
 })
 
-// Log in as someone else. We only add who to the session, so the admin can go back without logging in again
+// Log in as someone else. We only add who to the session, so the developer can go back without logging in again
 authRoutes.post('/impersonate', requirePermission('impersonate'), async (req, res) => {
   const { userId } = impersonateSchema.parse(req.body)
   const user = await getActiveUser(userId)
 
   if (!canImpersonate(req.user!.role, user.role)) {
-    throw new AppError('FORBIDDEN', 'You cannot log in as another admin')
+    throw new AppError('FORBIDDEN', 'You cannot log in as another developer')
   }
 
   req.session.impersonatedUserId = user.id

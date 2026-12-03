@@ -1,7 +1,7 @@
 import { index, json, pgEnum, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
 import { createdAt, deletedAt, id, pgTable, updatedAt } from './columns.ts'
 
-export const userRoleEnum = pgEnum('user_role', ['admin', 'user'])
+export const userRoleEnum = pgEnum('user_role', ['developer', 'admin', 'user'])
 export const authProviderEnum = pgEnum('auth_provider', ['google', 'microsoft', 'password'])
 // Each language has a file with all texts: web/src/locales/
 export const languageEnum = pgEnum('language', ['en', 'nl'])

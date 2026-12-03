@@ -26,11 +26,11 @@
     "title": "Menu",
     "description": "De pagina's van BarDash",
     "toggle": "Menu openen of sluiten",
-    "team": "Team",
-    "reservations": "Reserveringen",
+    "staff": "Personeel",
+    "company": "Bedrijf",
     "roster": "Rooster",
     "availability": "Beschikbaarheid",
-    "users": "Gebruikers",
+    "users": "Medewerkers",
     "settings": "Instellingen",
     "logOut": "Uitloggen",
     "logOutFailed": "Uitloggen is mislukt. Probeer het opnieuw."
@@ -41,10 +41,6 @@
     "stop": "Stoppen",
     "stopFailed": "Stoppen is mislukt. Probeer het opnieuw."
   },
-  "reservations": {
-    "emptyTitle": "Nog geen reserveringen",
-    "emptyDescription": "Reserveringen komen hier te staan."
-  },
   "roster": {
     "emptyTitle": "Nog geen diensten",
     "emptyDescription": "Het rooster komt hier te staan."
@@ -53,7 +49,63 @@
     "emptyTitle": "Nog geen beschikbaarheid",
     "emptyDescription": "Hier komt te staan wanneer iedereen kan werken."
   },
+  "company": {
+    "description": "Alles over je bar",
+    "tabs": {
+      "details": "Gegevens",
+      "positions": "Functies"
+    },
+    "details": {
+      "description": "Voor de e-mails en de agenda van je personeel.",
+      "loading": "Gegevens laden",
+      "loadFailed": "De gegevens konden niet worden geladen",
+      "name": "Naam",
+      "nameDescription": "Wat personeel en gasten zien",
+      "legalName": "Officiële naam",
+      "address": "Adres",
+      "timezone": "Tijdzone",
+      "timezoneSearch": "Zoek een stad of regio",
+      "timezoneNotFound": "Geen tijdzone gevonden",
+      "save": "Wijzigingen opslaan",
+      "saved": "Gegevens opgeslagen"
+    }
+  },
+  "positions": {
+    "explanation": "Je kiest per dienst een functie. Zo kan iemand maandag Bar doen en zaterdag Floor. De kleur is de kleur van de dienst in het rooster.",
+    "loading": "Functies laden",
+    "loadFailed": "De functies konden niet worden geladen",
+    "name": "Naam",
+    "color": "Kleur",
+    "colors": {
+      "blue": "Blauw",
+      "green": "Groen",
+      "violet": "Paars",
+      "pink": "Roze",
+      "teal": "Blauwgroen",
+      "orange": "Oranje",
+      "dark": "Donker"
+    },
+    "add": {
+      "button": "Functie toevoegen",
+      "title": "Functie toevoegen",
+      "done": "{{name}} is toegevoegd"
+    },
+    "edit": {
+      "button": "{{name}} bewerken",
+      "title": "Functie bewerken",
+      "done": "{{name}} is opgeslagen"
+    },
+    "remove": {
+      "button": "{{name}} verwijderen",
+      "title": "{{name}} verwijderen?",
+      "description": "Je kunt deze functie dan niet meer kiezen voor nieuwe diensten. Diensten die hem al hebben, houden hem.",
+      "confirm": "Verwijderen",
+      "done": "{{name}} is verwijderd",
+      "last": "Je kunt de laatste functie niet verwijderen, want elke dienst heeft er een nodig."
+    }
+  },
   "roles": {
+    "developer": "Developer",
     "admin": "Beheerder",
     "user": "Gebruiker"
   },
@@ -188,6 +240,11 @@
     "LINK_EXPIRED": "Deze link is verlopen of al gebruikt",
     "EMAIL_IN_USE": "Er is al een gebruiker met dit e-mailadres",
     "EMAIL_OF_REMOVED_USER": "Dit e-mailadres is van iemand van wie de toegang is ingetrokken. Nodig diegene opnieuw uit",
+    "POSITION_EXISTS": "Deze functie bestaat al",
+    "POSITION_WAS_REMOVED": "Een verwijderde functie heeft deze naam. Voeg die opnieuw toe",
+    "LAST_POSITION": "Je kunt de laatste functie niet verwijderen",
+    "EXCEPTION_CLASH": "Er is op deze datum al een uitzondering die hier niet mee samengaat",
+    "EXCEPTION_IN_PAST": "Deze datum is al voorbij",
     "TOO_MANY_REQUESTS": "Te veel mislukte pogingen. Probeer het over 15 minuten opnieuw",
     "INTERNAL_ERROR": "Er ging iets mis. Probeer het opnieuw",
     "SERVICE_UNAVAILABLE": "BarDash is nu niet bereikbaar. Probeer het later opnieuw",

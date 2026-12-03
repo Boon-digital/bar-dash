@@ -2,7 +2,7 @@
 
 The dashboard for a bar: reservations, staff planner, stock and tabs. The plan is in `blueprint.md` and `diagrams/`.
 
-It uses the same stack and base as Miceflow 3.0. So far you can log in, admins can manage users (Team → Users), and there are empty pages for Reservations, Roster and Availability.
+It uses the same stack and base as Miceflow 3.0. So far you can log in, admins can manage users (Staff → People) and the details of the bar and its positions (Company), and there are empty pages for Roster and Availability.
 
 ## Folders
 
@@ -42,17 +42,17 @@ You need: Node 24 (`nvm use`) and Docker Desktop.
    MICROSOFT_CLIENT_SECRET=todo
    ```
 
-3. Make the tables, and add yourself as the first admin:
+3. Make the tables, and add yourself as the first developer:
 
    ```sh
    npm run db:migrate
-   npm run user:add -- --email you@example.com --name "Your name" --role admin
+   npm run user:add -- --email you@example.com --name "Your name" --role developer
    npm run user:password-link -- --email you@example.com
    ```
 
 4. Start the app with `npm run dev`, and open the link from step 3 to choose your password. You are logged in right away.
 
-After that you add others in the app itself, via **Team → Users**. As long as Google and Microsoft are not set up, they need a password: click their name, choose **Create link** and send them that link yourself.
+After that you add others in the app itself, via **Staff → People**. As long as Google and Microsoft are not set up, they need a password: click their name, choose **Create link** and send them that link yourself.
 
 ### Google and Microsoft
 
@@ -114,23 +114,34 @@ The Vitest tests use a separate database, `bardash_test`. That way they never to
 
 What each role may do is in one list: `shared/src/permissions.ts`. The code always asks for a right (`roster.view`), never for a role (`admin`).
 
-| Right           | What                          | admin | user |
-| --------------- | ----------------------------- | ----- | ---- |
-| `reservations`  | See the reservations          | yes   | no   |
-| `roster.view`   | See the roster                | yes   | yes  |
-| `roster.manage` | Change the roster             | yes   | no   |
-| `availability`  | See the availability          | yes   | no   |
-| `users`         | Add, change and remove people | yes   | no   |
-| `impersonate`   | Log in as someone else        | yes   | no   |
+| Right           | What                          | developer | admin | user |
+| --------------- | ----------------------------- | --------- | ----- | ---- |
+| `roster.view`   | See the roster                | yes       | yes   | yes  |
+| `roster.manage` | Change the roster             | yes       | yes   | no   |
+| `availability`  | See the availability          | yes       | yes   | no   |
+| `users`         | Add, change and remove people | yes       | yes   | no   |
+| `company`       | Change the Company page       | yes       | yes   | no   |
+| `impersonate`   | Log in as someone else        | yes       | no    | no   |
+| `developers`    | See and add developers        | yes       | no    | no   |
 
 Making something new that not everyone may use? Check the right in two places:
 
 - **API** (the real protection): `router.use(requirePermission('roster.manage'))`, from `api/src/lib/auth.ts`
 - **Web** (only hides what you can't use): `requirePermission(context.user, 'roster.view')` in the `beforeLoad` of a page, or `can(user.role, 'roster.manage')` around a button
 
+### Developers
+
+A developer may do everything, also every right you add later. Other people do not see developers in **Staff → People**, and cannot change, remove or add one. The API takes care of that (`visibleRoles` in `shared/src/permissions.ts`), so it is not only hidden on the screen.
+
+Only a developer can make someone else a developer. For the first one, or if there is none left, use the command line. This is for someone who is already in the app:
+
+```sh
+npm run user:role -- --email you@example.com --role developer
+```
+
 ### Log in as someone else
 
-To test the app as another role, or to see a problem the way someone else sees it: **Team → Users**, and click the eye at the end of their row. You then have their rights and their data, and what you change is real. The bar at the top shows who you are; **Stop** makes you yourself again. It works for everyone who does not have the right `impersonate` themselves, so not for other admins.
+Only for developers. To test the app as another role, or to see a problem the way someone else sees it: **Staff → People**, and click the eye at the end of their row. You then have their rights and their data, and what you change is real. The bar at the top shows who you are; **Stop** makes you yourself again. It works for everyone who does not have the right `impersonate` themselves, so not for other developers.
 
 The API then knows two people (set in `api/src/lib/auth.ts`). Normally they are the same:
 

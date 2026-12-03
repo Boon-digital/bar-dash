@@ -23,7 +23,11 @@ export function UsersPage({ currentUser, onOpen }: Props) {
 
   return (
     <>
-      <PageHeader title={t('menu.users')} description={t('users.description')} actions={<InviteUserDialog />} />
+      <PageHeader
+        title={t('menu.users')}
+        description={t('users.description')}
+        actions={<InviteUserDialog currentUser={currentUser} />}
+      />
       {users.isPending ? (
         <TableSkeleton />
       ) : users.isError ? (

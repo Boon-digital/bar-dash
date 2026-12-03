@@ -142,7 +142,7 @@ describe('/api/users', () => {
     expect(inUseByRemoved.body.error.message).toContain('removed user')
   })
 
-  it('does not let you remove your own admin role', async () => {
+  it('does not let you change your own role', async () => {
     const res = await request(app).patch(`/api/users/${admin.id}`).set('Cookie', adminCookie).send({ role: 'user' })
 
     expect(res.status).toBe(403)
@@ -174,5 +174,80 @@ describe('/api/users', () => {
     const res = await request(app).delete('/api/users/0195f3a2-0000-7000-8000-000000000000').set('Cookie', adminCookie)
 
     expect(res.status).toBe(404)
+  })
+})
+
+describe('developers in /api/users', () => {
+  let developer: Awaited<ReturnType<typeof createUser>>
+  let developerCookie: string
+
+  beforeEach(async () => {
+    developer = await createUser({ email: 'dev@bardash.test', name: 'Developer', role: 'developer' })
+    developerCookie = await loginCookie(developer)
+  })
+
+  it('only lists developers for a developer', async () => {
+    const names = async (cookie: string) => {
+      const res = await request(app).get('/api/users').set('Cookie', cookie)
+
+      return res.body.data.map((user: { name: string }) => user.name)
+    }
+
+    expect(await names(adminCookie)).toEqual(['Admin'])
+    expect(await names(developerCookie)).toEqual(['Admin', 'Developer'])
+  })
+
+  it('acts as if a developer does not exist when an admin tries to change one', async () => {
+    const url = `/api/users/${developer.id}`
+    const patch = await request(app).patch(url).set('Cookie', adminCookie).send({ email: 'mine@bardash.test' })
+    const remove = await request(app).delete(url).set('Cookie', adminCookie)
+    // With this link the admin could choose a password, and log in as the developer
+    const passwordLink = await request(app).post(`${url}/password-link`).set('Cookie', adminCookie)
+
+    expect([patch.status, remove.status, passwordLink.status]).toEqual([404, 404, 404])
+
+    const after = await first(
+      db
+        .select()
+        .from(users)
+        .where(eq(users.id, developer.id)),
+    )
+    expect(after).toMatchObject({ email: 'dev@bardash.test', role: 'developer', deletedAt: null })
+  })
+
+  it('does not let an admin make anyone a developer, also not themselves', async () => {
+    const user = await createUser()
+    const makeDeveloper = (id: string) =>
+      request(app).patch(`/api/users/${id}`).set('Cookie', adminCookie).send({ role: 'developer' })
+    const invite = await request(app)
+      .post('/api/users')
+      .set('Cookie', adminCookie)
+      .send({ email: 'new@bardash.test', name: 'New', role: 'developer' })
+
+    expect((await makeDeveloper(user.id)).status).toBe(403)
+    expect((await makeDeveloper(admin.id)).status).toBe(403)
+    expect(invite.status).toBe(403)
+  })
+
+  it('lets a developer invite, change and remove another developer', async () => {
+    const invite = await request(app)
+      .post('/api/users')
+      .set('Cookie', developerCookie)
+      .send({ email: 'new@bardash.test', name: 'New', role: 'developer' })
+    const url = `/api/users/${invite.body.id}`
+    const patch = await request(app).patch(url).set('Cookie', developerCookie).send({ name: 'Newer' })
+    const passwordLink = await request(app).post(`${url}/password-link`).set('Cookie', developerCookie)
+    const remove = await request(app).delete(url).set('Cookie', developerCookie)
+
+    expect([invite.status, patch.status, passwordLink.status, remove.status]).toEqual([201, 200, 201, 204])
+  })
+
+  it('does not let a developer change their own role', async () => {
+    const res = await request(app)
+      .patch(`/api/users/${developer.id}`)
+      .set('Cookie', developerCookie)
+      .send({ role: 'admin' })
+
+    expect(res.status).toBe(403)
   })
 })

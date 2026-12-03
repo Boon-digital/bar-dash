@@ -1,20 +1,23 @@
-import type { UserRole } from './user.ts'
+import { userRoles, type UserRole } from './user.ts'
 
 // Everything you can need a right for. The code always asks for a right, never for a role:
 // then a new role only has to be added below, and the rest of the code stays the same
 export const permissions = [
-  'reservations',
   'roster.view',
   'roster.manage',
   'availability',
   'users',
+  'company',
   'impersonate',
+  'developers',
 ] as const
 export type Permission = (typeof permissions)[number]
 
 // What each role may do. Forget a role, and TypeScript gives an error
 export const rolePermissions: Record<UserRole, readonly Permission[]> = {
-  admin: ['reservations', 'roster.view', 'roster.manage', 'availability', 'users', 'impersonate'],
+  // Everything, also the rights we add later
+  developer: permissions,
+  admin: ['roster.view', 'roster.manage', 'availability', 'users', 'company'],
   user: ['roster.view'],
 }
 
@@ -23,7 +26,12 @@ export function can(role: UserRole, permission: Permission) {
   return rolePermissions[role].includes(permission)
 }
 
-// Logging in as someone else, to see the app like they do. Not as someone who may do this too (another admin)
+// The roles you may see and give to people. Developers are hidden: for everyone else they do not exist
+export function visibleRoles(role: UserRole) {
+  return userRoles.filter((other) => other !== 'developer' || can(role, 'developers'))
+}
+
+// Logging in as someone else, to see the app like they do. Not as someone who may do this too (another developer)
 export function canImpersonate(role: UserRole, targetRole: UserRole) {
   return can(role, 'impersonate') && !can(targetRole, 'impersonate')
 }

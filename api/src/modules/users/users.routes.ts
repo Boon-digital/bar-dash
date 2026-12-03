@@ -3,7 +3,15 @@ import { z } from 'zod'
 import { inviteUserSchema, updateUserSchema } from '@bardash/shared'
 import { requirePermission } from '../../lib/auth.ts'
 import { createPasswordLink } from '../auth/password.service.ts'
-import { deleteUser, getActiveUser, inviteUser, listUsers, toUserResponse, updateUser } from './users.service.ts'
+import {
+  checkMayGiveRole,
+  deleteUser,
+  getVisibleUser,
+  inviteUser,
+  listUsers,
+  toUserResponse,
+  updateUser,
+} from './users.service.ts'
 
 export const usersRoutes = Router()
 
@@ -12,13 +20,15 @@ usersRoutes.use(requirePermission('users'))
 
 const idSchema = z.uuid()
 
-usersRoutes.get('/', async (_req, res) => {
-  const users = await listUsers()
+usersRoutes.get('/', async (req, res) => {
+  const users = await listUsers(req.user!)
   res.json({ data: users.map(toUserResponse) })
 })
 
 usersRoutes.post('/', async (req, res) => {
-  const user = await inviteUser(inviteUserSchema.parse(req.body))
+  const input = inviteUserSchema.parse(req.body)
+  checkMayGiveRole(input.role, req.user!)
+  const user = await inviteUser(input)
   res.status(201).json(toUserResponse(user))
 })
 
@@ -34,7 +44,7 @@ usersRoutes.delete('/:id', async (req, res) => {
 
 // A one-time link where this user chooses a password. The admin sends it on themselves
 usersRoutes.post('/:id/password-link', async (req, res) => {
-  const user = await getActiveUser(idSchema.parse(req.params.id))
+  const user = await getVisibleUser(idSchema.parse(req.params.id), req.user!)
   const { url, expiresAt } = await createPasswordLink(user.id)
   res.status(201).json({ url, expiresAt: expiresAt.toISOString() })
 })

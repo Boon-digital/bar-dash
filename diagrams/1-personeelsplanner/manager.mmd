@@ -1,6 +1,6 @@
 flowchart LR
     %% MANAGER: every scenario and action in the planner (MVP).
-    %% The owner can do all of this too, on every location. Rows 1 and 10 are owner only.
+    %% Manager = role "admin" in the code. An owner is also an admin: there is no separate owner role.
     %% Read each row from left to right. The "why" behind it is in 00-decisions.md.
 
     subgraph Legend["Colors"]
@@ -11,11 +11,11 @@ flowchart LR
     M(("Manager"))
     M --> S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10
 
-    S1["1 · Set up the team (owner)"]:::scenario
-    S1 --> A1["Creates locations and positions (Bar, Floor, Kitchen)"]:::app --> A2["Invites people, picks role and positions"]:::app --> A3["Invite to set a password"]:::mail
+    S1["1 · Set up the bar and the team"]:::scenario
+    S1 --> A1["Company page: fills in the details and positions (Bar, Floor, Kitchen)"]:::app --> A2["Invites people and picks their role"]:::app --> A3["Invite to set a password"]:::mail
 
     S2["2 · Set opening hours"]:::scenario
-    S2 --> B1["Sets hours per weekday and closed days (Christmas)"]:::app --> B2["Week view shows the opening hours in the header of each day"]:::result
+    S2 --> B1["Company page: sets hours per weekday and closed days (Christmas)"]:::app --> B2["Week view shows the opening hours in the header of each day"]:::result
     B1 --> B3["Day view makes the closed hours darker"]:::result
 
     S3["3 · Enter availability"]:::scenario
@@ -25,8 +25,9 @@ flowchart LR
     C4 -->|already has a shift then| C5["Shift gets a warning. It never changes by itself"]:::result --> FC
 
     S4["4 · Plan and publish a week"]:::scenario
-    S4 --> D1["Plans people freely during opening hours, or copies last week (drafts)"]:::app --> D2["Moves, edits or deletes drafts"]:::app --> D3["Publishes the week"]:::app --> D4["'Your schedule is out' to people with shifts"]:::mail
+    S4 --> D1["Plans people freely during opening hours and picks a position per shift, or copies last week (drafts)"]:::app --> D2["Moves, edits or deletes drafts"]:::app --> D3["Publishes the week"]:::app --> D4["'Your schedule is out' to people with shifts"]:::mail
     D2 -->|person unavailable, or bar closed| D5["Warning only, the manager decides"]:::result --> D3
+    D1 --> D6["Bottom row counts the people per position"]:::result
 
     S5["5 · Change a published shift"]:::scenario
     S5 --> E1["Changes time or person"]:::app --> E3["'Shift changed' or 'Shift cancelled' (box is on by default)"]:::mail
@@ -52,8 +53,8 @@ flowchart LR
     S9["9 · Someone leaves the company"]:::scenario
     S9 --> J1["Switches the account off"]:::app --> J2["Future shifts get a warning, calendar link stops working"]:::result --> FC
 
-    S10["10 · Overview (owner)"]:::scenario
-    S10 --> K1["Switches between locations"]:::app --> K2["Sees sick reports"]:::app
+    S10["10 · Overview"]:::scenario
+    S10 --> K1["Sees sick reports"]:::app
 
     FC["PICK SOMEONE ELSE · when a shift is sick or has a warning"]:::scenario
     FC --> N1["Sees in the planner who is available"]:::app --> N2["Calls someone"]:::talk

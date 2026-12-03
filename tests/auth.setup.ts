@@ -26,7 +26,7 @@ setup('log in as the test admin', async ({ page }) => {
   await page.getByLabel('New password').fill(password)
   await page.getByLabel('Repeat password').fill(password)
   await page.getByRole('button', { name: 'Save password and log in' }).click()
-  await expect(page).toHaveURL('/reservations')
+  await expect(page).toHaveURL('/roster')
 
   // After reloading the app asks the server who you are, so this checks that the login cookie really works
   await page.reload()

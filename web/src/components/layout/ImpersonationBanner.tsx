@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { stopImpersonating } from '@/lib/auth'
 
-// On top of every page while an admin is logged in as someone else. You cannot close it: what you change is real,
+// On top of every page while a developer is logged in as someone else. You cannot close it: what you change is real,
 // so you should always see whose name you are using
 export function ImpersonationBanner({ name }: { name: string }) {
   const { t } = useTranslation()

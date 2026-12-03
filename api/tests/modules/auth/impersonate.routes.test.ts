@@ -8,15 +8,15 @@ import { db } from '../../../src/db/index.ts'
 
 const app = createApp()
 
-let admin: Awaited<ReturnType<typeof createUser>>
+let developer: Awaited<ReturnType<typeof createUser>>
 let lisa: Awaited<ReturnType<typeof createUser>>
 let cookie: string
 
 beforeEach(async () => {
   await resetDatabase()
-  admin = await createUser({ name: 'Ruben', role: 'admin' })
+  developer = await createUser({ name: 'Ruben', role: 'developer' })
   lisa = await createUser({ name: 'Lisa', role: 'user' })
-  cookie = await loginCookie(admin)
+  cookie = await loginCookie(developer)
 })
 
 const start = (userId: string) => request(app).post('/api/auth/impersonate').set('Cookie', cookie).send({ userId })
@@ -40,16 +40,28 @@ describe('/api/auth/impersonate', () => {
     expect((await listUsers()).status).toBe(403)
 
     expect((await stop()).status).toBe(204)
-    expect(await me()).toMatchObject({ name: 'Ruben', role: 'admin', impersonating: false })
+    expect(await me()).toMatchObject({ name: 'Ruben', role: 'developer', impersonating: false })
     expect((await listUsers()).status).toBe(200)
   })
 
-  it('is not allowed for a normal user', async () => {
+  it('is not allowed for a normal user or an admin', async () => {
+    const admin = await createUser({ name: 'Mark', role: 'admin' })
     const other = await createUser()
-    cookie = await loginCookie(lisa)
 
-    expect((await start(other.id)).status).toBe(403)
-    expect(await me()).toMatchObject({ name: 'Lisa', impersonating: false })
+    for (const user of [lisa, admin]) {
+      cookie = await loginCookie(user)
+
+      expect((await start(other.id)).status).toBe(403)
+      expect(await me()).toMatchObject({ name: user.name, impersonating: false })
+    }
+  })
+
+  it('lets you log in as an admin, who does not see you', async () => {
+    const admin = await createUser({ name: 'Mark', role: 'admin' })
+
+    expect((await start(admin.id)).status).toBe(204)
+    expect(await me()).toMatchObject({ name: 'Mark', role: 'admin', impersonating: true })
+    expect((await listUsers()).body.data.map((user: { name: string }) => user.name)).toEqual(['Lisa', 'Mark'])
   })
 
   it('is not allowed without logging in', async () => {
@@ -58,10 +70,10 @@ describe('/api/auth/impersonate', () => {
     expect(res.status).toBe(401)
   })
 
-  it('does not let you log in as another admin', async () => {
-    const otherAdmin = await createUser({ role: 'admin' })
+  it('does not let you log in as another developer', async () => {
+    const otherDeveloper = await createUser({ role: 'developer' })
 
-    expect((await start(otherAdmin.id)).status).toBe(403)
+    expect((await start(otherDeveloper.id)).status).toBe(403)
     expect(await me()).toMatchObject({ name: 'Ruben', impersonating: false })
   })
 
@@ -83,20 +95,20 @@ describe('/api/auth/impersonate', () => {
     expect(await me()).toMatchObject({ name: 'Ruben', impersonating: false })
   })
 
-  it('stops for good when the other user becomes an admin', async () => {
+  it('stops for good when the other user becomes a developer', async () => {
     await start(lisa.id)
-    await setRole(lisa.id, 'admin')
+    await setRole(lisa.id, 'developer')
     expect(await me()).toMatchObject({ name: 'Ruben', impersonating: false })
 
     await setRole(lisa.id, 'user')
     expect(await me()).toMatchObject({ name: 'Ruben', impersonating: false })
   })
 
-  it('stops when you are no longer an admin yourself', async () => {
+  it('stops when you are no longer a developer yourself', async () => {
     await start(lisa.id)
-    await setRole(admin.id, 'user')
+    await setRole(developer.id, 'admin')
 
-    expect(await me()).toMatchObject({ name: 'Ruben', role: 'user', impersonating: false })
+    expect(await me()).toMatchObject({ name: 'Ruben', role: 'admin', impersonating: false })
   })
 
   it('logs you out completely when you log out', async () => {

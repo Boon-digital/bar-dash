@@ -26,11 +26,11 @@
     "title": "Menu",
     "description": "The pages of BarDash",
     "toggle": "Open or close the menu",
-    "team": "Team",
-    "reservations": "Reservations",
+    "staff": "Staff",
+    "company": "Company",
     "roster": "Roster",
     "availability": "Availability",
-    "users": "Users",
+    "users": "People",
     "settings": "Settings",
     "logOut": "Log out",
     "logOutFailed": "Logging out failed. Please try again."
@@ -41,10 +41,6 @@
     "stop": "Stop",
     "stopFailed": "Stopping failed. Please try again."
   },
-  "reservations": {
-    "emptyTitle": "No reservations yet",
-    "emptyDescription": "Reservations will show up here."
-  },
   "roster": {
     "emptyTitle": "No shifts yet",
     "emptyDescription": "The roster will show up here."
@@ -53,7 +49,63 @@
     "emptyTitle": "No availability yet",
     "emptyDescription": "When everyone can work will show up here."
   },
+  "company": {
+    "description": "Everything about your bar",
+    "tabs": {
+      "details": "Details",
+      "positions": "Positions"
+    },
+    "details": {
+      "description": "Used in emails and in the calendar of your staff.",
+      "loading": "Loading the details",
+      "loadFailed": "Could not load the details",
+      "name": "Name",
+      "nameDescription": "What staff and guests see",
+      "legalName": "Legal name",
+      "address": "Address",
+      "timezone": "Timezone",
+      "timezoneSearch": "Search for a city or region",
+      "timezoneNotFound": "No timezone found",
+      "save": "Save changes",
+      "saved": "Details saved"
+    }
+  },
+  "positions": {
+    "explanation": "You pick a position for every shift, so someone can do Bar on Monday and Floor on Saturday. The color is the color of the shift in the roster.",
+    "loading": "Loading the positions",
+    "loadFailed": "Could not load the positions",
+    "name": "Name",
+    "color": "Color",
+    "colors": {
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "pink": "Pink",
+      "teal": "Teal",
+      "orange": "Orange",
+      "dark": "Dark"
+    },
+    "add": {
+      "button": "Add position",
+      "title": "Add position",
+      "done": "{{name}} is added"
+    },
+    "edit": {
+      "button": "Edit {{name}}",
+      "title": "Edit position",
+      "done": "{{name}} is saved"
+    },
+    "remove": {
+      "button": "Remove {{name}}",
+      "title": "Remove {{name}}?",
+      "description": "You cannot pick it for new shifts any more. Shifts that already have it keep it.",
+      "confirm": "Remove",
+      "done": "{{name}} is removed",
+      "last": "You cannot remove the last position, because every shift needs one."
+    }
+  },
   "roles": {
+    "developer": "Developer",
     "admin": "Admin",
     "user": "User"
   },
@@ -188,6 +240,11 @@
     "LINK_EXPIRED": "This link has expired or was already used",
     "EMAIL_IN_USE": "A user with this email already exists",
     "EMAIL_OF_REMOVED_USER": "This email belongs to a removed user. Invite them again instead",
+    "POSITION_EXISTS": "This position already exists",
+    "POSITION_WAS_REMOVED": "A removed position has this name. Add it again instead",
+    "LAST_POSITION": "You cannot remove the last position",
+    "EXCEPTION_CLASH": "There is already an exception on this date that does not fit with this one",
+    "EXCEPTION_IN_PAST": "This date is in the past",
     "TOO_MANY_REQUESTS": "Too many failed attempts. Please try again in 15 minutes",
     "INTERNAL_ERROR": "Something went wrong. Please try again",
     "SERVICE_UNAVAILABLE": "BarDash is not available right now. Please try again later",

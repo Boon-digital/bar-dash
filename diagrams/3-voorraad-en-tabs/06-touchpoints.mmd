@@ -14,12 +14,10 @@ flowchart LR
         K3["Low-stock warnings"]
         K4["Menu, categories, recipes, stock items"]
         K5["iPad: edit grid (manager PIN)"]
-    end
-    subgraph Owner
-        O1["Overview: tab totals, waste, low stock"]
+        K6["Overview: tab totals, waste, low stock"]
     end
 
-    ME[(MEMBERSHIP)]
+    US[(USER)]
     TABS[(TAB)]
     TL[(TAB_LINE)]
     CAT[(CATEGORY)]
@@ -32,7 +30,7 @@ flowchart LR
     RS[(RESOURCE)]
     R[(RESERVATION)]
 
-    T0 -.-> ME
+    T0 -.-> US
     T1 --> TABS
     T1 -.-> RS
     T1 -.-> R
@@ -56,7 +54,7 @@ flowchart LR
     K4 --> RCP
     K4 --> SI
     K5 --> PR
-    O1 -.-> TABS
-    O1 -.-> TL
-    O1 -.-> SM
-    O1 -.-> SI
+    K6 -.-> TABS
+    K6 -.-> TL
+    K6 -.-> SM
+    K6 -.-> SI

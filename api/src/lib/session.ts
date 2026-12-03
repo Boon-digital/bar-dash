@@ -7,7 +7,7 @@ import { env } from './env.ts'
 declare module 'express-session' {
   interface SessionData {
     userId: string
-    // Only while an admin is logged in as someone else (see loadUser in lib/auth.ts). userId is then still the admin
+    // Only while a developer is logged in as someone else (see loadUser in lib/auth.ts). userId is then still the developer
     impersonatedUserId: string
   }
 }

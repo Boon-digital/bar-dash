@@ -1,5 +1,5 @@
-// Invites a user from the command line. Needed once, for the very first admin:
-//   npm run user:add -- --email ruben@example.com --name "Ruben" --role admin
+// Invites a user from the command line. Needed once, for the very first developer:
+//   npm run user:add -- --email ruben@example.com --name "Ruben" --role developer
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { inviteUserSchema } from '@bardash/shared'

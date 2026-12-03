@@ -1,9 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { can } from '@bardash/shared'
 
-// The start page: Reservations, or Roster for people who cannot see the reservations
+// The start page is the roster, because every role may see it
 export const Route = createFileRoute('/_app/')({
-  beforeLoad: ({ context }) => {
-    throw redirect({ to: can(context.user.role, 'reservations') ? '/reservations' : '/roster' })
+  beforeLoad: () => {
+    throw redirect({ to: '/roster' })
   },
 })

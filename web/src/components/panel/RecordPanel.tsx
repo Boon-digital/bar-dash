@@ -1,16 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { XIcon, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
+import { DiscardDialog } from '@/components/form/DiscardDialog'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 
@@ -46,7 +37,6 @@ interface Props {
 export function RecordPanel({ panel, title, icon: Icon, kind, actions, confirmClose = false, children }: Props) {
   const { t } = useTranslation()
   const [askDiscard, setAskDiscard] = useState(false)
-  const keepEditing = useRef<HTMLButtonElement>(null)
 
   function handleOpenChange(open: boolean) {
     if (open) return
@@ -84,29 +74,14 @@ export function RecordPanel({ panel, title, icon: Icon, kind, actions, confirmCl
         {/* Only this part scrolls, the header stays put. A form scrolls inside itself, so its buttons stay put too */}
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
 
-        <AlertDialog open={askDiscard} onOpenChange={setAskDiscard}>
-          {/* Keep editing is the main button and has the focus: pressing Enter too fast does not lose your work */}
-          <AlertDialogContent initialFocus={keepEditing}>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t('discard.title')}</AlertDialogTitle>
-              <AlertDialogDescription>{t('discard.description')}</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogAction
-                variant="destructive"
-                onClick={() => {
-                  setAskDiscard(false)
-                  panel.close()
-                }}
-              >
-                {t('discard.discard')}
-              </AlertDialogAction>
-              <AlertDialogCancel ref={keepEditing} variant="default">
-                {t('discard.keepEditing')}
-              </AlertDialogCancel>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <DiscardDialog
+          open={askDiscard}
+          onKeepEditing={() => setAskDiscard(false)}
+          onDiscard={() => {
+            setAskDiscard(false)
+            panel.close()
+          }}
+        />
       </SheetContent>
     </Sheet>
   )

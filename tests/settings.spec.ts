@@ -4,7 +4,7 @@ import { adminStorage } from './auth.ts'
 test.use({ storageState: adminStorage })
 
 test('remembers the theme and mode after reloading', async ({ page }) => {
-  await page.goto('/reservations')
+  await page.goto('/roster')
   await page.getByRole('button', { name: /E2E Admin/ }).click()
   await page.getByRole('menuitem', { name: 'Settings' }).click()
 

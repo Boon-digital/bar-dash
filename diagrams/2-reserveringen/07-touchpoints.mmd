@@ -9,22 +9,20 @@ flowchart LR
     subgraph Staff_and_Manager["Staff / Manager"]
         S1["Today's reservations, mark arrived"]
         M1["Approve, move, phone or walk-in booking"]
-        M2["Tables & games, opening hours, widget settings"]
-    end
-    subgraph Owner
-        O1["Overview: reservations and occupancy"]
+        M2["Company page: tables & games, opening hours, widget"]
+        M3["Overview: reservations and occupancy"]
     end
 
-    LOC[(LOCATION)]
+    CO[(COMPANY)]
     RT[(RESOURCE_TYPE)]
     RS[(RESOURCE)]
-    OH[(OPENING_HOURS)]
-    OE[(OPENING_EXCEPTION)]
+    OH[(SCHEDULE_HOURS)]
+    OE[(SCHEDULE_EXCEPTION)]
     G[(GUEST)]
     R[(RESERVATION)]
     RR[(RESERVATION_RESOURCE)]
 
-    W1 -.-> LOC
+    W1 -.-> CO
     W1 -.-> RT
     W1 -.-> OH
     W1 -.-> OE
@@ -44,6 +42,6 @@ flowchart LR
     M2 --> RS
     M2 --> OH
     M2 --> OE
-    M2 --> LOC
-    O1 -.-> R
-    O1 -.-> RR
+    M2 --> CO
+    M3 -.-> R
+    M3 -.-> RR

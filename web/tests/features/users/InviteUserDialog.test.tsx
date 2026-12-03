@@ -1,11 +1,12 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { UserRole } from '@bardash/shared'
 import { renderWithQueryClient, testUser } from '../../utils'
 import { InviteUserDialog } from '@/features/users/InviteUserDialog'
 
-async function openDialog() {
-  renderWithQueryClient(<InviteUserDialog />)
+async function openDialog(role: UserRole = 'admin') {
+  renderWithQueryClient(<InviteUserDialog currentUser={testUser({ role })} />)
   await userEvent.click(screen.getByRole('button', { name: 'Invite user' }))
 
   return screen.getByRole('dialog')
@@ -38,6 +39,17 @@ describe('InviteUserDialog', () => {
     const [url, init] = fetch.mock.calls[0]!
     expect(url).toBe('/api/users')
     expect(JSON.parse(init.body)).toEqual({ email: 'anna@bardash.test', name: 'Anna de Vries', role: 'user' })
+  })
+
+  it.each([
+    { role: 'admin' as const, options: ['Admin', 'User'] },
+    { role: 'developer' as const, options: ['Developer', 'Admin', 'User'] },
+  ])('lets the role $role pick from $options', async ({ role, options }) => {
+    await openDialog(role)
+    await userEvent.click(screen.getByLabelText('Role'))
+
+    const shown = await screen.findAllByRole('option')
+    expect(shown.map((option) => option.textContent)).toEqual(options)
   })
 
   it('shows it at the email field when the user already exists', async () => {

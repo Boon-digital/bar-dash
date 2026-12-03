@@ -13,6 +13,7 @@
     "db:deploy": "node dist/db/deploy.js",
     "db:reset": "tsx scripts/db-reset.ts",
     "user:add": "tsx scripts/user-add.ts",
+    "user:role": "tsx scripts/user-role.ts",
     "user:password-link": "tsx scripts/user-password-link.ts"
   },
   "dependencies": {

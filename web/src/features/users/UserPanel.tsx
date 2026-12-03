@@ -59,8 +59,6 @@ export function UserPanel({ id, currentUser, onClose }: Props) {
     )
   }
 
-  const isYou = user.id === currentUser.id
-
   async function save(values: InviteUser) {
     await updateUser.mutateAsync({ id, ...values })
     toast.success(t('users.panel.saved'))
@@ -79,7 +77,7 @@ export function UserPanel({ id, currentUser, onClose }: Props) {
       >
         <UserForm
           user={user}
-          isYou={isYou}
+          currentUser={currentUser}
           onSubmit={save}
           onCancel={() => setEditing(false)}
           onDirtyChange={setDirty}

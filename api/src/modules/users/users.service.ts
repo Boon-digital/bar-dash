@@ -1,5 +1,14 @@
-import { and, asc, eq } from 'drizzle-orm'
-import { passwordTokens, users, type InviteUser, type UpdateMe, type UpdateUser, type User } from '@bardash/shared'
+import { and, asc, eq, inArray } from 'drizzle-orm'
+import {
+  passwordTokens,
+  users,
+  visibleRoles,
+  type InviteUser,
+  type UpdateMe,
+  type UpdateUser,
+  type User,
+  type UserRole,
+} from '@bardash/shared'
 import { db, type DbUser } from '../../db/index.ts'
 import { AppError } from '../../lib/errors.ts'
 import { notDeleted } from '../../lib/soft-delete.ts'
@@ -19,11 +28,12 @@ export function toUserResponse(user: DbUser): User {
   }
 }
 
-export function listUsers() {
+// Without the people you may not see (developers, unless you are one yourself)
+export function listUsers(currentUser: DbUser) {
   return db
     .select()
     .from(users)
-    .where(notDeleted(users))
+    .where(and(notDeleted(users), inArray(users.role, visibleRoles(currentUser.role))))
     .orderBy(asc(users.name))
 }
 
@@ -55,10 +65,12 @@ export async function inviteUser(input: InviteUser) {
 }
 
 export async function updateUser(id: string, input: UpdateUser, currentUser: DbUser) {
-  const user = await getActiveUser(id)
+  const user = await getVisibleUser(id, currentUser)
 
-  if (id === currentUser.id && input.role === 'user') {
-    throw new AppError('FORBIDDEN', 'You cannot remove your own admin role')
+  if (input.role) checkMayGiveRole(input.role, currentUser)
+
+  if (id === currentUser.id && input.role && input.role !== user.role) {
+    throw new AppError('FORBIDDEN', 'You cannot change your own role')
   }
 
   if (input.email && input.email !== user.email) await checkEmailIsFree(input.email)
@@ -103,7 +115,7 @@ async function checkEmailIsFree(email: string) {
 export async function deleteUser(id: string, currentUser: DbUser) {
   if (id === currentUser.id) throw new AppError('FORBIDDEN', 'You cannot delete yourself')
 
-  await getActiveUser(id)
+  await getVisibleUser(id, currentUser)
   // Removing access also removes the password and any open password link
   await db.transaction(async (tx) => {
     await tx
@@ -114,6 +126,23 @@ export async function deleteUser(id: string, currentUser: DbUser) {
       .delete(passwordTokens)
       .where(eq(passwordTokens.userId, id))
   })
+}
+
+// Otherwise an admin could make themselves a developer
+export function checkMayGiveRole(role: UserRole, currentUser: DbUser) {
+  if (!visibleRoles(currentUser.role).includes(role)) {
+    throw new AppError('FORBIDDEN', 'You cannot give someone this role')
+  }
+}
+
+// Use this one for everything you do with someone else. Someone you may not see gives the same error as someone
+// who does not exist, so you cannot find out that they are there
+export async function getVisibleUser(id: string, currentUser: DbUser) {
+  const user = await getActiveUser(id)
+
+  if (!visibleRoles(currentUser.role).includes(user.role)) throw new AppError('NOT_FOUND', 'User not found')
+
+  return user
 }
 
 export async function getActiveUser(id: string) {

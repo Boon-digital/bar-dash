@@ -1,6 +1,6 @@
 import { Link, useRouterState, type LinkProps } from '@tanstack/react-router'
 import type { ParseKeys } from 'i18next'
-import { CalendarCheck, CalendarClock, CalendarDays, Users, type LucideIcon } from 'lucide-react'
+import { Building2, CalendarCheck, CalendarClock, Users, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { can, type Permission, type User } from '@bardash/shared'
 import { BarDashLogo } from './BarDashLogo'
@@ -29,15 +29,13 @@ interface NavItem {
   permission: Permission
 }
 
-const mainItems: NavItem[] = [
-  { title: 'menu.reservations', to: '/reservations', icon: CalendarDays, permission: 'reservations' },
-]
-
-const teamItems: NavItem[] = [
+const staffItems: NavItem[] = [
   { title: 'menu.roster', to: '/roster', icon: CalendarClock, permission: 'roster.view' },
   { title: 'menu.availability', to: '/availability', icon: CalendarCheck, permission: 'availability' },
   { title: 'menu.users', to: '/users', icon: Users, permission: 'users' },
 ]
+
+const companyItems: NavItem[] = [{ title: 'menu.company', to: '/company', icon: Building2, permission: 'company' }]
 
 export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSettings: () => void }) {
   const { t } = useTranslation()
@@ -58,8 +56,8 @@ export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSetting
       </SidebarHeader>
 
       <SidebarContent>
-        <NavGroup items={mainItems} user={user} />
-        <NavGroup label={t('menu.team')} items={teamItems} user={user} />
+        <NavGroup label={t('menu.staff')} items={staffItems} user={user} />
+        <NavGroup items={companyItems} user={user} />
       </SidebarContent>
 
       <SidebarFooter>

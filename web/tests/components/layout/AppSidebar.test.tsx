@@ -19,7 +19,7 @@ describe('AppSidebar', () => {
   it('shows everything to an admin', async () => {
     renderSidebar('admin')
 
-    for (const title of ['Reservations', 'Roster', 'Availability', 'Users']) {
+    for (const title of ['Staff', 'Roster', 'Availability', 'People', 'Company']) {
       expect(await screen.findByText(title)).toBeInTheDocument()
     }
   })
@@ -29,7 +29,7 @@ describe('AppSidebar', () => {
 
     expect(await screen.findByText('Roster')).toBeInTheDocument()
 
-    for (const title of ['Reservations', 'Availability', 'Users']) {
+    for (const title of ['Availability', 'People', 'Company']) {
       expect(screen.queryByText(title)).not.toBeInTheDocument()
     }
   })
