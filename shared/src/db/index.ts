@@ -10,4 +10,5 @@
 export * from './company.ts'
 export * from './positions.ts'
 export * from './schedule.ts'
+export * from './shifts.ts'
 export * from './users.ts'

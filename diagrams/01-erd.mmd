@@ -169,9 +169,10 @@ erDiagram
         uuid user_id FK "the person who works, never empty"
         datetime starts_at
         datetime ends_at
-        string status "draft / published"
+        string status "draft / published / cancelled (deleted after publishing)"
         text notes
         uuid created_by FK
+        datetime updated_at
     }
 
     STOCK_ITEM {

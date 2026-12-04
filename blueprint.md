@@ -35,7 +35,7 @@ One ERD for all phases: [`diagrams/01-erd.mmd`](diagrams/01-erd.mmd).
 
 | Phase | What | For |
 |---|---|---|
-| 1 | `USER.calendar_token`, `SHIFT.updated_at`, SHIFT status `cancelled` | the calendar link |
+| 1 | `USER.calendar_token` | the calendar link |
 | 1 | `SHIFT.published_at`, SHIFT_CHANGE, EMAIL_LOG | the history of a shift, and which emails were sent |
 | 2 | `RESOURCE_TYPE.icon` | the cards in Tables & games |
 | 3 | CATEGORY, `PRODUCT.sort_order`, `PRODUCT.show_in_quick`, `TAB.number`, `pin_hash` (now on USER) | the iPad screens |

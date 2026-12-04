@@ -305,6 +305,8 @@
     "LAST_POSITION": "Je kunt de laatste functie niet verwijderen",
     "EXCEPTION_CLASH": "Er is op deze datum al een uitzondering die hier niet mee samengaat",
     "EXCEPTION_IN_PAST": "Deze datum is al voorbij",
+    "SHIFT_OVERLAP": "Deze persoon werkt al op dit moment",
+    "SHIFT_IN_PAST": "Diensten in het verleden staan vast. Je kunt alleen de notitie wijzigen",
     "TOO_MANY_REQUESTS": "Te veel mislukte pogingen. Probeer het over 15 minuten opnieuw",
     "INTERNAL_ERROR": "Er ging iets mis. Probeer het opnieuw",
     "SERVICE_UNAVAILABLE": "BarDash is nu niet bereikbaar. Probeer het later opnieuw",

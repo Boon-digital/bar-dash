@@ -31,6 +31,11 @@ export function visibleRoles(role: UserRole) {
   return userRoles.filter((other) => other !== 'developer' || can(role, 'developers'))
 }
 
+// Who can have a shift: everyone, except developers. They are hidden, and the roster is for the whole team
+export function canBePlanned(role: UserRole) {
+  return role !== 'developer'
+}
+
 // Logging in as someone else, to see the app like they do. Not as someone who may do this too (another developer)
 export function canImpersonate(role: UserRole, targetRole: UserRole) {
   return can(role, 'impersonate') && !can(targetRole, 'impersonate')

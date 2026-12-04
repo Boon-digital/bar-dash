@@ -4,7 +4,7 @@ import { z } from 'zod'
 // The only differences: a person can be available all day, and picks a reason from a list
 
 // A time like "16:00", in steps of 15 minutes
-const timeSchema = z.string().regex(/^([01]\d|2[0-3]):(00|15|30|45)$/)
+export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):(00|15|30|45)$/)
 
 // Available all day, from midnight to midnight. The bar does not use it: that one always opens and closes
 export const allDay = { startTime: '00:00', endTime: '00:00' }

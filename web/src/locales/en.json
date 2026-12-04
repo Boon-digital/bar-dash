@@ -305,6 +305,8 @@
     "LAST_POSITION": "You cannot remove the last position",
     "EXCEPTION_CLASH": "There is already an exception on this date that does not fit with this one",
     "EXCEPTION_IN_PAST": "This date is in the past",
+    "SHIFT_OVERLAP": "This person already works at this time",
+    "SHIFT_IN_PAST": "Shifts in the past are locked. You can only change the note",
     "TOO_MANY_REQUESTS": "Too many failed attempts. Please try again in 15 minutes",
     "INTERNAL_ERROR": "Something went wrong. Please try again",
     "SERVICE_UNAVAILABLE": "BarDash is not available right now. Please try again later",
