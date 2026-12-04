@@ -53,7 +53,7 @@ One ERD for all phases: [`diagrams/01-erd.mmd`](diagrams/01-erd.mmd).
 ### Rules
 
 **Company page**
-- Tabs: Details, Opening hours and Positions. Phase 2 adds Tables & games and Booking widget.
+- One page: a card with the details and the positions on the left, the opening hours and exceptions on the right. You change things in a dialog. Opening hours and Exceptions share the same parts, so they look and work the same. Phase 2 adds Tables & games and Booking widget.
 - Settings is only about yourself: language and appearance.
 
 **Staff**
@@ -75,7 +75,7 @@ One ERD for all phases: [`diagrams/01-erd.mmd`](diagrams/01-erd.mmd).
 - Opening hours are public, but the reasons and notes of staff are not. So every query for the bar must ask for `user_id` empty.
 
 **Availability**
-- Each person has a standard week and exceptions (whole days, always unavailable, the reason is optional). A new person starts with "All day" on all seven days, so they are available until the manager changes it.
+- Each person has a normal week and exceptions (unavailable or other hours, with an optional reason from a list). It uses the same cards as the opening hours, with one row per person. A new person starts with "All day" on all seven days, so they are available until the manager changes it.
 - Only the manager enters it. There are no requests and no approval.
 - Availability never changes a shift. The planner only shows a warning, and the manager decides.
 - "Mark sick" in a shift adds an exception with reason Sick for that day.

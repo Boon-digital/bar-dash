@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Position, PositionInput } from '@bardash/shared'
 import { renderWithQueryClient } from '../../utils'
-import { PositionsTab } from '@/features/positions/PositionsTab'
+import { Positions } from '@/features/positions/Positions'
 
 const bar: Position = { id: 'bar-id', name: 'Bar', color: 'blue' }
 const kitchen: Position = { id: 'kitchen-id', name: 'Kitchen', color: 'violet' }
@@ -39,9 +39,9 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(fakeApi))
 })
 
-describe('PositionsTab', () => {
+describe('Positions', () => {
   it('adds one, with a color that is still free', async () => {
-    renderWithQueryClient(<PositionsTab />)
+    renderWithQueryClient(<Positions />)
     await userEvent.click(await screen.findByRole('button', { name: 'Add position' }))
 
     // Blue is already the color of Bar
@@ -56,7 +56,7 @@ describe('PositionsTab', () => {
   })
 
   it('changes the name and the color', async () => {
-    renderWithQueryClient(<PositionsTab />)
+    renderWithQueryClient(<Positions />)
     await userEvent.click(await screen.findByRole('button', { name: 'Edit Kitchen' }))
 
     const name = screen.getByLabelText('Name')
@@ -75,7 +75,7 @@ describe('PositionsTab', () => {
   })
 
   it('forgets what you typed when you cancel', async () => {
-    renderWithQueryClient(<PositionsTab />)
+    renderWithQueryClient(<Positions />)
     await userEvent.click(await screen.findByRole('button', { name: 'Edit Bar' }))
     await userEvent.type(screen.getByLabelText('Name'), ' 2')
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -88,7 +88,7 @@ describe('PositionsTab', () => {
   })
 
   it('shows it at the name when the position already exists', async () => {
-    renderWithQueryClient(<PositionsTab />)
+    renderWithQueryClient(<Positions />)
     await userEvent.click(await screen.findByRole('button', { name: 'Add position' }))
     vi.stubGlobal(
       'fetch',
@@ -107,22 +107,26 @@ describe('PositionsTab', () => {
   })
 
   it('asks before it removes one', async () => {
-    renderWithQueryClient(<PositionsTab />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Remove Kitchen' }))
+    renderWithQueryClient(<Positions />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Kitchen' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
     const question = screen.getByRole('alertdialog', { name: 'Remove Kitchen?' })
     expect(sent).toEqual([])
 
     await userEvent.click(within(question).getByRole('button', { name: 'Remove' }))
 
     await waitFor(() => expect(screen.queryByText('Kitchen')).not.toBeInTheDocument())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(sent).toEqual([{ method: 'DELETE', path: '/api/positions/kitchen-id', body: undefined }])
   })
 
   it('does not let you remove the last one, and says why', async () => {
     saved = [bar]
-    renderWithQueryClient(<PositionsTab />)
+    renderWithQueryClient(<Positions />)
 
-    expect(await screen.findByRole('button', { name: 'Remove Bar' })).toBeDisabled()
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Bar' }))
+
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeDisabled()
     expect(screen.getByText(/^You cannot remove the last position/)).toBeInTheDocument()
   })
 
@@ -136,7 +140,7 @@ describe('PositionsTab', () => {
         ),
     )
 
-    renderWithQueryClient(<PositionsTab />)
+    renderWithQueryClient(<Positions />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the positions')
   })

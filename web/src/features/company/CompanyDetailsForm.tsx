@@ -3,27 +3,27 @@ import { Controller, useForm, type Control } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { companySchema, type Company } from '@bardash/shared'
-import { LeavePageGuard } from '@/components/form/LeavePageGuard'
 import { Button } from '@/components/ui/button'
+import { DialogClose, DialogFooter } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { errorMessage } from '@/lib/api'
 import { useUpdateCompany } from './api'
 import { TimezoneSelect } from './TimezoneSelect'
 
-export function CompanyDetailsForm({ company }: { company: Company }) {
+// The form in the dialog of the details
+export function CompanyDetailsForm({ company, onSaved }: { company: Company; onSaved: () => void }) {
   const { t } = useTranslation()
   const updateCompany = useUpdateCompany()
   // The same schema as the API uses, so the form shows the same errors before anything is sent
   const form = useForm({ resolver: zodResolver(companySchema), defaultValues: company })
-  const { isDirty, isSubmitting, errors } = form.formState
+  const { isSubmitting, errors } = form.formState
 
   async function save(values: Company) {
     try {
-      const saved = await updateCompany.mutateAsync(values)
-      // From now on these are the values to compare with, so there is nothing unsaved any more
-      form.reset(saved)
+      await updateCompany.mutateAsync(values)
       toast.success(t('company.details.saved'))
+      onSaved()
     } catch (error) {
       form.setError('root', { message: errorMessage(error) })
     }
@@ -31,9 +31,7 @@ export function CompanyDetailsForm({ company }: { company: Company }) {
 
   return (
     // noValidate: let our own checks show the errors, not the browser's popups
-    <form noValidate onSubmit={form.handleSubmit(save)}>
-      <LeavePageGuard dirty={isDirty} />
-
+    <form noValidate onSubmit={form.handleSubmit(save)} className="flex flex-col gap-6">
       <FieldGroup>
         {/* Next to each other, and below each other on a phone */}
         <div className="grid gap-5 sm:grid-cols-2">
@@ -48,32 +46,31 @@ export function CompanyDetailsForm({ company }: { company: Company }) {
 
         <DetailsField control={form.control} name="address" label={t('company.details.address')} />
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Controller
-            name="timezone"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="company-timezone">{t('company.details.timezone')}</FieldLabel>
-                <TimezoneSelect
-                  id="company-timezone"
-                  value={field.value}
-                  onChange={field.onChange}
-                  invalid={fieldState.invalid}
-                />
-                <FieldError errors={[fieldState.error]} />
-              </Field>
-            )}
-          />
-        </div>
-
-        <div className="flex items-center justify-end gap-4">
-          {errors.root && <FieldError className="mr-auto">{errors.root.message}</FieldError>}
-          <Button type="submit" disabled={isSubmitting}>
-            {t('company.details.save')}
-          </Button>
-        </div>
+        <Controller
+          name="timezone"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="company-timezone">{t('company.details.timezone')}</FieldLabel>
+              <TimezoneSelect
+                id="company-timezone"
+                value={field.value}
+                onChange={field.onChange}
+                invalid={fieldState.invalid}
+              />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        {errors.root && <FieldError>{errors.root.message}</FieldError>}
       </FieldGroup>
+
+      <DialogFooter>
+        <DialogClose render={<Button type="button" variant="outline" />}>{t('common.cancel')}</DialogClose>
+        <Button type="submit" disabled={isSubmitting}>
+          {t('common.save')}
+        </Button>
+      </DialogFooter>
     </form>
   )
 }

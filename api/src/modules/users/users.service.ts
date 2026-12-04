@@ -12,6 +12,7 @@ import {
 import { db, type DbUser } from '../../db/index.ts'
 import { AppError } from '../../lib/errors.ts'
 import { notDeleted } from '../../lib/soft-delete.ts'
+import { addFirstWeek } from '../hours/hours.service.ts'
 
 // Only these fields go to the browser
 export function toUserResponse(user: DbUser): User {
@@ -56,12 +57,15 @@ export async function inviteUser(input: InviteUser) {
     return restored!
   }
 
-  const [created] = await db
-    .insert(users)
-    .values(input)
-    .returning()
+  return db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(users)
+      .values(input)
+      .returning()
+    await addFirstWeek(tx, created!.id)
 
-  return created!
+    return created!
+  })
 }
 
 export async function updateUser(id: string, input: UpdateUser, currentUser: DbUser) {

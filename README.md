@@ -2,7 +2,7 @@
 
 The dashboard for a bar: reservations, staff planner, stock and tabs. The plan is in `blueprint.md` and `diagrams/`.
 
-It uses the same stack and base as Miceflow 3.0. So far you can log in, admins can manage users (Staff → People) and the details of the bar and its positions (Company), and there are empty pages for Roster and Availability.
+It uses the same stack and base as Miceflow 3.0. So far you can log in, admins can manage users (Staff → People) when everyone can work (Staff → Availability) and the details, positions and opening hours of the bar (Company). The Roster page is still empty.
 
 ## Folders
 
@@ -114,15 +114,15 @@ The Vitest tests use a separate database, `bardash_test`. That way they never to
 
 What each role may do is in one list: `shared/src/permissions.ts`. The code always asks for a right (`roster.view`), never for a role (`admin`).
 
-| Right           | What                          | developer | admin | user |
-| --------------- | ----------------------------- | --------- | ----- | ---- |
-| `roster.view`   | See the roster                | yes       | yes   | yes  |
-| `roster.manage` | Change the roster             | yes       | yes   | no   |
-| `availability`  | See the availability          | yes       | yes   | no   |
-| `users`         | Add, change and remove people | yes       | yes   | no   |
-| `company`       | Change the Company page       | yes       | yes   | no   |
-| `impersonate`   | Log in as someone else        | yes       | no    | no   |
-| `developers`    | See and add developers        | yes       | no    | no   |
+| Right           | What                            | developer | admin | user |
+| --------------- | ------------------------------- | --------- | ----- | ---- |
+| `roster.view`   | See the roster                  | yes       | yes   | yes  |
+| `roster.manage` | Change the roster               | yes       | yes   | no   |
+| `availability`  | See and change the availability | yes       | yes   | no   |
+| `users`         | Add, change and remove people   | yes       | yes   | no   |
+| `company`       | Change the Company page         | yes       | yes   | no   |
+| `impersonate`   | Log in as someone else          | yes       | no    | no   |
+| `developers`    | See and add developers          | yes       | no    | no   |
 
 Making something new that not everyone may use? Check the right in two places:
 

@@ -10,6 +10,7 @@ import { logger } from './lib/logger.ts'
 import { sessionMiddleware } from './lib/session.ts'
 import { configurePassport } from './modules/auth/auth.passport.ts'
 import { authRoutes } from './modules/auth/auth.routes.ts'
+import { availabilityRoutes } from './modules/availability/availability.routes.ts'
 import { companyRoutes } from './modules/company/company.routes.ts'
 import { healthRoutes } from './modules/health/health.routes.ts'
 import { openingHoursRoutes } from './modules/opening-hours/opening-hours.routes.ts'
@@ -36,6 +37,7 @@ export function createApp() {
 
   // ROUTES
   app.use('/api/auth', authRoutes)
+  app.use('/api/availability', availabilityRoutes)
   app.use('/api/company', companyRoutes)
   app.use('/api/opening-hours', openingHoursRoutes)
   app.use('/api/positions', positionsRoutes)

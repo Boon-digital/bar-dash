@@ -27,6 +27,7 @@
     "description": "The pages of BarDash",
     "toggle": "Open or close the menu",
     "staff": "Staff",
+    "admin": "Admin",
     "company": "Company",
     "roster": "Roster",
     "availability": "Availability",
@@ -46,31 +47,94 @@
     "emptyDescription": "The roster will show up here."
   },
   "availability": {
-    "emptyTitle": "No availability yet",
-    "emptyDescription": "When everyone can work will show up here."
+    "title": "Normal week",
+    "loading": "Loading the availability",
+    "loadFailed": "Could not load the availability",
+    "filter": {
+      "label": "Filter people",
+      "everyone": "Everyone",
+      "amount": "{{amount}} people"
+    },
+    "owner": "Person",
+    "isOpen": "Available",
+    "closed": "Unavailable",
+    "start": "From",
+    "end": "Until",
+    "everyDayClosed": "Unavailable on every day",
+    "saved": "The availability of {{name}} is saved",
+    "noExceptions": "No exceptions yet. Add one when someone is sick or on holiday.",
+    "reasons": {
+      "sick": "Sick",
+      "holiday": "Holiday",
+      "school": "School",
+      "personal": "Personal",
+      "other": "Other"
+    }
   },
   "company": {
-    "description": "Everything about your bar",
-    "tabs": {
-      "details": "Details",
-      "positions": "Positions"
-    },
     "details": {
+      "edit": "Edit details",
+      "empty": "Not filled in",
       "description": "Used in emails and in the calendar of your staff.",
       "loading": "Loading the details",
       "loadFailed": "Could not load the details",
       "name": "Name",
-      "nameDescription": "What staff and guests see",
       "legalName": "Legal name",
       "address": "Address",
       "timezone": "Timezone",
       "timezoneSearch": "Search for a city or region",
       "timezoneNotFound": "No timezone found",
-      "save": "Save changes",
-      "saved": "Details saved"
+      "saved": "Details saved",
+      "nameDescription": "What staff and guests see"
     }
   },
+  "hours": {
+    "everyWeek": "{{name}} · every week",
+    "allDay": "All day",
+    "nextDay": "next day",
+    "sameTime": "Pick two different times",
+    "everyDay": "Use these hours for every day"
+  },
+  "openingHours": {
+    "title": "Opening hours",
+    "loading": "Loading the opening hours",
+    "loadFailed": "Could not load the opening hours",
+    "owner": "Company",
+    "isOpen": "Open",
+    "closed": "Closed",
+    "start": "Open",
+    "end": "Close",
+    "everyDayClosed": "Closed on every day",
+    "saved": "The opening hours are saved",
+    "noExceptions": "No exceptions yet. Add one for a holiday or a private party."
+  },
+  "exceptions": {
+    "title": "Exceptions",
+    "reason": "Reason",
+    "reasonExample": "For example Christmas",
+    "edit": "Edit exception",
+    "from": "From",
+    "until": "Until",
+    "normally": "Normally: {{hours}}",
+    "clash": "This does not go together with {{other}}",
+    "saved": "The exception for {{dates}} is saved",
+    "remove": {
+      "button": "Remove",
+      "title": "Remove the exception for {{dates}}?",
+      "description": "The normal week counts again on this date.",
+      "done": "The exception for {{dates}} is removed"
+    },
+    "add": {
+      "button": "Add",
+      "title": "Add exception"
+    },
+    "date": "Date",
+    "hours": "Hours",
+    "pickOwner": "Pick a person",
+    "noReason": "No reason"
+  },
   "positions": {
+    "title": "Positions",
     "explanation": "You pick a position for every shift, so someone can do Bar on Monday and Floor on Saturday. The color is the color of the shift in the roster.",
     "loading": "Loading the positions",
     "loadFailed": "Could not load the positions",
@@ -86,7 +150,7 @@
       "dark": "Dark"
     },
     "add": {
-      "button": "Add position",
+      "button": "Add",
       "title": "Add position",
       "done": "{{name}} is added"
     },
@@ -96,10 +160,9 @@
       "done": "{{name}} is saved"
     },
     "remove": {
-      "button": "Remove {{name}}",
+      "button": "Remove",
       "title": "Remove {{name}}?",
       "description": "You cannot pick it for new shifts any more. Shifts that already have it keep it.",
-      "confirm": "Remove",
       "done": "{{name}} is removed",
       "last": "You cannot remove the last position, because every shift needs one."
     }

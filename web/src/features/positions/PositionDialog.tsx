@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -19,17 +20,20 @@ import { Input } from '@/components/ui/input'
 import { ApiError, errorMessage } from '@/lib/api'
 import { useSavePosition } from './api'
 import { ColorPicker } from './ColorPicker'
+import { RemovePositionButton } from './RemovePositionButton'
 
 interface Props {
   // The position you change. Without it, you add a new one
   position?: Position
   // The color a new position starts with
   newColor?: PositionColor
+  // True: there is no other one, so you can't remove it
+  isLast?: boolean
   // The button that opens the dialog
   trigger: ReactElement
 }
 
-export function PositionDialog({ position, newColor = 'blue', trigger }: Props) {
+export function PositionDialog({ position, newColor = 'blue', isLast = false, trigger }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
@@ -39,29 +43,37 @@ export function PositionDialog({ position, newColor = 'blue', trigger }: Props) 
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{position ? t('positions.edit.title') : t('positions.add.title')}</DialogTitle>
+          <DialogDescription>{t('positions.explanation')}</DialogDescription>
         </DialogHeader>
         {/* Only exists while the dialog is open, so it always starts with the right values */}
-        <PositionForm
-          id={position?.id}
-          start={{ name: position?.name ?? '', color: position?.color ?? newColor }}
-          onSaved={() => setOpen(false)}
-        />
+        <PositionForm position={position} newColor={newColor} isLast={isLast} onDone={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   )
 }
 
-function PositionForm({ id, start, onSaved }: { id?: string; start: PositionInput; onSaved: () => void }) {
+interface FormProps {
+  position?: Position
+  newColor: PositionColor
+  isLast: boolean
+  // After saving or removing
+  onDone: () => void
+}
+
+function PositionForm({ position, newColor, isLast, onDone }: FormProps) {
   const { t } = useTranslation()
   const savePosition = useSavePosition()
   // The same schema as the API uses, so the form shows the same errors before anything is sent
-  const form = useForm({ resolver: zodResolver(positionInputSchema), defaultValues: start })
+  const form = useForm({
+    resolver: zodResolver(positionInputSchema),
+    defaultValues: { name: position?.name ?? '', color: position?.color ?? newColor },
+  })
 
   async function save(values: PositionInput) {
     try {
-      const { name } = await savePosition.mutateAsync({ id, ...values })
-      toast.success(id ? t('positions.edit.done', { name }) : t('positions.add.done', { name }))
-      onSaved()
+      const { name } = await savePosition.mutateAsync({ id: position?.id, ...values })
+      toast.success(position ? t('positions.edit.done', { name }) : t('positions.add.done', { name }))
+      onDone()
     } catch (error) {
       // 409 = there is already a position with this name: show that at the name
       const field = error instanceof ApiError && error.status === 409 ? 'name' : 'root'
@@ -95,9 +107,11 @@ function PositionForm({ id, start, onSaved }: { id?: string; start: PositionInpu
           )}
         />
         {form.formState.errors.root && <FieldError>{form.formState.errors.root.message}</FieldError>}
+        {isLast && <p className="text-muted-foreground">{t('positions.remove.last')}</p>}
       </FieldGroup>
 
       <DialogFooter>
+        {position && <RemovePositionButton position={position} disabled={isLast} onRemoved={onDone} />}
         <DialogClose render={<Button type="button" variant="outline" />}>{t('common.cancel')}</DialogClose>
         <Button type="submit" disabled={form.formState.isSubmitting}>
           {t('common.save')}

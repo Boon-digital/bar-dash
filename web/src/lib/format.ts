@@ -17,3 +17,26 @@ export function formatDate(iso: string) {
 export function formatDateTime(iso: string) {
   return format(iso, { dateStyle: 'medium', timeStyle: 'short' })
 }
+
+// A date without a time: "2026-12-24" → "Thu 24 Dec", or "do 24 dec" in Dutch. The year only when it is another year
+export function formatDay(day: string) {
+  const otherYear = !day.startsWith(String(new Date().getFullYear()))
+
+  // UTC: new Date('2026-12-24') is midnight in UTC, and in another timezone that can be the day before
+  return format(day, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: otherYear ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  }).replace(',', '')
+}
+
+// 0 → "Monday" or "Mon", 6 → "Sunday" or "Sun"
+export function formatWeekday(dayOfWeek: number, length: 'long' | 'short') {
+  // 1 January 2024 was a Monday
+  const name = format(`2024-01-0${dayOfWeek + 1}`, { weekday: length, timeZone: 'UTC' })
+
+  // Dutch writes days without a capital, but here they always stand alone
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}

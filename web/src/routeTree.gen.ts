@@ -17,9 +17,6 @@ import { Route as AppAvailabilityRouteImport } from './routes/_app/availability'
 import { Route as AppCompanyRouteImport } from './routes/_app/company'
 import { Route as AppRosterRouteImport } from './routes/_app/roster'
 import { Route as AppUsersRouteImport } from './routes/_app/users'
-import { Route as AppCompanyIndexRouteImport } from './routes/_app/company/index'
-import { Route as AppCompanyDetailsRouteImport } from './routes/_app/company/details'
-import { Route as AppCompanyPositionsRouteImport } from './routes/_app/company/positions'
 import { Route as AppUsersUserIdRouteImport } from './routes/_app/users/$userId'
 
 const AppRoute = AppRouteImport.update({
@@ -61,21 +58,6 @@ const AppUsersRoute = AppUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCompanyIndexRoute = AppCompanyIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppCompanyRoute,
-} as any)
-const AppCompanyDetailsRoute = AppCompanyDetailsRouteImport.update({
-  id: '/details',
-  path: '/details',
-  getParentRoute: () => AppCompanyRoute,
-} as any)
-const AppCompanyPositionsRoute = AppCompanyPositionsRouteImport.update({
-  id: '/positions',
-  path: '/positions',
-  getParentRoute: () => AppCompanyRoute,
-} as any)
 const AppUsersUserIdRoute = AppUsersUserIdRouteImport.update({
   id: '/$userId',
   path: '/$userId',
@@ -87,25 +69,20 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/set-password': typeof SetPasswordRoute
   '/availability': typeof AppAvailabilityRoute
-  '/company': typeof AppCompanyRouteWithChildren
+  '/company': typeof AppCompanyRoute
   '/roster': typeof AppRosterRoute
   '/users': typeof AppUsersRouteWithChildren
-  '/company/details': typeof AppCompanyDetailsRoute
-  '/company/positions': typeof AppCompanyPositionsRoute
   '/users/$userId': typeof AppUsersUserIdRoute
-  '/company/': typeof AppCompanyIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/set-password': typeof SetPasswordRoute
   '/availability': typeof AppAvailabilityRoute
+  '/company': typeof AppCompanyRoute
   '/roster': typeof AppRosterRoute
   '/users': typeof AppUsersRouteWithChildren
   '/': typeof AppIndexRoute
-  '/company/details': typeof AppCompanyDetailsRoute
-  '/company/positions': typeof AppCompanyPositionsRoute
   '/users/$userId': typeof AppUsersUserIdRoute
-  '/company': typeof AppCompanyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,14 +90,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/set-password': typeof SetPasswordRoute
   '/_app/availability': typeof AppAvailabilityRoute
-  '/_app/company': typeof AppCompanyRouteWithChildren
+  '/_app/company': typeof AppCompanyRoute
   '/_app/roster': typeof AppRosterRoute
   '/_app/users': typeof AppUsersRouteWithChildren
   '/_app/': typeof AppIndexRoute
-  '/_app/company/details': typeof AppCompanyDetailsRoute
-  '/_app/company/positions': typeof AppCompanyPositionsRoute
   '/_app/users/$userId': typeof AppUsersUserIdRoute
-  '/_app/company/': typeof AppCompanyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -132,22 +106,17 @@ export interface FileRouteTypes {
     | '/company'
     | '/roster'
     | '/users'
-    | '/company/details'
-    | '/company/positions'
     | '/users/$userId'
-    | '/company/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/set-password'
     | '/availability'
+    | '/company'
     | '/roster'
     | '/users'
     | '/'
-    | '/company/details'
-    | '/company/positions'
     | '/users/$userId'
-    | '/company'
   id:
     | '__root__'
     | '/_app'
@@ -158,10 +127,7 @@ export interface FileRouteTypes {
     | '/_app/roster'
     | '/_app/users'
     | '/_app/'
-    | '/_app/company/details'
-    | '/_app/company/positions'
     | '/_app/users/$userId'
-    | '/_app/company/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -228,27 +194,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppUsersRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/company/': {
-      id: '/_app/company/'
-      path: '/'
-      fullPath: '/company/'
-      preLoaderRoute: typeof AppCompanyIndexRouteImport
-      parentRoute: typeof AppCompanyRoute
-    }
-    '/_app/company/details': {
-      id: '/_app/company/details'
-      path: '/details'
-      fullPath: '/company/details'
-      preLoaderRoute: typeof AppCompanyDetailsRouteImport
-      parentRoute: typeof AppCompanyRoute
-    }
-    '/_app/company/positions': {
-      id: '/_app/company/positions'
-      path: '/positions'
-      fullPath: '/company/positions'
-      preLoaderRoute: typeof AppCompanyPositionsRouteImport
-      parentRoute: typeof AppCompanyRoute
-    }
     '/_app/users/$userId': {
       id: '/_app/users/$userId'
       path: '/$userId'
@@ -258,22 +203,6 @@ declare module '@tanstack/react-router' {
     }
   }
 }
-
-interface AppCompanyRouteChildren {
-  AppCompanyDetailsRoute: typeof AppCompanyDetailsRoute
-  AppCompanyPositionsRoute: typeof AppCompanyPositionsRoute
-  AppCompanyIndexRoute: typeof AppCompanyIndexRoute
-}
-
-const AppCompanyRouteChildren: AppCompanyRouteChildren = {
-  AppCompanyDetailsRoute: AppCompanyDetailsRoute,
-  AppCompanyPositionsRoute: AppCompanyPositionsRoute,
-  AppCompanyIndexRoute: AppCompanyIndexRoute,
-}
-
-const AppCompanyRouteWithChildren = AppCompanyRoute._addFileChildren(
-  AppCompanyRouteChildren,
-)
 
 interface AppUsersRouteChildren {
   AppUsersUserIdRoute: typeof AppUsersUserIdRoute
@@ -289,7 +218,7 @@ const AppUsersRouteWithChildren = AppUsersRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAvailabilityRoute: typeof AppAvailabilityRoute
-  AppCompanyRoute: typeof AppCompanyRouteWithChildren
+  AppCompanyRoute: typeof AppCompanyRoute
   AppRosterRoute: typeof AppRosterRoute
   AppUsersRoute: typeof AppUsersRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
@@ -297,7 +226,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAvailabilityRoute: AppAvailabilityRoute,
-  AppCompanyRoute: AppCompanyRouteWithChildren,
+  AppCompanyRoute: AppCompanyRoute,
   AppRosterRoute: AppRosterRoute,
   AppUsersRoute: AppUsersRouteWithChildren,
   AppIndexRoute: AppIndexRoute,

@@ -17,8 +17,14 @@ import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api'
 import { useRemovePosition } from './api'
 
-// The trash can on a card. Asks first
-export function RemovePositionButton({ position, disabled }: { position: Position; disabled: boolean }) {
+interface Props {
+  position: Position
+  disabled: boolean
+  onRemoved: () => void
+}
+
+// In the dialog of a position. Asks first
+export function RemovePositionButton({ position, disabled, onRemoved }: Props) {
   const { t } = useTranslation()
   const removePosition = useRemovePosition()
   const { name } = position
@@ -27,6 +33,7 @@ export function RemovePositionButton({ position, disabled }: { position: Positio
     try {
       await removePosition.mutateAsync(position.id)
       toast.success(t('positions.remove.done', { name }))
+      onRemoved()
     } catch (error) {
       toast.error(errorMessage(error))
     }
@@ -36,15 +43,12 @@ export function RemovePositionButton({ position, disabled }: { position: Positio
     <AlertDialog>
       <AlertDialogTrigger
         render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled={disabled}
-            aria-label={t('positions.remove.button', { name })}
-          />
+          // mr-auto: all the way to the left, away from Save
+          <Button variant="destructive" disabled={disabled} className="sm:mr-auto" />
         }
       >
         <Trash2 />
+        {t('positions.remove.button')}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -54,7 +58,7 @@ export function RemovePositionButton({ position, disabled }: { position: Positio
         <AlertDialogFooter>
           <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={() => void remove()}>
-            {t('positions.remove.confirm')}
+            {t('positions.remove.button')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

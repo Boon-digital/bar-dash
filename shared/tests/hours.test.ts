@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { openingExceptionInputSchema, openingWeekSchema, todayIn } from '../src/opening-hours.ts'
+import {
+  allDay,
+  availabilityExceptionInputSchema,
+  availabilityWeekSchema,
+  openingExceptionInputSchema,
+  openingWeekSchema,
+  todayIn,
+} from '../src/hours.ts'
 
 const friday = { dayOfWeek: 4, startTime: '16:00', endTime: '02:00' }
 const christmas = {
@@ -42,6 +49,30 @@ describe('openingExceptionInputSchema', () => {
     { what: 'the same time twice', change: { startTime: '17:00', endTime: '17:00' } },
   ])('does not take $what', ({ change }) => {
     expect(openingExceptionInputSchema.safeParse({ ...christmas, ...change }).success).toBe(false)
+  })
+})
+
+describe('availability', () => {
+  it('can be all day. The bar always opens and closes', () => {
+    const week = [{ dayOfWeek: 0, ...allDay }]
+    const exception = { ...christmas, ...allDay, reason: '' }
+
+    expect(availabilityWeekSchema.safeParse(week).success).toBe(true)
+    expect(availabilityExceptionInputSchema.safeParse(exception).success).toBe(true)
+    expect(openingWeekSchema.safeParse(week).success).toBe(false)
+    expect(openingExceptionInputSchema.safeParse(exception).success).toBe(false)
+  })
+
+  it('does not take another time twice', () => {
+    expect(availabilityWeekSchema.safeParse([{ ...friday, endTime: '16:00' }]).success).toBe(false)
+  })
+
+  it('only takes a reason from the list, or none', () => {
+    const withReason = (reason: string) => availabilityExceptionInputSchema.safeParse({ ...christmas, reason }).success
+
+    expect(withReason('sick')).toBe(true)
+    expect(withReason('')).toBe(true)
+    expect(withReason('Broke a leg')).toBe(false)
   })
 })
 

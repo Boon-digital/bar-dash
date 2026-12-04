@@ -15,7 +15,7 @@ Each item: **question** → answer. _Why_ in one line.
 
 > **Shared tables for hours (2026-12-03, asked by Ruben):** opening hours and availability use the same two tables. See **section R**. It wins over the data model in 62 and over "nothing filled in = available" in 71.
 
-> **The Company page (2026-12-03, grill with Ruben):** how the three tabs work and in which order we build them. See **section S**. For the bar it wins over 109 (two exceptions on one date).
+> **The Company page (2026-12-03, grill with Ruben):** how the three tabs work and in which order we build them. See **section S**. For the bar it wins over 109 (two exceptions on one date). **Section T** replaces the tabs by one page.
 
 ---
 
@@ -317,9 +317,34 @@ _This section is about the whole app, not only the planner._
     _Why: example hours look real, so nobody notices that they are wrong._
 124. **Picking a time?** → From a list, in steps of 15 minutes. Earlier than the opening time = the next night, and the list says "next day". The hours belong to the day you open. The same time twice is an error.
 125. **From when does a change count?** → Right away, for every week, also when you look back. "Use these hours for every day" sets all seven days, also the closed ones.
-126. **What is in an exception?** → From and Until (the same date = one day), **Closed** or **Other hours**, and a reason: free text, can be empty. Staff see the reason in the Schedule ("Closed · Christmas"). Under the times it says which normal hours they replace.
+126. **What is in an exception?** → From and Until (the same date = one day), a switch **Open / Closed** with the times, and a reason: free text, can be empty. Staff see the reason in the Schedule ("Closed · Christmas"). Under the times it says which normal hours they replace.
 127. **Two exceptions on the same date?** → Fine, if they don't clash: 12:00–15:00 and 17:00–23:00 makes the bar open twice. Refused if the hours overlap, or if one of them is closed all day. The app says which one is in the way. This is only for the bar; for staff 109 stays.
-128. **Which exceptions do you see?** → Today and later, the first one on top. A long one stays until its last day. Past ones stay in the database for the Schedule. You can't add one that is completely in the past. Removing one really deletes it.
+128. **Which exceptions do you see?** → Today and later, the first one on top. A long one stays until its last day. Past ones stay in the database for the Schedule. You can't add one that is completely in the past. Removing one is a soft delete (133).
+
+## T. One page instead of three tabs (Ruben, 2026-12-03)
+
+This wins over 99, 111, 113 and 116.
+
+129. **Tabs?** → No. Everything is on one page, `/company`: Details, Positions, Opening hours and Exceptions. Each one is its own card.
+    _Why: it all fits on one screen, so you see everything without clicking._
+130. **Changing something?** → You read on the page, and change in a dialog. Cancel or closing it throws away what you typed, without a question.
+131. **Removing a position or an exception?** → In its dialog. With the last position, the button is off and the dialog says why.
+132. **How does a card look?** → A low bar with the title in the color of the sidebar, the rest in the color of the page. No explanation texts in the bar.
+133. **Is anything really deleted?** → Not what you may need later: people, positions and exceptions only get a date in `deleted_at`. Really gone: login sessions, used or old password links, and the old hours when you change the normal week (the new ones take their place).
+134. **Do Opening hours and Exceptions look the same?** → Yes, they share the same parts. You see the hours as a button: filled in = the accent color with a clock, closed = a softer, muted color. Click it, and the dialog has the same switch and the same times. An exception only adds the dates, the reason and Remove.
+
+## U. The Availability page (Ruben, 2026-12-03)
+
+This wins over 72 and 74 (the filter of 74 is built, but with more than one person).
+
+135. **How does it look?** → Exactly like Opening hours and Exceptions on the Company page, because it uses the same cards. Every row starts with a name: the bar on the Company page, a person on the Availability page. The page decides how many rows there are.
+     _Why: one thing to learn, and one thing to build and fix._
+136. **What can a person be on a day?** → Available all day, available from–until, or unavailable. "All day" is only for people: the bar always opens and closes.
+137. **Other hours in an exception of a person?** → Yes, e.g. "only 12:00–18:00". The dialog is the same as the one of the bar, so this came for free. A new exception starts as Unavailable.
+138. **Who is in the list?** → The same people as on the People page, by name. At the top left, above the normal week, is a filter where you can pick one or more people. It works for both cards. Nobody picked = everyone.
+139. **Two exceptions on the same date?** → Fine for a person when one of them is Unavailable (sick during a holiday, 109). Two different hours that overlap are refused, like for the bar (127).
+140. **Reason?** → A list (73), so nobody types what is wrong with someone. The note for managers is not built yet.
+141. **Where is Company in the menu?** → Below the Staff group, in its own group **Admin**. (At the bottom was tried and dropped.)
 
 **Not now:** the phone number of a person (People page), contact details, logo and booking widget (later, with Tables & games), and different hours in an exception of a person (Availability page).
 
@@ -387,3 +412,11 @@ _This section is about the whole app, not only the planner._
 | `OPENING_EXCEPTION` + `STAFF_ABSENCE` → **`SCHEDULE_EXCEPTION`** (`user_id` empty = the bar) | same structure, same rules |
 | `is_closed` and `is_available` are gone | no row or no times already says it |
 | `open_time` / `close_time` → `start_time` / `end_time` | a person doesn't "open" |
+
+## V. A calmer layout (Ruben, 2026-12-04)
+
+This wins over 129, 132 and the first part of 135.
+
+142. **How is the Company page divided?** → In two parts. On the left (1/3) one card about the bar: the name as the title, the details with the label on the left and the value on the right, and the positions. On the right (2/3) the opening hours and the exceptions. They go below each other as soon as seven days do not fit next to the card.
+143. **How do the hours look?** → Opening hours and Exceptions are one group without a box, without a colored bar and without lines between the days. Only a title and a line below the names of the columns. The Availability page uses the same parts, so it looks the same.
+144. **The column with the name?** → Only on the Availability page. On the Company page the name of the bar is already on the card, and seven days need the room.

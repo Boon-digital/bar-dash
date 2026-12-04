@@ -3,53 +3,45 @@ import { adminStorage } from './auth.ts'
 
 test.use({ storageState: adminStorage })
 
-// This test never saves: it uses your local database, so it would change the name of your bar
-test('asks before you leave the details without saving', async ({ page }) => {
+// This test never saves: it uses your local database, so it would change your own bar
+test('shows everything about the bar on one page, and cancelling changes nothing', async ({ page }) => {
   await page.goto('/roster')
   await page.getByRole('link', { name: 'Company' }).click()
-  await expect(page).toHaveURL('/company/details')
+  await expect(page).toHaveURL('/company')
 
-  const address = page.getByLabel('Address')
-  const question = page.getByRole('alertdialog', { name: 'Discard changes?' })
-  await address.fill('Not saved street 1')
+  // The details
+  const details = page.getByRole('dialog', { name: 'Edit details' })
+  await page.getByRole('button', { name: 'Edit details' }).click()
+  await details.getByLabel('Address').fill('Not saved street 1')
+  await details.getByRole('button', { name: 'Cancel' }).click()
+  await expect(details).toBeHidden()
+  await expect(page.getByText('Not saved street 1')).toBeHidden()
 
-  await page.getByRole('link', { name: 'People' }).click()
-  await question.getByRole('button', { name: 'Keep editing' }).click()
-  await expect(question).toBeHidden()
-  await expect(page).toHaveURL('/company/details')
-  await expect(address).toHaveValue('Not saved street 1')
+  // A position
+  const position = page.getByRole('dialog', { name: 'Add position' })
+  await page.getByRole('button', { name: 'Add position' }).click()
+  await position.getByLabel('Name').fill('Not saved')
+  await position.getByRole('button', { name: 'Cancel' }).click()
+  await expect(position).toBeHidden()
 
-  // Also when you only go to another tab
-  await page.getByRole('tab', { name: 'Positions' }).click()
-  await question.getByRole('button', { name: 'Keep editing' }).click()
-  await expect(question).toBeHidden()
-  await expect(page.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true')
-  await expect(address).toHaveValue('Not saved street 1')
+  // A day of the normal week
+  const friday = page.getByRole('button', { name: /, Friday/ })
+  const hours = await friday.textContent()
+  const day = page.getByRole('dialog', { name: 'Friday' })
+  await friday.click()
+  await day.getByRole('switch').click()
+  await day.getByRole('button', { name: 'Cancel' }).click()
+  await expect(day).toBeHidden()
+  await expect(friday).toHaveText(hours!)
 
-  // Also with the Back button of the browser
-  await page.goBack()
-  await question.getByRole('button', { name: 'Keep editing' }).click()
-  await expect(question).toBeHidden()
-  await expect(address).toHaveValue('Not saved street 1')
-
-  // Settings opens on top of the page, so the form is not lost and there is nothing to ask
-  await page.getByRole('button', { name: /E2E Admin/ }).click()
-  await page.getByRole('menuitem', { name: 'Settings' }).click()
-  await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).click()
-  await expect(page).not.toHaveURL(/settings=/)
-  await expect(question).toBeHidden()
-  await expect(address).toHaveValue('Not saved street 1')
-
-  await page.getByRole('link', { name: 'People' }).click()
-  await question.getByRole('button', { name: 'Discard' }).click()
-  await expect(page).toHaveURL('/users')
-
-  // Nothing changed? Then you can just leave
-  await page.getByRole('link', { name: 'Company' }).click()
-  await expect(address).not.toHaveValue('Not saved street 1')
-  await page.getByRole('tab', { name: 'Positions' }).click()
-  await expect(page).toHaveURL('/company/positions')
-  await expect(page.getByRole('button', { name: 'Add position' })).toBeVisible()
-  await page.getByRole('link', { name: 'Roster' }).click()
-  await expect(page).toHaveURL('/roster')
+  // An exception: Until moves along with From
+  const exception = page.getByRole('dialog', { name: 'Add exception' })
+  await page.getByRole('button', { name: 'Add exception' }).click()
+  await exception.getByLabel('From').click()
+  await page.getByRole('button', { name: 'Go to the Next Month' }).click()
+  await page.getByRole('grid').getByRole('button', { name: /15/ }).click()
+  await expect(exception.getByLabel('From')).toContainText(' 15 ')
+  await expect(exception.getByLabel('Until')).toContainText(' 15 ')
+  await exception.getByRole('button', { name: 'Cancel' }).click()
+  await expect(exception).toBeHidden()
 })

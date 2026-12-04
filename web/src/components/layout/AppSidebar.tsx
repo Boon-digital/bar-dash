@@ -35,7 +35,7 @@ const staffItems: NavItem[] = [
   { title: 'menu.users', to: '/users', icon: Users, permission: 'users' },
 ]
 
-const companyItems: NavItem[] = [{ title: 'menu.company', to: '/company', icon: Building2, permission: 'company' }]
+const adminItems: NavItem[] = [{ title: 'menu.company', to: '/company', icon: Building2, permission: 'company' }]
 
 export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSettings: () => void }) {
   const { t } = useTranslation()
@@ -57,7 +57,7 @@ export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSetting
 
       <SidebarContent>
         <NavGroup label={t('menu.staff')} items={staffItems} user={user} />
-        <NavGroup items={companyItems} user={user} />
+        <NavGroup label={t('menu.admin')} items={adminItems} user={user} />
       </SidebarContent>
 
       <SidebarFooter>
@@ -67,7 +67,7 @@ export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSetting
   )
 }
 
-function NavGroup({ label, items, user }: { label?: string; items: NavItem[]; user: User }) {
+function NavGroup({ label, items, user }: { label: string; items: NavItem[]; user: User }) {
   const { t } = useTranslation()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { isMobile, setOpenMobile } = useSidebar()
@@ -78,7 +78,7 @@ function NavGroup({ label, items, user }: { label?: string; items: NavItem[]; us
 
   return (
     <SidebarGroup>
-      {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
+      <SidebarGroupLabel>{label}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
           {allowedItems.map((item) => (

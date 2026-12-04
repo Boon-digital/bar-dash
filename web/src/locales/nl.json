@@ -27,6 +27,7 @@
     "description": "De pagina's van BarDash",
     "toggle": "Menu openen of sluiten",
     "staff": "Personeel",
+    "admin": "Admin",
     "company": "Bedrijf",
     "roster": "Rooster",
     "availability": "Beschikbaarheid",
@@ -46,31 +47,94 @@
     "emptyDescription": "Het rooster komt hier te staan."
   },
   "availability": {
-    "emptyTitle": "Nog geen beschikbaarheid",
-    "emptyDescription": "Hier komt te staan wanneer iedereen kan werken."
+    "title": "Normale week",
+    "loading": "Beschikbaarheid laden",
+    "loadFailed": "De beschikbaarheid kon niet worden geladen",
+    "filter": {
+      "label": "Medewerkers filteren",
+      "everyone": "Iedereen",
+      "amount": "{{amount}} medewerkers"
+    },
+    "owner": "Medewerker",
+    "isOpen": "Beschikbaar",
+    "closed": "Kan niet",
+    "start": "Van",
+    "end": "Tot",
+    "everyDayClosed": "Kan op geen enkele dag",
+    "saved": "De beschikbaarheid van {{name}} is opgeslagen",
+    "noExceptions": "Nog geen uitzonderingen. Voeg er een toe als iemand ziek is of vakantie heeft.",
+    "reasons": {
+      "sick": "Ziek",
+      "holiday": "Vakantie",
+      "school": "School",
+      "personal": "Privé",
+      "other": "Anders"
+    }
   },
   "company": {
-    "description": "Alles over je bar",
-    "tabs": {
-      "details": "Gegevens",
-      "positions": "Functies"
-    },
     "details": {
+      "edit": "Gegevens bewerken",
+      "empty": "Niet ingevuld",
       "description": "Voor de e-mails en de agenda van je personeel.",
       "loading": "Gegevens laden",
       "loadFailed": "De gegevens konden niet worden geladen",
       "name": "Naam",
-      "nameDescription": "Wat personeel en gasten zien",
       "legalName": "Officiële naam",
       "address": "Adres",
       "timezone": "Tijdzone",
       "timezoneSearch": "Zoek een stad of regio",
       "timezoneNotFound": "Geen tijdzone gevonden",
-      "save": "Wijzigingen opslaan",
-      "saved": "Gegevens opgeslagen"
+      "saved": "Gegevens opgeslagen",
+      "nameDescription": "Wat personeel en gasten zien"
     }
   },
+  "hours": {
+    "everyWeek": "{{name}} · elke week",
+    "allDay": "Hele dag",
+    "nextDay": "volgende dag",
+    "sameTime": "Kies twee verschillende tijden",
+    "everyDay": "Gebruik deze tijden voor elke dag"
+  },
+  "openingHours": {
+    "title": "Openingstijden",
+    "loading": "Openingstijden laden",
+    "loadFailed": "De openingstijden konden niet worden geladen",
+    "owner": "Bedrijf",
+    "isOpen": "Open",
+    "closed": "Gesloten",
+    "start": "Open",
+    "end": "Dicht",
+    "everyDayClosed": "Elke dag gesloten",
+    "saved": "De openingstijden zijn opgeslagen",
+    "noExceptions": "Nog geen uitzonderingen. Voeg er een toe voor een feestdag of een besloten feest."
+  },
+  "exceptions": {
+    "title": "Uitzonderingen",
+    "reason": "Reden",
+    "reasonExample": "Bijvoorbeeld Kerst",
+    "edit": "Uitzondering bewerken",
+    "from": "Van",
+    "until": "Tot en met",
+    "normally": "Normaal: {{hours}}",
+    "clash": "Dit gaat niet samen met {{other}}",
+    "saved": "De uitzondering voor {{dates}} is opgeslagen",
+    "remove": {
+      "button": "Verwijderen",
+      "title": "Uitzondering voor {{dates}} verwijderen?",
+      "description": "Op deze datum telt de normale week dan weer.",
+      "done": "De uitzondering voor {{dates}} is verwijderd"
+    },
+    "add": {
+      "button": "Toevoegen",
+      "title": "Uitzondering toevoegen"
+    },
+    "date": "Datum",
+    "hours": "Tijden",
+    "pickOwner": "Kies een medewerker",
+    "noReason": "Geen reden"
+  },
   "positions": {
+    "title": "Functies",
     "explanation": "Je kiest per dienst een functie. Zo kan iemand maandag Bar doen en zaterdag Floor. De kleur is de kleur van de dienst in het rooster.",
     "loading": "Functies laden",
     "loadFailed": "De functies konden niet worden geladen",
@@ -86,7 +150,7 @@
       "dark": "Donker"
     },
     "add": {
-      "button": "Functie toevoegen",
+      "button": "Toevoegen",
       "title": "Functie toevoegen",
       "done": "{{name}} is toegevoegd"
     },
@@ -96,10 +160,9 @@
       "done": "{{name}} is opgeslagen"
     },
     "remove": {
-      "button": "{{name}} verwijderen",
+      "button": "Verwijderen",
       "title": "{{name}} verwijderen?",
       "description": "Je kunt deze functie dan niet meer kiezen voor nieuwe diensten. Diensten die hem al hebben, houden hem.",
-      "confirm": "Verwijderen",
       "done": "{{name}} is verwijderd",
       "last": "Je kunt de laatste functie niet verwijderen, want elke dienst heeft er een nodig."
     }
