@@ -69,6 +69,8 @@ beforeEach(() => {
 })
 
 const button = (name: string | RegExp) => screen.findByRole('button', { name })
+// An exception: you click the whole row
+const row = (name: string | RegExp) => screen.findByRole('row', { name })
 
 async function pick(field: RegExp, option: string) {
   await userEvent.click(screen.getByRole('combobox', { name: field }))
@@ -118,17 +120,6 @@ describe('the week of the bar', () => {
     expect(sent[0]!.body).toEqual([tuesday])
   })
 
-  it('uses the hours for every day, also the closed ones', async () => {
-    renderWithQueryClient(<OpeningHours />)
-    await userEvent.click(await button('My bar, Friday 16:00–02:00'))
-
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Use these hours for every day' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-
-    expect(await button('My bar, Monday 16:00–02:00')).toBeInTheDocument()
-    expect(sent[0]!.body).toHaveLength(7)
-  })
-
   it('does not save the same time twice', async () => {
     renderWithQueryClient(<OpeningHours />)
     await userEvent.click(await button('My bar, Friday 16:00–02:00'))
@@ -161,10 +152,11 @@ describe('the exceptions of the bar', () => {
     ])
   })
 
-  it('changes one from closed to open', async () => {
+  it('changes one from closed to open, with a click anywhere in the row', async () => {
     exceptions = [{ ...christmas, endDate: christmas.startDate }]
     renderWithQueryClient(<OpeningHours />)
-    await userEvent.click(await button('My bar, Thu 24 Dec 2099 Closed'))
+    expect(await row('Thu 24 Dec 2099 Closed Christmas')).toBeInTheDocument()
+    await userEvent.click(screen.getByText('Christmas'))
 
     expect(await screen.findByText('Normally: Closed')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('switch'))
@@ -195,7 +187,7 @@ describe('the exceptions of the bar', () => {
   it('asks before it removes one', async () => {
     exceptions = [christmas]
     renderWithQueryClient(<OpeningHours />)
-    await userEvent.click(await button(/Thu 24 Dec.* Closed$/))
+    await userEvent.click(await row(/^Thu 24 Dec.* Closed Christmas$/))
     await userEvent.click(await button('Remove'))
     const question = await screen.findByRole('alertdialog')
     expect(sent).toEqual([])
@@ -213,16 +205,15 @@ describe('the availability of the staff', () => {
 
     expect(await button('Lisa, Friday 16:00–02:00')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /^Bart, .* All day$/ })).toHaveLength(7)
-    // Six days of the week and one exception
-    expect(screen.getAllByRole('button', { name: /^Lisa, .* Unavailable$/ })).toHaveLength(7)
-    expect(screen.getByText('Holiday')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Lisa, .* Unavailable$/ })).toHaveLength(6)
+    expect(await row(/^Lisa Thu 24 Dec.* Unavailable Holiday$/)).toBeInTheDocument()
   })
 
   it('only shows the people you pick in the filter', async () => {
     renderWithQueryClient(<AvailabilityPage />)
     const rows = (name: string) => screen.queryAllByRole('button', { name: new RegExp(`^${name}, `) })
 
-    // Lisa: seven days and one exception. The list stays open, so you can pick more people
+    // The list stays open, so you can pick more people
     await userEvent.click(await button('Filter people: Everyone'))
     await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Lisa' }))
     await waitFor(() => expect(screen.queryByText('Bart', { selector: 'li > span' })).not.toBeInTheDocument())
@@ -233,6 +224,7 @@ describe('the availability of the staff', () => {
     expect(await button('Filter people: Bart')).toBeInTheDocument()
     expect(rows('Bart')).toHaveLength(7)
     expect(rows('Lisa')).toHaveLength(0)
+    expect(screen.queryByRole('row', { name: /^Lisa / })).not.toBeInTheDocument()
 
     // Everyone again
     await userEvent.click(screen.getByRole('button', { name: 'Filter people: Bart' }))
@@ -241,7 +233,8 @@ describe('the availability of the staff', () => {
 
     expect(await button('Filter people: Everyone')).toBeInTheDocument()
     expect(rows('Bart')).toHaveLength(7)
-    expect(rows('Lisa')).toHaveLength(8)
+    expect(rows('Lisa')).toHaveLength(7)
+    expect(screen.getByRole('row', { name: /^Lisa / })).toBeInTheDocument()
   })
 
   it('changes all day into certain hours, only for that person', async () => {
@@ -280,7 +273,7 @@ describe('the availability of the staff', () => {
 
   it('removes an exception of the right person', async () => {
     renderWithQueryClient(<AvailabilityPage />)
-    await userEvent.click(await button(/^Lisa, Thu 24 Dec/))
+    await userEvent.click(await row(/^Lisa Thu 24 Dec/))
     await userEvent.click(await button('Remove'))
 
     await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove' }))

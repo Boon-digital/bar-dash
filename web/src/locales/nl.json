@@ -31,7 +31,7 @@
     "company": "Bedrijf",
     "roster": "Rooster",
     "availability": "Beschikbaarheid",
-    "users": "Medewerkers",
+    "users": "Gebruikers",
     "settings": "Instellingen",
     "logOut": "Uitloggen",
     "logOutFailed": "Uitloggen is mislukt. Probeer het opnieuw."
@@ -60,7 +60,6 @@
     "closed": "Kan niet",
     "start": "Van",
     "end": "Tot",
-    "everyDayClosed": "Kan op geen enkele dag",
     "saved": "De beschikbaarheid van {{name}} is opgeslagen",
     "noExceptions": "Nog geen uitzonderingen. Voeg er een toe als iemand ziek is of vakantie heeft.",
     "reasons": {
@@ -92,8 +91,7 @@
     "everyWeek": "{{name}} · elke week",
     "allDay": "Hele dag",
     "nextDay": "volgende dag",
-    "sameTime": "Kies twee verschillende tijden",
-    "everyDay": "Gebruik deze tijden voor elke dag"
+    "sameTime": "Kies twee verschillende tijden"
   },
   "openingHours": {
     "title": "Openingstijden",
@@ -104,7 +102,6 @@
     "closed": "Gesloten",
     "start": "Open",
     "end": "Dicht",
-    "everyDayClosed": "Elke dag gesloten",
     "saved": "De openingstijden zijn opgeslagen",
     "noExceptions": "Nog geen uitzonderingen. Voeg er een toe voor een feestdag of een besloten feest."
   },

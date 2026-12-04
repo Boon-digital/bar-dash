@@ -1,13 +1,15 @@
+import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { HoursOwner } from '@bardash/shared'
+import type { HoursException, HoursOwner } from '@bardash/shared'
+import { DataTable, DataTableRow } from '@/components/layout/DataTable'
 import { Section } from '@/components/layout/Section'
 import { Button } from '@/components/ui/button'
+import { TableCell, TableHead } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import { ExceptionDialog } from './ExceptionDialog'
 import { exceptionHours, hasNames, type HoursKind } from './hours'
-import { formatDates, useReasonText } from './hours-text'
-import { HoursButton } from './HoursButton'
+import { formatDates, useHoursText, useReasonText } from './hours-text'
 
 interface Props {
   kind: HoursKind
@@ -15,19 +17,13 @@ interface Props {
   today: string
 }
 
-// The date, the hours and the reason. The name with the space next to it is as wide as in WeekSection, so they are in line
-const columns = '@xl:grid-cols-[11.5rem_7.25rem_minmax(0,1fr)]'
-const columnsWithName = '@xl:grid-cols-[8.5rem_11.5rem_7.25rem_minmax(0,1fr)]'
-
-// The dates with other hours than in the normal week. Click the hours to change or remove one
+// The dates with other hours than in the normal week. Click a row to change or remove one
 export function ExceptionsSection({ kind, owners, today }: Props) {
   const { t } = useTranslation()
-  const reasonText = useReasonText()
-  const withNames = hasNames(kind)
-  const row = cn('gap-x-4', withNames ? columnsWithName : columns)
+  const [adding, setAdding] = useState(false)
   // Everyone together, the first date on top
   const rows = owners
-    .flatMap((owner) => owner.exceptions.map((exception) => ({ owner, exception, dates: formatDates(exception) })))
+    .flatMap((owner) => owner.exceptions.map((exception) => ({ owner, exception })))
     .sort((a, b) => a.exception.startDate.localeCompare(b.exception.startDate))
 
   return (
@@ -38,6 +34,8 @@ export function ExceptionsSection({ kind, owners, today }: Props) {
           kind={kind}
           owners={owners}
           today={today}
+          open={adding}
+          onOpenChange={setAdding}
           trigger={
             <Button size="sm" aria-label={t('exceptions.add.title')}>
               <Plus />
@@ -46,56 +44,73 @@ export function ExceptionsSection({ kind, owners, today }: Props) {
           }
         />
       }
-      columns={
-        rows.length > 0 && (
-          <div aria-hidden className={cn('hidden pb-2 text-muted-foreground @xl:grid', row)}>
-            {withNames && <span>{t(`${kind}.owner`)}</span>}
-            <span>{t('exceptions.date')}</span>
-            <span>{t('exceptions.hours')}</span>
-            <span>{t('exceptions.reason')}</span>
-          </div>
-        )
-      }
     >
       {rows.length === 0 ? (
         <p className="py-4 text-muted-foreground">{t(`${kind}.noExceptions`)}</p>
       ) : (
-        <ul className="divide-y">
-          {rows.map(({ owner, exception, dates }) => (
-            // On a phone: the name, the date and the reason below each other, with the hours on the right
-            <li
-              key={exception.id}
-              className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-center py-2 @xl:py-0', row)}
-            >
-              {withNames && <span className="min-w-0 font-medium break-words">{owner.name}</span>}
-              <span
-                className={cn('col-start-1 @xl:col-start-auto', withNames ? 'text-muted-foreground' : 'font-medium')}
-              >
-                {dates}
-              </span>
-              <span
-                className={cn(
-                  'col-start-2 row-start-1 @xl:col-start-auto @xl:row-span-1 @xl:row-start-auto @xl:py-2',
-                  withNames && 'row-span-2',
-                )}
-              >
-                <ExceptionDialog
-                  kind={kind}
-                  owners={[owner]}
-                  exception={exception}
-                  today={today}
-                  trigger={
-                    <HoursButton kind={kind} label={`${owner.name}, ${dates}`} hours={exceptionHours(exception)} />
-                  }
-                />
-              </span>
-              {exception.reason && (
-                <span className="col-span-full min-w-0 break-words @xl:col-span-1">{reasonText(exception.reason)}</span>
-              )}
-            </li>
+        <DataTable
+          // On a phone there is no room for columns
+          headerClassName="@max-xl:hidden"
+          header={
+            <>
+              {/* As wide as the names in WeekSection, so they are in line */}
+              {hasNames(kind) && <TableHead className="w-38">{t(`${kind}.owner`)}</TableHead>}
+              <TableHead className="w-50">{t('exceptions.date')}</TableHead>
+              <TableHead className="w-33">{t('exceptions.hours')}</TableHead>
+              <TableHead>{t('exceptions.reason')}</TableHead>
+            </>
+          }
+        >
+          {rows.map(({ owner, exception }) => (
+            <ExceptionRow key={exception.id} kind={kind} owner={owner} exception={exception} today={today} />
           ))}
-        </ul>
+        </DataTable>
       )}
     </Section>
+  )
+}
+
+interface RowProps {
+  kind: HoursKind
+  owner: HoursOwner
+  exception: HoursException
+  today: string
+}
+
+// Long texts go on to the next line
+const cell = 'wrap-anywhere whitespace-normal @max-xl:py-0'
+
+function ExceptionRow({ kind, owner, exception, today }: RowProps) {
+  const hoursText = useHoursText(kind)
+  const reasonText = useReasonText()
+  const [open, setOpen] = useState(false)
+  const withNames = hasNames(kind)
+
+  return (
+    <>
+      {/* On a phone: the name, the date and the reason below each other, with the hours on the right */}
+      <DataTableRow
+        onOpen={() => setOpen(true)}
+        className="@max-xl:grid @max-xl:h-auto @max-xl:grid-cols-[minmax(0,1fr)_auto] @max-xl:items-center @max-xl:py-2"
+      >
+        {withNames && <TableCell className={cn(cell, 'font-medium')}>{owner.name}</TableCell>}
+        <TableCell className={cn(cell, 'col-start-1', withNames ? 'text-muted-foreground' : 'font-medium')}>
+          {formatDates(exception)}
+        </TableCell>
+        <TableCell className={cn(cell, 'col-start-2 row-start-1 tabular-nums', withNames && 'row-span-2')}>
+          {hoursText(exceptionHours(exception))}
+        </TableCell>
+        <TableCell className={cn(cell, 'col-span-full')}>{reasonText(exception.reason)}</TableCell>
+      </DataTableRow>
+      {/* Next to the row and not in it, because then a click in the dialog would also be a click on the row */}
+      <ExceptionDialog
+        kind={kind}
+        owners={[owner]}
+        exception={exception}
+        today={today}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </>
   )
 }

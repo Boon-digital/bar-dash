@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { canImpersonate, type User } from '@bardash/shared'
+import { DataTable, DataTableRow } from '@/components/layout/DataTable'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { TableCell, TableHead } from '@/components/ui/table'
 import { formatDate } from '@/lib/format'
 import { usersQuery } from './api'
 import { InviteUserDialog } from './InviteUserDialog'
@@ -43,70 +44,58 @@ function UsersTable({ users, currentUser, onOpen }: Props & { users: User[] }) {
   const { t } = useTranslation()
 
   return (
-    // The header has the sidebar color, without a hover color.
-    // overflow-hidden so the colored header follows the rounded corners
-    <div className="overflow-hidden rounded-xl border">
-      <Table>
-        <TableHeader className="bg-sidebar">
-          <TableRow className="hover:bg-transparent">
-            <TableHead>{t('users.name')}</TableHead>
-            <TableHead>{t('users.email')}</TableHead>
-            <TableHead>{t('users.role')}</TableHead>
-            <TableHead>{t('users.lastLoginWith')}</TableHead>
-            <TableHead>{t('users.password')}</TableHead>
-            <TableHead>{t('users.added')}</TableHead>
-            <TableHead className="w-12">
-              <span className="sr-only">{t('common.actions')}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {users.map((user) => (
-            // tabIndex and Enter: so it also works without a mouse
-            <TableRow
-              key={user.id}
-              tabIndex={0}
-              className="cursor-pointer"
-              onClick={() => onOpen(user.id)}
-              onKeyDown={(event) => event.key === 'Enter' && onOpen(user.id)}
-            >
-              <TableCell className="font-medium">
-                {user.name}
-                {user.id === currentUser.id && <span className="ml-2 text-muted-foreground">{t('users.you')}</span>}
-              </TableCell>
-              <TableCell>{user.email}</TableCell>
-              <TableCell>
-                <RoleBadge role={user.role} />
-              </TableCell>
-              <TableCell>
-                {user.lastProvider ? (
-                  t(`users.providers.${user.lastProvider}`)
-                ) : (
-                  <span className="text-muted-foreground">{t('users.never')}</span>
-                )}
-              </TableCell>
-              <TableCell>
-                {user.hasPassword ? (
-                  t('users.passwordSet')
-                ) : (
-                  <span className="text-muted-foreground">{t('users.passwordNotSet')}</span>
-                )}
-              </TableCell>
-              <TableCell>{formatDate(user.createdAt)}</TableCell>
-              {/* stopPropagation: a click or Enter on the eye does not open the row too.
-                  py-0: the button is taller than the text, and would make only these rows higher */}
-              <TableCell
-                className="py-0"
-                onClick={(event) => event.stopPropagation()}
-                onKeyDown={(event) => event.stopPropagation()}
-              >
-                {canImpersonate(currentUser.role, user.role) && <LogInAsButton user={user} />}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      header={
+        <>
+          <TableHead>{t('users.name')}</TableHead>
+          <TableHead>{t('users.email')}</TableHead>
+          <TableHead>{t('users.role')}</TableHead>
+          <TableHead>{t('users.lastLoginWith')}</TableHead>
+          <TableHead>{t('users.password')}</TableHead>
+          <TableHead>{t('users.added')}</TableHead>
+          <TableHead className="w-12">
+            <span className="sr-only">{t('common.actions')}</span>
+          </TableHead>
+        </>
+      }
+    >
+      {users.map((user) => (
+        <DataTableRow key={user.id} onOpen={() => onOpen(user.id)}>
+          <TableCell className="font-medium">
+            {user.name}
+            {user.id === currentUser.id && <span className="ml-2 text-muted-foreground">{t('users.you')}</span>}
+          </TableCell>
+          <TableCell>{user.email}</TableCell>
+          <TableCell>
+            <RoleBadge role={user.role} />
+          </TableCell>
+          <TableCell>
+            {user.lastProvider ? (
+              t(`users.providers.${user.lastProvider}`)
+            ) : (
+              <span className="text-muted-foreground">{t('users.never')}</span>
+            )}
+          </TableCell>
+          <TableCell>
+            {user.hasPassword ? (
+              t('users.passwordSet')
+            ) : (
+              <span className="text-muted-foreground">{t('users.passwordNotSet')}</span>
+            )}
+          </TableCell>
+          <TableCell>{formatDate(user.createdAt)}</TableCell>
+          {/* stopPropagation: a click or Enter on the eye does not open the row too.
+              py-0: the button is taller than the text, and would make only these rows higher */}
+          <TableCell
+            className="py-0"
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => event.stopPropagation()}
+          >
+            {canImpersonate(currentUser.role, user.role) && <LogInAsButton user={user} />}
+          </TableCell>
+        </DataTableRow>
+      ))}
+    </DataTable>
   )
 }
 

@@ -32,10 +32,12 @@ interface NavItem {
 const staffItems: NavItem[] = [
   { title: 'menu.roster', to: '/roster', icon: CalendarClock, permission: 'roster.view' },
   { title: 'menu.availability', to: '/availability', icon: CalendarCheck, permission: 'availability' },
-  { title: 'menu.users', to: '/users', icon: Users, permission: 'users' },
 ]
 
-const adminItems: NavItem[] = [{ title: 'menu.company', to: '/company', icon: Building2, permission: 'company' }]
+const adminItems: NavItem[] = [
+  { title: 'menu.company', to: '/company', icon: Building2, permission: 'company' },
+  { title: 'menu.users', to: '/users', icon: Users, permission: 'users' },
+]
 
 export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSettings: () => void }) {
   const { t } = useTranslation()

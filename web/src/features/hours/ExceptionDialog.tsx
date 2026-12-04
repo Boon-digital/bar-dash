@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -53,25 +53,26 @@ interface FormProps {
 }
 
 interface Props extends FormProps {
-  // The button that opens the dialog
-  trigger: ReactElement
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  // The button that opens the dialog. Not there when you open it with a row of the table
+  trigger?: ReactElement
 }
 
-export function ExceptionDialog({ trigger, ...formProps }: Props) {
+export function ExceptionDialog({ open, onOpenChange, trigger, ...formProps }: Props) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
   const onlyOwner = formProps.owners.length === 1 ? formProps.owners[0] : undefined
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={trigger} />
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {trigger && <DialogTrigger render={trigger} />}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{formProps.exception ? t('exceptions.edit') : t('exceptions.add.title')}</DialogTitle>
           {onlyOwner && <DialogDescription>{onlyOwner.name}</DialogDescription>}
         </DialogHeader>
         {/* Only exists while the dialog is open, so it always starts with the right values */}
-        <ExceptionForm {...formProps} onDone={() => setOpen(false)} />
+        <ExceptionForm {...formProps} onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )

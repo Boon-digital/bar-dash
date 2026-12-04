@@ -16,25 +16,23 @@ export function WeekSection({ kind, owners }: Props) {
   const { t } = useTranslation()
 
   return (
-    <Section
-      title={t(`${kind}.title`)}
-      columns={
-        // aria-hidden: a screen reader hears the name and the day at every button already
-        <div aria-hidden className="flex text-muted-foreground">
-          {hasNames(kind) && <span className="hidden w-38 shrink-0 pb-2 @4xl:block">{t(`${kind}.owner`)}</span>}
-          <div className="@container min-w-0 flex-1">
-            <div className="hidden grid-cols-7 pb-2 @min-[45rem]:grid">
-              {weekdays.map((dayOfWeek) => (
-                <span key={dayOfWeek}>{formatWeekday(dayOfWeek, 'short')}</span>
-              ))}
-            </div>
+    <Section title={t(`${kind}.title`)}>
+      {/* Without a border and lines around it, so you see that this is another kind of table than the exceptions.
+          aria-hidden: a screen reader hears the name and the day at every button already */}
+      <div aria-hidden className="flex rounded-lg bg-sidebar px-2 font-medium">
+        {hasNames(kind) && <span className="hidden w-38 shrink-0 py-2.5 @4xl:block">{t(`${kind}.owner`)}</span>}
+        <div className="@container min-w-0 flex-1">
+          <div className="hidden grid-cols-7 py-2.5 @min-[44rem]:grid">
+            {weekdays.map((dayOfWeek) => (
+              <span key={dayOfWeek}>{formatWeekday(dayOfWeek, 'short')}</span>
+            ))}
           </div>
         </div>
-      }
-    >
+      </div>
       <ul className="divide-y">
         {owners.map((owner) => (
-          <li key={owner.id} className="py-1 @4xl:flex">
+          // px-2 only when the header with the days is there, so the text is in line with it
+          <li key={owner.id} className="py-1 @min-[44rem]:px-2 @4xl:flex">
             {hasNames(kind) && (
               <span className="block min-w-0 py-1 pr-4 font-medium break-words @4xl:w-38 @4xl:shrink-0 @4xl:self-center">
                 {owner.name}
@@ -43,14 +41,14 @@ export function WeekSection({ kind, owners }: Props) {
             {/* Its own @container, so the days look at the room that is left next to the name */}
             <div className="@container min-w-0 flex-1 @4xl:self-center">
               {/* Seven days next to each other, or as many as fit */}
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] @min-[45rem]:grid-cols-7">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] @min-[44rem]:grid-cols-7">
                 {weekdays.map((dayOfWeek) => (
                   <li
                     key={dayOfWeek}
                     // Without the clock when seven days only just fit
-                    className="flex items-center gap-2 py-1 @min-[45rem]:@max-[53rem]:[&_svg]:hidden"
+                    className="flex items-center gap-2 py-1 @min-[44rem]:@max-[53rem]:[&_svg]:hidden"
                   >
-                    <span aria-hidden className="w-7 shrink-0 text-muted-foreground @min-[45rem]:hidden">
+                    <span aria-hidden className="w-7 shrink-0 text-muted-foreground @min-[44rem]:hidden">
                       {formatWeekday(dayOfWeek, 'short')}
                     </span>
                     <WeekDayDialog kind={kind} owner={owner} dayOfWeek={dayOfWeek} />

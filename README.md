@@ -2,7 +2,7 @@
 
 The dashboard for a bar: reservations, staff planner, stock and tabs. The plan is in `blueprint.md` and `diagrams/`.
 
-It uses the same stack and base as Miceflow 3.0. So far you can log in, admins can manage users (Staff → People) when everyone can work (Staff → Availability) and the details, positions and opening hours of the bar (Company). The Roster page is still empty.
+It uses the same stack and base as Miceflow 3.0. So far you can log in, admins can manage users (Admin → Users), when everyone can work (Staff → Availability), and the details, positions and opening hours of the bar (Admin → Company). The Roster page is still empty.
 
 ## Folders
 
@@ -52,7 +52,7 @@ You need: Node 24 (`nvm use`) and Docker Desktop.
 
 4. Start the app with `npm run dev`, and open the link from step 3 to choose your password. You are logged in right away.
 
-After that you add others in the app itself, via **Staff → People**. As long as Google and Microsoft are not set up, they need a password: click their name, choose **Create link** and send them that link yourself.
+After that you add others in the app itself, via **Admin → Users**. As long as Google and Microsoft are not set up, they need a password: click their name, choose **Create link** and send them that link yourself.
 
 ### Google and Microsoft
 
@@ -131,7 +131,7 @@ Making something new that not everyone may use? Check the right in two places:
 
 ### Developers
 
-A developer may do everything, also every right you add later. Other people do not see developers in **Staff → People**, and cannot change, remove or add one. The API takes care of that (`visibleRoles` in `shared/src/permissions.ts`), so it is not only hidden on the screen.
+A developer may do everything, also every right you add later. Other people do not see developers in **Admin → Users**, and cannot change, remove or add one. The API takes care of that (`visibleRoles` in `shared/src/permissions.ts`), so it is not only hidden on the screen.
 
 Only a developer can make someone else a developer. For the first one, or if there is none left, use the command line. This is for someone who is already in the app:
 
@@ -141,7 +141,7 @@ npm run user:role -- --email you@example.com --role developer
 
 ### Log in as someone else
 
-Only for developers. To test the app as another role, or to see a problem the way someone else sees it: **Staff → People**, and click the eye at the end of their row. You then have their rights and their data, and what you change is real. The bar at the top shows who you are; **Stop** makes you yourself again. It works for everyone who does not have the right `impersonate` themselves, so not for other developers.
+Only for developers. To test the app as another role, or to see a problem the way someone else sees it: **Admin → Users**, and click the eye at the end of their row. You then have their rights and their data, and what you change is real. The bar at the top shows who you are; **Stop** makes you yourself again. It works for everyone who does not have the right `impersonate` themselves, so not for other developers.
 
 The API then knows two people (set in `api/src/lib/auth.ts`). Normally they are the same:
 

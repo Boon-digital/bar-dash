@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { HoursOwner } from '@bardash/shared'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogClose,
@@ -15,11 +14,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { FieldError, FieldGroup } from '@/components/ui/field'
-import { Label } from '@/components/ui/label'
 import { errorMessage } from '@/lib/api'
 import { formatWeekday } from '@/lib/format'
 import { useSaveWeek } from './api'
-import { isSameTime, normalHours, suggestHours, weekdays, type HoursKind } from './hours'
+import { isSameTime, normalHours, suggestHours, type HoursKind } from './hours'
 import { HoursButton } from './HoursButton'
 import { HoursFields } from './HoursFields'
 
@@ -58,18 +56,16 @@ function WeekDayForm({ kind, owner, dayOfWeek, onSaved }: Props & { onSaved: () 
   const { week } = owner
   const saveWeek = useSaveWeek(kind)
   const [hours, setHours] = useState(() => normalHours(week, dayOfWeek))
-  const [everyDay, setEveryDay] = useState(false)
 
   async function save(event: SubmitEvent) {
     // Otherwise the browser loads the page again
     event.preventDefault()
-    const changed = everyDay ? weekdays : [dayOfWeek]
-    const others = week.filter((day) => !changed.includes(day.dayOfWeek))
+    const others = week.filter((day) => day.dayOfWeek !== dayOfWeek)
     // A closed day is not in the list
-    const open = hours ? changed.map((day) => ({ dayOfWeek: day, ...hours })) : []
+    const newWeek = hours ? [...others, { dayOfWeek, ...hours }] : others
 
     try {
-      await saveWeek.mutateAsync({ ownerId: owner.id, week: [...others, ...open] })
+      await saveWeek.mutateAsync({ ownerId: owner.id, week: newWeek })
       toast.success(t(`${kind}.saved`, { name: owner.name }))
       onSaved()
     } catch {
@@ -81,10 +77,6 @@ function WeekDayForm({ kind, owner, dayOfWeek, onSaved }: Props & { onSaved: () 
     <form onSubmit={(event) => void save(event)} className="flex flex-col gap-6">
       <FieldGroup>
         <HoursFields kind={kind} value={hours} suggestion={suggestHours(kind, week, dayOfWeek)} onChange={setHours} />
-        <Label className="cursor-pointer font-normal">
-          <Checkbox checked={everyDay} onCheckedChange={setEveryDay} />
-          {hours ? t('hours.everyDay') : t(`${kind}.everyDayClosed`)}
-        </Label>
         {saveWeek.error && <FieldError>{errorMessage(saveWeek.error)}</FieldError>}
       </FieldGroup>
 

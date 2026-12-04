@@ -18,7 +18,7 @@ interface Props extends ComponentProps<typeof Button> {
   hours: Hours | null
 }
 
-// Shows the hours, and opens the dialog to change them. Every place with hours uses it, so they all look the same
+// Shows the hours of a day of the normal week, and opens the dialog to change them
 export function HoursButton({ kind, label, hours, ...props }: Props) {
   const text = useHoursText(kind)(hours)
 

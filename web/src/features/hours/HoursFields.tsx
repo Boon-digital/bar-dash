@@ -25,16 +25,18 @@ export function HoursFields({ kind, value, suggestion, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Label className="w-fit cursor-pointer">
-        <Switch checked={value !== null} onCheckedChange={(isOpen) => onChange(isOpen ? suggestion : null)} />
-        {value ? t(`${kind}.isOpen`) : t(`${kind}.closed`)}
-      </Label>
-      {value && kind === 'availability' && (
-        <Label className="w-fit cursor-pointer font-normal">
-          <Checkbox checked={wholeDay} onCheckedChange={(checked) => onChange(checked ? allDay : firstTimes)} />
-          {t('hours.allDay')}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <Label className="cursor-pointer">
+          <Switch checked={value !== null} onCheckedChange={(isOpen) => onChange(isOpen ? suggestion : null)} />
+          {value ? t(`${kind}.isOpen`) : t(`${kind}.closed`)}
         </Label>
-      )}
+        {value && kind === 'availability' && (
+          <Label className="cursor-pointer font-normal">
+            <Checkbox checked={wholeDay} onCheckedChange={(checked) => onChange(checked ? allDay : firstTimes)} />
+            {t('hours.allDay')}
+          </Label>
+        )}
+      </div>
       {value && !wholeDay && <TimeFields kind={kind} value={value} onChange={onChange} />}
     </div>
   )

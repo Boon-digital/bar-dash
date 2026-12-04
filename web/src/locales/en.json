@@ -31,7 +31,7 @@
     "company": "Company",
     "roster": "Roster",
     "availability": "Availability",
-    "users": "People",
+    "users": "Users",
     "settings": "Settings",
     "logOut": "Log out",
     "logOutFailed": "Logging out failed. Please try again."
@@ -60,7 +60,6 @@
     "closed": "Unavailable",
     "start": "From",
     "end": "Until",
-    "everyDayClosed": "Unavailable on every day",
     "saved": "The availability of {{name}} is saved",
     "noExceptions": "No exceptions yet. Add one when someone is sick or on holiday.",
     "reasons": {
@@ -92,8 +91,7 @@
     "everyWeek": "{{name}} · every week",
     "allDay": "All day",
     "nextDay": "next day",
-    "sameTime": "Pick two different times",
-    "everyDay": "Use these hours for every day"
+    "sameTime": "Pick two different times"
   },
   "openingHours": {
     "title": "Opening hours",
@@ -104,7 +102,6 @@
     "closed": "Closed",
     "start": "Open",
     "end": "Close",
-    "everyDayClosed": "Closed on every day",
     "saved": "The opening hours are saved",
     "noExceptions": "No exceptions yet. Add one for a holiday or a private party."
   },

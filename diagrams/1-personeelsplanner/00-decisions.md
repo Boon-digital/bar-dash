@@ -15,7 +15,7 @@ Each item: **question** → answer. _Why_ in one line.
 
 > **Shared tables for hours (2026-12-03, asked by Ruben):** opening hours and availability use the same two tables. See **section R**. It wins over the data model in 62 and over "nothing filled in = available" in 71.
 
-> **The Company page (2026-12-03, grill with Ruben):** how the three tabs work and in which order we build them. See **section S**. For the bar it wins over 109 (two exceptions on one date). **Section T** replaces the tabs by one page.
+> **The Company page (2026-12-03, grill with Ruben):** how the three tabs work and in which order we build them. See **section S**. For the bar it wins over 109 (two exceptions on one date). **Section T** replaces the tabs by one page, and **section V** is the final look.
 
 ---
 
@@ -264,7 +264,7 @@ _This section is about the whole app, not only the planner._
     _Why: people have to be able to take another position._
 97. **How does the Schedule look then?** → One list of people sorted by name, without the groups Bar, Floor and Kitchen. Everyone has one row. The colour of a shift shows the position. The bottom row counts the people per position, and a 0 gets a warning sign. The Day view changes in the same way.
     _Why: you see all shifts, hours and unavailable days of a person together, and still see if a position is filled._
-98. **Who is in the Schedule?** → Everyone in People, except developers.
+98. **Who is in the Schedule?** → Everyone in Users, except developers.
 99. **Where do you set up the bar?** → On one page **Company**, with tabs: Details, Opening hours and Positions. Phase 2 adds Tables & games and Booking widget. It replaces the Opening hours page. **Settings** is only about yourself (language, appearance).
 100. **Positions?** → A list you can edit, each with a name and a colour. A new bar starts with Bar, Floor and Kitchen. If you remove one, you can't pick it for new shifts, but old shifts keep it.
 101. **Are positions the same as the groups in Tables & games?** → No, only the cards look the same. A position is what **staff** does, a group is what a **guest** can book. Nobody books the Kitchen.
@@ -316,7 +316,7 @@ _This section is about the whole app, not only the planner._
 123. **Before anyone fills them in?** → Closed on all seven days.
     _Why: example hours look real, so nobody notices that they are wrong._
 124. **Picking a time?** → From a list, in steps of 15 minutes. Earlier than the opening time = the next night, and the list says "next day". The hours belong to the day you open. The same time twice is an error.
-125. **From when does a change count?** → Right away, for every week, also when you look back. "Use these hours for every day" sets all seven days, also the closed ones.
+125. **From when does a change count?** → Right away, for every week, also when you look back.
 126. **What is in an exception?** → From and Until (the same date = one day), a switch **Open / Closed** with the times, and a reason: free text, can be empty. Staff see the reason in the Schedule ("Closed · Christmas"). Under the times it says which normal hours they replace.
 127. **Two exceptions on the same date?** → Fine, if they don't clash: 12:00–15:00 and 17:00–23:00 makes the bar open twice. Refused if the hours overlap, or if one of them is closed all day. The app says which one is in the way. This is only for the bar; for staff 109 stays.
 128. **Which exceptions do you see?** → Today and later, the first one on top. A long one stays until its last day. Past ones stay in the database for the Schedule. You can't add one that is completely in the past. Removing one is a soft delete (133).
@@ -341,12 +341,12 @@ This wins over 72 and 74 (the filter of 74 is built, but with more than one pers
      _Why: one thing to learn, and one thing to build and fix._
 136. **What can a person be on a day?** → Available all day, available from–until, or unavailable. "All day" is only for people: the bar always opens and closes.
 137. **Other hours in an exception of a person?** → Yes, e.g. "only 12:00–18:00". The dialog is the same as the one of the bar, so this came for free. A new exception starts as Unavailable.
-138. **Who is in the list?** → The same people as on the People page, by name. At the top left, above the normal week, is a filter where you can pick one or more people. It works for both cards. Nobody picked = everyone.
+138. **Who is in the list?** → The same people as on the Users page, by name. At the top left, above the normal week, is a filter where you can pick one or more people. It works for both cards. Nobody picked = everyone.
 139. **Two exceptions on the same date?** → Fine for a person when one of them is Unavailable (sick during a holiday, 109). Two different hours that overlap are refused, like for the bar (127).
 140. **Reason?** → A list (73), so nobody types what is wrong with someone. The note for managers is not built yet.
 141. **Where is Company in the menu?** → Below the Staff group, in its own group **Admin**. (At the bottom was tried and dropped.)
 
-**Not now:** the phone number of a person (People page), contact details, logo and booking widget (later, with Tables & games), and different hours in an exception of a person (Availability page).
+**Not now:** the phone number of a person (Users page), and contact details, logo and booking widget (later, with Tables & games).
 
 ---
 
@@ -413,10 +413,17 @@ This wins over 72 and 74 (the filter of 74 is built, but with more than one pers
 | `is_closed` and `is_available` are gone | no row or no times already says it |
 | `open_time` / `close_time` → `start_time` / `end_time` | a person doesn't "open" |
 
-## V. A calmer layout (Ruben, 2026-12-04)
+## V. The final look of Company, Availability and Users (Ruben, 2026-12-04)
 
-This wins over 129, 132 and the first part of 135.
+This is how it is built and how it is drawn in Figma. It wins over 129 and 132, and over what 134 and 135 say about the look.
 
 142. **How is the Company page divided?** → In two parts. On the left (1/3) one card about the bar: the name as the title, the details with the label on the left and the value on the right, and the positions. On the right (2/3) the opening hours and the exceptions. They go below each other as soon as seven days do not fit next to the card.
-143. **How do the hours look?** → Opening hours and Exceptions are one group without a box, without a colored bar and without lines between the days. Only a title and a line below the names of the columns. The Availability page uses the same parts, so it looks the same.
+143. **How do the tables look?** → There are two kinds, and they look different on purpose. Both have a header in the color of the sidebar, and lines between the rows.
+     - **A list where you click a whole row** (Exceptions, Users): a border with rounded corners and a line below the header. The cells are plain text, and the row gets a color when you point at it.
+     - **The normal week, where you click one day** (Opening hours, Normal week): no border and no line below the header. Every day is a button: filled in = the accent color with a clock, closed or unavailable = a softer color. The clock is left out when seven days only just fit.
+
+     _Why: you see right away that it is another kind of table, so you know what you can click._
 144. **The column with the name?** → Only on the Availability page. On the Company page the name of the bar is already on the card, and seven days need the room.
+145. **Setting the same hours for all days at once?** → No. "Use these hours for every day" was built and dropped.
+146. **Where is "All day"?** → In the dialog next to the switch "Available", because it says more about the same thing. Only for people (136).
+147. **Where is the list of people who can log in?** → On the page **Users**, in the menu below Company, in the group **Admin**. (It was called People and was in the group Staff.)
