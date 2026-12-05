@@ -427,3 +427,26 @@ This is how it is built and how it is drawn in Figma. It wins over 129 and 132, 
 145. **Setting the same hours for all days at once?** → No. "Use these hours for every day" was built and dropped.
 146. **Where is "All day"?** → In the dialog next to the switch "Available", because it says more about the same thing. Only for people (136).
 147. **Where is the list of people who can log in?** → On the page **Users**, in the menu below Company, in the group **Admin**. (It was called People and was in the group Staff.)
+
+## W. Building the Schedule (grill with Ruben, 2026-12-04)
+
+This is how it is built. It wins over older decisions where they differ. Not built yet: Publish week, Copy last week, Mark sick in the dialog, History, the emails and the calendar link.
+
+148. **What can you drag?** → In the Week view a shift goes to another day (left and right) or another person (up and down). In the Day view it goes to another time or another person, and you pull its sides to make it longer or shorter. Times go in steps of 15 minutes. You can't drag to a day in the past, and a shift that is over can't move. While you drag, the mouse shows 🚫 where it can't go.
+149. **How do you add a shift?** → Week: click an empty cell, and the person and the date are filled in. Day: click an empty hour and the start is filled in, or draw it and both times are filled in. Both views show a + where you point. Or the button **Add shift**. The app never suggests times.
+     _Why: you plan in the place where you already look._
+150. **Which position does a new shift start with?** → The last one of that person in the week you see. Nothing yet? Then you have to pick one.
+151. **Draft or published?** → A new shift always starts as a draft. A published shift can't go back to draft, so the switch is gone then.
+     _Why: the staff have already seen it. Delete it instead._
+152. **Two shifts of one person at the same time?** → Only a warning, the same as for availability and opening hours. The API does not refuse it.
+153. **Which hours does the Day view show?** → From 4 hours before opening until 2 hours after closing, and more if a shift falls outside that. Closed all day: 08:00–00:00.
+154. **A shift past midnight?** → It belongs to the day it starts. So when you drag it, the start stops at 23:45, but the end can go past midnight.
+155. **Someone can only work a part of the day?** → The Week view shows nothing in the empty cell. The Day view makes the other hours grey with lines. A shift outside these hours gets a warning in both.
+156. **The rows with the number of people?** → Only numbers, without a warning or a color. This answers when the Day view warns about too few people: never.
+157. **Someone is sick?** → The shift is grey with the word **Sick** and its times, and does not count. For now you enter it as an exception with the reason Sick on the Availability page.
+158. **What do staff see?** → The same page, but they can only look: no Add shift, no dragging, no dialog, no warnings and no numbers at the bottom. They see everyone who works that week, and their own row has a light color. They never see who is sick or unavailable.
+159. **On an iPad?** → Dragging only works with a mouse. With your finger you tap a shift or an empty place, and use the dialog.
+     _Why: with a finger the same movement scrolls the page._
+160. **On a phone?** → It will work differently. That comes later.
+161. **How many hours of the Day view fit on the screen?** → You pick 6, 12 or 18 next to the date. It starts with 12, and the browser remembers your choice. You scroll sideways for the other hours, and the day opens one hour before the bar does. When you drag something to the side, the table scrolls along. The Week view has no zoom: always 7 days.
+162. **How do you see that you can scroll?** → The side where there is more fades out, the same as in the tables of Miceflow. Both views do this.

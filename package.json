@@ -22,6 +22,7 @@
     "db:generate": "npm run db:generate -w api --",
     "db:migrate": "npm run db:migrate -w api",
     "db:reset": "npm run db:reset -w api",
+    "db:seed": "npm run db:seed -w api",
     "theme:add": "npm run theme:add -w web --",
     "user:add": "npm run user:add -w api --",
     "user:role": "npm run user:role -w api --",

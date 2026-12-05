@@ -12,6 +12,7 @@
     "db:migrate": "tsx src/db/deploy.ts",
     "db:deploy": "node dist/db/deploy.js",
     "db:reset": "tsx scripts/db-reset.ts",
+    "db:seed": "tsx scripts/db-seed.ts",
     "user:add": "tsx scripts/user-add.ts",
     "user:role": "tsx scripts/user-role.ts",
     "user:password-link": "tsx scripts/user-password-link.ts"

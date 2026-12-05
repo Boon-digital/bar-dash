@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import request from 'supertest'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { company, positions, shifts, users } from '@bardash/shared'
+import { company, positions, scheduleExceptions, shifts, users } from '@bardash/shared'
 import { createUser, first, loginCookie, resetDatabase } from '../../helpers.ts'
 import { createApp } from '../../../src/app.ts'
 import { db } from '../../../src/db/index.ts'
@@ -216,35 +216,11 @@ describe('adding a shift', () => {
 })
 
 describe('two shifts of the same person', () => {
-  it('refuses them when they overlap, also after midnight', async () => {
+  it('is allowed, also at the same time: the roster shows a warning', async () => {
     await add()
 
-    const sameEvening = await add({ startTime: '20:00', endTime: '23:00', positionId: kitchen.id })
-    const afterMidnight = await add({ date: saturday, startTime: '01:00', endTime: '04:00' })
-
-    expect(sameEvening.status).toBe(409)
-    expect(sameEvening.body.error.code).toBe('SHIFT_OVERLAP')
-    expect(afterMidnight.status).toBe(409)
-  })
-
-  it('is fine when one starts as the other ends, or for someone else', async () => {
-    await add()
-
-    expect((await add({ startTime: '12:00', endTime: '18:00' })).status).toBe(201)
-    expect((await add({ userId: tom.id })).status).toBe(201)
-  })
-
-  it('does not count a cancelled shift', async () => {
-    const { id } = (await add({ status: 'published' })).body
-    await remove(id)
-
-    expect((await add()).status).toBe(201)
-  })
-
-  it('keeps one when two managers plan the same person at the same moment', async () => {
-    const results = await Promise.all([add(), add({ startTime: '19:00' })])
-
-    expect(results.map((res) => res.status).sort()).toEqual([201, 409])
+    expect((await add({ startTime: '20:00', endTime: '23:00', positionId: kitchen.id })).status).toBe(201)
+    expect((await list()).body.data).toHaveLength(2)
   })
 })
 
@@ -273,12 +249,12 @@ describe('changing a shift', () => {
     })
   })
 
-  it('is not in its own way, but another shift can be', async () => {
+  it('can be published, but not become a draft again', async () => {
     const { id } = (await add()).body
-    await add({ date: saturday })
 
-    expect((await change(id, { startTime: '19:00' })).status).toBe(200)
-    expect((await change(id, { date: saturday })).body.error.code).toBe('SHIFT_OVERLAP')
+    expect((await change(id, { status: 'published' })).body.status).toBe('published')
+    expect((await change(id, { status: 'draft' })).status).toBe(400)
+    expect((await rowOf(id)).status).toBe('published')
   })
 
   it('keeps a removed person and position, but you cannot pick them again', async () => {
@@ -353,5 +329,35 @@ describe('deleting a shift', () => {
 
     expect((await remove(id)).body.error.code).toBe('SHIFT_IN_PAST')
     expect((await rowOf(id)).status).toBe('published')
+  })
+})
+
+describe('the people you can plan', () => {
+  const people = (cookie: string, from?: string) =>
+    request(app).get(`${url}/people`).query({ from }).set('Cookie', cookie)
+
+  it('is everyone except developers, also when a developer asks', async () => {
+    const developer = await createUser({ name: 'Dev', role: 'developer' })
+
+    const { data } = (await people(await loginCookie(developer))).body
+
+    expect(data.map((person: { name: string }) => person.name)).toEqual(['Admin', 'Lisa', 'Tom'])
+  })
+
+  it('is not for the staff, because the reasons are private', async () => {
+    expect((await people(lisaCookie)).status).toBe(403)
+  })
+
+  it('has the exceptions of a week in the past when you ask for them', async () => {
+    const sick = { startDate: '2020-01-01', endDate: '2020-01-02', reason: 'sick' }
+    await db
+      .insert(scheduleExceptions)
+      .values({ ...sick, userId: lisa.id, createdBy: admin.id })
+    const exceptionsOfLisa = async (from?: string) =>
+      (await people(adminCookie, from)).body.data.find((person: { id: string }) => person.id === lisa.id).exceptions
+
+    expect(await exceptionsOfLisa()).toEqual([])
+    expect(await exceptionsOfLisa('2020-01-02')).toMatchObject([sick])
+    expect(await exceptionsOfLisa('2020-01-03')).toEqual([])
   })
 })

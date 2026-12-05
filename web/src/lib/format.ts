@@ -32,6 +32,20 @@ export function formatDay(day: string) {
   }).replace(',', '')
 }
 
+// A week or another period: "30 Nov – 6 Dec", or "7–13 Dec" when both are in the same month
+export function formatPeriod(from: string, to: string) {
+  return new Intl.DateTimeFormat(locales[i18n.language as Language], {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).formatRange(new Date(from), new Date(to))
+}
+
+// 7.5 → "7.5", or "7,5" in Dutch. At most two decimals: a shift goes in steps of 15 minutes
+export function formatNumber(value: number) {
+  return new Intl.NumberFormat(locales[i18n.language as Language], { maximumFractionDigits: 2 }).format(value)
+}
+
 // 0 → "Monday" or "Mon", 6 → "Sunday" or "Sun"
 export function formatWeekday(dayOfWeek: number, length: 'long' | 'short') {
   // 1 January 2024 was a Monday
@@ -39,4 +53,13 @@ export function formatWeekday(dayOfWeek: number, length: 'long' | 'short') {
 
   // Dutch writes days without a capital, but here they always stand alone
   return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+// "Ruben de Boer" → "RB", "Ruben" → "RU"
+export function initials(name: string) {
+  const words = name.trim().split(/\s+/)
+  const first = words[0] ?? ''
+  const last = words.length > 1 ? (words.at(-1) ?? '') : ''
+
+  return (first.charAt(0) + (last ? last.charAt(0) : first.charAt(1))).toUpperCase()
 }

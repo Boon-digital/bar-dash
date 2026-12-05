@@ -1,7 +1,8 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { shiftInputSchema, shiftPeriodSchema } from '@bardash/shared'
+import { hoursFromSchema, shiftInputSchema, shiftPeriodSchema } from '@bardash/shared'
 import { requirePermission } from '../../lib/auth.ts'
+import { listPeopleToPlan } from '../availability/availability.service.ts'
 import { addShift, listShifts, removeShift, updateShift } from './shifts.service.ts'
 
 export const shiftsRoutes = Router()
@@ -15,6 +16,12 @@ shiftsRoutes.get('/', requirePermission('roster.view'), async (req, res) => {
 
 // Everything below is only for people who may change the roster
 shiftsRoutes.use(requirePermission('roster.manage'))
+
+// Who can have a shift, and when they can work. Not for the staff, because the reasons are private
+shiftsRoutes.get('/people', async (req, res) => {
+  const { from } = hoursFromSchema.parse(req.query)
+  res.json({ data: await listPeopleToPlan(req.user!, from) })
+})
 
 shiftsRoutes.post('/', async (req, res) => {
   res.status(201).json(await addShift(shiftInputSchema.parse(req.body), req.realUser!.id))

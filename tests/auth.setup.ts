@@ -15,7 +15,8 @@ setup('log in as the test admin', async ({ page }) => {
   try {
     npmRun('user:add', '--', '--email', email, '--name', 'E2E Admin', '--role', 'admin')
   } catch {
-    // Already exists from an earlier run
+    // Already exists from an earlier run. The role can be different by now, and a developer is not in the roster
+    npmRun('user:role', '--', '--email', email, '--role', 'admin')
   }
   const token = /set-password#(\S+)/.exec(npmRun('user:password-link', '--', '--email', email))?.[1]
   expect(token, 'the script should print a password link').toBeTruthy()
@@ -30,7 +31,7 @@ setup('log in as the test admin', async ({ page }) => {
 
   // After reloading the app asks the server who you are, so this checks that the login cookie really works
   await page.reload()
-  await expect(page.getByRole('button', { name: /E2E Admin/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /e2e-admin@bardash.test/ })).toBeVisible()
 
   await page.context().storageState({ path: adminStorage })
 })

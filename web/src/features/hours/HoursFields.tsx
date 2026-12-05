@@ -1,12 +1,11 @@
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { allDay } from '@bardash/shared'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
+import { FieldError } from '@/components/ui/field'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { closingTimes, firstTimes, isNextDay, isSameTime, isWholeDay, times, type Hours, type HoursKind } from './hours'
+import { firstTimes, isSameTime, isWholeDay, type Hours, type HoursKind } from './hours'
+import { EndTimeSelect, TimeSelect } from './TimeSelect'
 
 interface Props {
   kind: HoursKind
@@ -59,57 +58,17 @@ function TimeFields({ kind, value, onChange }: TimeFieldsProps) {
         <TimeSelect
           label={t(`${kind}.start`)}
           value={startTime}
-          options={times.map((time) => ({ value: time, label: time }))}
           onChange={(time) => onChange({ startTime: time, endTime })}
         />
-        <TimeSelect
+        <EndTimeSelect
           label={t(`${kind}.end`)}
-          hint={isNextDay(value) ? t('hours.nextDay') : undefined}
           value={endTime}
+          startTime={startTime}
           invalid={isSame}
-          options={closingTimes(startTime).map((time) => ({
-            value: time,
-            label: isNextDay({ startTime, endTime: time }) ? `${time} (${t('hours.nextDay')})` : time,
-          }))}
           onChange={(time) => onChange({ startTime, endTime: time })}
         />
       </div>
       {isSame && <FieldError>{t('hours.sameTime')}</FieldError>}
     </div>
-  )
-}
-
-interface TimeSelectProps {
-  label: string
-  // A short text under the field
-  hint?: string
-  value: string
-  options: { value: string; label: string }[]
-  invalid?: boolean
-  onChange: (time: string) => void
-}
-
-function TimeSelect({ label, hint, value, options, invalid = false, onChange }: TimeSelectProps) {
-  const id = useId()
-
-  return (
-    <Field data-invalid={invalid}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select value={value} onValueChange={(time) => time && onChange(time)}>
-        <SelectTrigger id={id} className="w-full" aria-invalid={invalid}>
-          <SelectValue>{value}</SelectValue>
-        </SelectTrigger>
-        {/* Below the field and not too high: it is a long list */}
-        <SelectContent alignItemWithTrigger={false} className="max-h-64 w-auto">
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {/* On its own line, so it always fits: some themes have wide letters, and the Dutch text is longer */}
-      {hint && <FieldDescription className="text-xs">{hint}</FieldDescription>}
-    </Field>
   )
 }

@@ -86,4 +86,83 @@
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
+  /* While you drag a shift (use-drag.ts puts data-drag on <html>): the same cursor everywhere, also above buttons
+     and shifts that have their own. not-allowed: it can't go here, e.g. on a day in the past */
+  [data-drag='grabbing'],
+  [data-drag='grabbing'] * {
+    cursor: grabbing !important;
+  }
+  [data-drag='ew-resize'],
+  [data-drag='ew-resize'] * {
+    cursor: ew-resize !important;
+  }
+  [data-drag='not-allowed'],
+  [data-drag='not-allowed'] * {
+    cursor: not-allowed !important;
+  }
+}
+
+/* The fade at the edge of a table that is too wide for the screen: it shows that there is more to scroll.
+   The same as in the tables of Miceflow, but here on both sides. It is for a cell that sticks to the side: a strip next
+   to it goes from see-through to the colour of the row (--sticky-bg), so what slides under it fades out.
+   The strip sits inside each cell, between the lines of the rows, so those lines run on unbroken.
+   Only while there is more to scroll: the animation follows how far the table is scrolled. The element that scrolls has
+   to name that with [scroll-timeline:--table-x_inline].
+   Hidden (opacity 0) when the table fits, or in a browser that can't do this: then things just stop at the edge */
+@utility sticky-end-fade {
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    right: 100%;
+    width: calc(var(--spacing) * 8);
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, var(--sticky-bg));
+    opacity: 0;
+  }
+  @supports (animation-timeline: scroll()) {
+    &::before {
+      animation: sticky-end-fade 1ms linear both;
+      animation-timeline: --table-x;
+      animation-range: calc(100% - calc(var(--spacing) * 24)) 100%;
+    }
+  }
+}
+@utility sticky-start-fade {
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 100%;
+    width: calc(var(--spacing) * 8);
+    pointer-events: none;
+    background: linear-gradient(to left, transparent, var(--sticky-bg));
+    opacity: 0;
+  }
+  /* 1px past the end, so this one never finishes. The browser keeps the last value of a finished animation, also when
+     the table fits again (you zoom out, or make the window wider): then the fade would stay visible */
+  @supports (animation-timeline: scroll()) {
+    &::after {
+      animation: sticky-start-fade 1ms linear both;
+      animation-timeline: --table-x;
+      animation-range: 0% calc(100% + 1px);
+    }
+  }
+}
+@keyframes sticky-end-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sticky-start-fade {
+  from {
+    opacity: 0;
+  }
+  10%,
+  to {
+    opacity: 1;
+  }
 }

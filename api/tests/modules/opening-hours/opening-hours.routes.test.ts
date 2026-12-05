@@ -157,6 +157,16 @@ describe('/api/opening-hours/exceptions', () => {
     expect(data.map((exception: { reason: string }) => exception.reason)).toEqual(['Last day', 'Tomorrow', 'Later'])
   })
 
+  it('has the ones of a week in the past when you ask for them', async () => {
+    await db
+      .insert(scheduleExceptions)
+      .values({ createdBy: admin.id, startDate: '2020-01-01', endDate: '2020-01-02', reason: 'New year' })
+
+    expect((await get('exceptions?from=2020-01-02')).body.data).toMatchObject([{ reason: 'New year' }])
+    expect((await get('exceptions?from=2020-01-03')).body.data).toEqual([])
+    expect((await get('exceptions?from=yesterday')).status).toBe(400)
+  })
+
   it('does not take one that is over already', async () => {
     const res = await add(closedOn(day(-3), day(-1)))
 

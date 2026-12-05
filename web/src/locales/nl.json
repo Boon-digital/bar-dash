@@ -43,8 +43,67 @@
     "stopFailed": "Stoppen is mislukt. Probeer het opnieuw."
   },
   "roster": {
-    "emptyTitle": "Nog geen diensten",
-    "emptyDescription": "Het rooster komt hier te staan."
+    "loading": "Rooster laden",
+    "loadFailed": "Het rooster kon niet worden geladen",
+    "week": "Week",
+    "day": "Dag",
+    "weekNumber": "Week {{number}}",
+    "pickDate": "Kies een datum",
+    "previousWeek": "Vorige week",
+    "nextWeek": "Volgende week",
+    "previousDay": "Vorige dag",
+    "nextDay": "Volgende dag",
+    "zoom": "Uren op het scherm",
+    "today": "Vandaag",
+    "people_one": "{{count}} persoon",
+    "people_other": "{{count}} personen",
+    "hours": "{{hours}}u",
+    "you": "Jij",
+    "openingHours": "Openingstijden",
+    "planned": "Gepland",
+    "draft": "Concept",
+    "sick": "Ziek",
+    "unavailable": "Kan niet",
+    "everyWeek": "Elke week",
+    "warning": "Let op",
+    "add": {
+      "button": "Dienst toevoegen",
+      "title": "Dienst toevoegen",
+      "cell": "Dienst toevoegen voor {{name}}, {{day}}"
+    },
+    "edit": {
+      "title": "Dienst bewerken",
+      "changed": "Je hebt gewijzigd: {{changes}}",
+      "change": "{{from}} → {{to}}",
+      "over": "Deze dienst is voorbij. Je kunt alleen de notitie wijzigen."
+    },
+    "form": {
+      "person": "Medewerker",
+      "position": "Functie",
+      "pick": "Kies",
+      "date": "Datum",
+      "start": "Begin",
+      "end": "Eind",
+      "notes": "Notitie voor personeel (optioneel)",
+      "notesExample": "Bijvoorbeeld: neem je zwarte shirt mee"
+    },
+    "saved": "De dienst van {{name}} is opgeslagen",
+    "remove": {
+      "button": "Verwijderen",
+      "title": "Deze dienst verwijderen?",
+      "draft": "{{shift}}. Het personeel heeft hem nog niet gezien.",
+      "published": "{{shift}}. Het personeel ziet hem dan niet meer.",
+      "done": "De dienst van {{name}} is verwijderd"
+    },
+    "problems": {
+      "left": "{{name}} werkt hier niet meer",
+      "unavailable": "{{name}} kan niet op deze dag",
+      "unavailableReason": "{{name}} kan niet op deze dag ({{reason}})",
+      "outsideAvailability": "{{name}} kan alleen {{hours}}",
+      "overlap": "{{name}} werkt al {{hours}}",
+      "closed": "De bar is gesloten op deze dag",
+      "outsideOpeningHours": "De bar is alleen open {{hours}}"
+    }
   },
   "availability": {
     "title": "Normale week",
@@ -305,7 +364,6 @@
     "LAST_POSITION": "Je kunt de laatste functie niet verwijderen",
     "EXCEPTION_CLASH": "Er is op deze datum al een uitzondering die hier niet mee samengaat",
     "EXCEPTION_IN_PAST": "Deze datum is al voorbij",
-    "SHIFT_OVERLAP": "Deze persoon werkt al op dit moment",
     "SHIFT_IN_PAST": "Diensten in het verleden staan vast. Je kunt alleen de notitie wijzigen",
     "TOO_MANY_REQUESTS": "Te veel mislukte pogingen. Probeer het over 15 minuten opnieuw",
     "INTERNAL_ERROR": "Er ging iets mis. Probeer het opnieuw",

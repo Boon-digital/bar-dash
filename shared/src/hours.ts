@@ -70,6 +70,9 @@ export const availabilityExceptionInputSchema = exceptionSchema
   .refine(staffTimesAreRight, { path: ['endTime'] })
   .refine(({ reason }) => reason === '' || staffReasons.some((other) => other === reason), { path: ['reason'] })
 
+// From which date you want to see exceptions. Without it: today and later
+export const hoursFromSchema = z.object({ from: z.iso.date().optional() })
+
 // An exception as the API sends it to the browser
 export type HoursException = HoursExceptionInput & { id: string }
 
@@ -80,7 +83,7 @@ export interface HoursOwner {
   id: string
   name: string
   week: HoursDay[]
-  // Today and later
+  // Today and later, or from the date you asked for
   exceptions: HoursException[]
 }
 

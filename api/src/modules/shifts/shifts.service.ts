@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, lt, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, lt, ne, sql } from 'drizzle-orm'
 import {
   can,
   canBePlanned,
@@ -58,6 +58,8 @@ export function listShifts({ from, to }: ShiftPeriod, currentUser: DbUser): Prom
     .orderBy(asc(shifts.startsAt), asc(users.name))
 }
 
+// Two shifts of one person at the same time are allowed, like a shift when someone is not available:
+// the roster shows a warning, and the manager decides
 export function addShift(input: ShiftInput, createdBy: string): Promise<Shift> {
   return db.transaction(async (tx) => {
     const moments = await toMoments(tx, input)
@@ -66,7 +68,6 @@ export function addShift(input: ShiftInput, createdBy: string): Promise<Shift> {
 
     await checkPerson(tx, input.userId)
     await checkPosition(tx, input.positionId)
-    await checkIsFree(tx, input.userId, moments)
     const [created] = await tx
       .insert(shifts)
       .values({ ...toRow(input), ...moments, createdBy })
@@ -81,6 +82,11 @@ export function updateShift(id: string, input: ShiftInput): Promise<Shift> {
     const shift = await findShift(tx, id)
     const moments = await toMoments(tx, input)
 
+    // The staff have seen it, so it can't silently disappear. You can delete it: then it becomes cancelled
+    if (shift.status === 'published' && input.status === 'draft') {
+      throw new AppError('VALIDATION_ERROR', 'A published shift cannot become a draft again')
+    }
+
     if (isOver(shift)) {
       if (!onlyNotesChange(shift, input, moments)) throw new AppError('SHIFT_IN_PAST', 'This shift is in the past')
     } else {
@@ -90,8 +96,6 @@ export function updateShift(id: string, input: ShiftInput): Promise<Shift> {
       if (input.userId !== shift.userId) await checkPerson(tx, input.userId)
 
       if (input.positionId !== shift.positionId) await checkPosition(tx, input.positionId)
-
-      await checkIsFree(tx, input.userId, moments, id)
     }
 
     await tx
@@ -152,8 +156,11 @@ function toRow({ userId, positionId, status, notes }: ShiftInput) {
   return { userId, positionId, status, notes }
 }
 
-// "2026-12-04" and "18:00" on the clock of the bar become an exact moment
-async function toMoments(tx: Tx, { date, startTime, endTime }: ShiftInput): Promise<Moments> {
+// "2026-12-04" and "18:00" on the clock of the bar become an exact moment. Also used by scripts/db-seed.ts
+export async function toMoments(
+  tx: Tx,
+  { date, startTime, endTime }: Pick<ShiftInput, 'date' | 'startTime' | 'endTime'>,
+): Promise<Moments> {
   // Until 02:00 is the next day
   const extraDays = endTime < startTime ? 1 : 0
   const [moments] = await tx
@@ -199,33 +206,4 @@ async function checkPosition(tx: Tx, positionId: string) {
     .where(and(eq(positions.id, positionId), notDeleted(positions)))
 
   if (!position) throw new AppError('NOT_FOUND', 'Position not found')
-}
-
-// Nobody can be in two places. Until 18:00 and then from 18:00 is fine.
-// `id` is the shift you are changing: that one can't be in its own way
-async function checkIsFree(tx: Tx, userId: string, { startsAt, endsAt }: Moments, id?: string) {
-  // Two managers who plan the same person at the same moment go one after the other,
-  // so the second one sees the shift of the first one. 'no key update' is a lighter lock than 'update':
-  // others can still save a row that points to this person, e.g. as createdBy
-  await tx
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.id, userId))
-    .for('no key update')
-  // Two shifts overlap when each one starts before the other one ends
-  const [other] = await tx
-    .select({ id: shifts.id })
-    .from(shifts)
-    .where(
-      and(
-        eq(shifts.userId, userId),
-        ne(shifts.status, 'cancelled'),
-        lt(shifts.startsAt, endsAt),
-        gt(shifts.endsAt, startsAt),
-        id ? ne(shifts.id, id) : undefined,
-      ),
-    )
-    .limit(1)
-
-  if (other) throw new AppError('SHIFT_OVERLAP', 'This person already has a shift at this time')
 }

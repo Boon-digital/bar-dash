@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
 import { logout } from '@/lib/auth'
+import { initials } from '@/lib/format'
 
 export function UserMenu({ user, onOpenSettings }: { user: User; onOpenSettings: () => void }) {
   const { t } = useTranslation()
@@ -58,13 +59,4 @@ export function UserMenu({ user, onOpenSettings }: { user: User; onOpenSettings:
       </SidebarMenuItem>
     </SidebarMenu>
   )
-}
-
-// "Ruben de Boer" → "RB", "Ruben" → "RU"
-function initials(name: string) {
-  const words = name.trim().split(/\s+/)
-  const first = words[0] ?? ''
-  const last = words.length > 1 ? (words.at(-1) ?? '') : ''
-
-  return (first.charAt(0) + (last ? last.charAt(0) : first.charAt(1))).toUpperCase()
 }

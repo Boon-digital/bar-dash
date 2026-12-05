@@ -31,6 +31,9 @@ export const times = Array.from({ length: 24 * 4 }, (_, i) => {
 // The times you can close: first the ones after opening, then the ones of the next day.
 // The opening time itself is not in it, because then the bar would be open for zero minutes
 export function closingTimes(startTime: string) {
+  // No start yet, e.g. for a new shift
+  if (startTime === '') return times
+
   const start = times.indexOf(startTime)
 
   return [...times.slice(start + 1), ...times.slice(0, start)]

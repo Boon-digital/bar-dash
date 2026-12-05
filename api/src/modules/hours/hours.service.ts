@@ -98,13 +98,14 @@ export async function addFirstWeek(tx: Tx, userId: string) {
 
 // ---------- Exceptions ----------
 
-// Today and later, the first one on top. A long one stays until its last day
-export async function listExceptions(owner: Owner): Promise<HoursException[]> {
+// Today and later, the first one on top. A long one stays until its last day.
+// `from`: start at another date. The roster needs that for a week in the past
+export async function listExceptions(owner: Owner, from?: string): Promise<HoursException[]> {
   const { timezone } = await getCompany()
   const rows = await db
     .select(exceptionFields)
     .from(scheduleExceptions)
-    .where(and(exceptionsOf(owner), gte(scheduleExceptions.endDate, todayIn(timezone))))
+    .where(and(exceptionsOf(owner), gte(scheduleExceptions.endDate, from ?? todayIn(timezone))))
     .orderBy(...exceptionOrder)
 
   return rows.map(toException)
@@ -219,8 +220,9 @@ async function waitForOthers(tx: Tx) {
 
 // ---------- A lot of people at once ----------
 
-// The hours of all these people, in two queries. Asking for each person apart would be two queries per person
-export async function getHoursOfPeople(userIds: string[]) {
+// The hours of all these people, in two queries. Asking for each person apart would be two queries per person.
+// `from`: the same as in listExceptions
+export async function getHoursOfPeople(userIds: string[], from?: string) {
   const { timezone } = await getCompany()
   const days = await db
     .select({ userId: scheduleHours.userId, day: dayFields })
@@ -234,7 +236,7 @@ export async function getHoursOfPeople(userIds: string[]) {
       and(
         inArray(scheduleExceptions.userId, userIds),
         notDeleted(scheduleExceptions),
-        gte(scheduleExceptions.endDate, todayIn(timezone)),
+        gte(scheduleExceptions.endDate, from ?? todayIn(timezone)),
       ),
     )
     .orderBy(...exceptionOrder)

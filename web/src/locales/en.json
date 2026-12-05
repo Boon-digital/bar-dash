@@ -43,8 +43,67 @@
     "stopFailed": "Stopping failed. Please try again."
   },
   "roster": {
-    "emptyTitle": "No shifts yet",
-    "emptyDescription": "The roster will show up here."
+    "loading": "Loading the roster",
+    "loadFailed": "Could not load the roster",
+    "week": "Week",
+    "day": "Day",
+    "weekNumber": "Week {{number}}",
+    "pickDate": "Pick a date",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "zoom": "Hours on the screen",
+    "today": "Today",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "hours": "{{hours}}h",
+    "you": "You",
+    "openingHours": "Opening hours",
+    "planned": "Planned",
+    "draft": "Draft",
+    "sick": "Sick",
+    "unavailable": "Unavailable",
+    "everyWeek": "Every week",
+    "warning": "Warning",
+    "add": {
+      "button": "Add shift",
+      "title": "Add shift",
+      "cell": "Add shift for {{name}}, {{day}}"
+    },
+    "edit": {
+      "title": "Edit shift",
+      "changed": "You changed: {{changes}}",
+      "change": "{{from}} → {{to}}",
+      "over": "This shift is over. You can only change the note."
+    },
+    "form": {
+      "person": "Person",
+      "position": "Position",
+      "pick": "Pick",
+      "date": "Date",
+      "start": "Start",
+      "end": "End",
+      "notes": "Note for staff (optional)",
+      "notesExample": "For example: bring your black shirt"
+    },
+    "saved": "The shift of {{name}} is saved",
+    "remove": {
+      "button": "Delete",
+      "title": "Delete this shift?",
+      "draft": "{{shift}}. Staff have not seen it yet.",
+      "published": "{{shift}}. Staff will not see it any more.",
+      "done": "The shift of {{name}} is deleted"
+    },
+    "problems": {
+      "left": "{{name}} does not work here any more",
+      "unavailable": "{{name}} is not available on this day",
+      "unavailableReason": "{{name}} is not available on this day ({{reason}})",
+      "outsideAvailability": "{{name}} is only available {{hours}}",
+      "overlap": "{{name}} already works {{hours}}",
+      "closed": "The bar is closed on this day",
+      "outsideOpeningHours": "The bar is only open {{hours}}"
+    }
   },
   "availability": {
     "title": "Normal week",
@@ -305,7 +364,6 @@
     "LAST_POSITION": "You cannot remove the last position",
     "EXCEPTION_CLASH": "There is already an exception on this date that does not fit with this one",
     "EXCEPTION_IN_PAST": "This date is in the past",
-    "SHIFT_OVERLAP": "This person already works at this time",
     "SHIFT_IN_PAST": "Shifts in the past are locked. You can only change the note",
     "TOO_MANY_REQUESTS": "Too many failed attempts. Please try again in 15 minutes",
     "INTERNAL_ERROR": "Something went wrong. Please try again",

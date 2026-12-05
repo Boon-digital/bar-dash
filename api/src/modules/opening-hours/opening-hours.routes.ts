@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { openingExceptionInputSchema, openingWeekSchema } from '@bardash/shared'
+import { hoursFromSchema, openingExceptionInputSchema, openingWeekSchema } from '@bardash/shared'
 import { requireAuth, requirePermission } from '../../lib/auth.ts'
 import {
   addException,
@@ -22,8 +22,10 @@ openingHoursRoutes.get('/week', requireAuth, async (_req, res) => {
   res.json({ data: await getWeek(bar) })
 })
 
-openingHoursRoutes.get('/exceptions', requireAuth, async (_req, res) => {
-  res.json({ data: await listExceptions(bar) })
+// Today and later, or from another date: /api/opening-hours/exceptions?from=2026-11-30
+openingHoursRoutes.get('/exceptions', requireAuth, async (req, res) => {
+  const { from } = hoursFromSchema.parse(req.query)
+  res.json({ data: await listExceptions(bar, from) })
 })
 
 // Everything below is only for people who may change the company

@@ -2,7 +2,7 @@
 
 The dashboard for a bar: reservations, staff planner, stock and tabs. The plan is in `blueprint.md` and `diagrams/`.
 
-It uses the same stack and base as Miceflow 3.0. So far you can log in, admins can manage users (Admin → Users), when everyone can work (Staff → Availability), and the details, positions and opening hours of the bar (Admin → Company). The Roster page is still empty.
+It uses the same stack and base as Miceflow 3.0. So far you can log in, admins can manage users (Admin → Users), when everyone can work (Staff → Availability), and the details, positions and opening hours of the bar (Admin → Company). In the roster (Staff → Roster) admins plan who works when, per week or per day. The staff see what is published.
 
 ## Folders
 
@@ -87,6 +87,7 @@ The ports are different from Miceflow's (3000, 5173 and 5432), so both apps can 
 | `npm run db:generate`        | Make a new migration after a change in `shared/src/db/` (see Database) |
 | `npm run db:migrate`         | Run new migrations on your local database                              |
 | `npm run db:reset`           | Empty the local database and run all migrations again                  |
+| `npm run db:seed`            | Add test people with shifts to your local database (see Database)      |
 | `npm run user:add`           | Add a user from the command line                                       |
 | `npm run user:password-link` | Make a one-time link to choose a password (valid for 3 days)           |
 
@@ -103,6 +104,10 @@ Postgres runs in Docker. Connect with TablePlus (or another tool):
 | Database | `bardash`   |
 
 The Vitest tests use a separate database, `bardash_test`. That way they never touch your local data. The Playwright tests use the app itself, so they add a test admin (`e2e-admin@bardash.test`) to your local database.
+
+### Test people
+
+`npm run db:seed` adds the people of Moe's bar from The Simpsons to your local database, with shifts for last week, this week and next week. Your own users and their shifts stay the same. Run it again whenever you like: only the test people start over, with shifts around that day. They are in `api/scripts/db-seed.ts`.
 
 ### Add a table or column
 
@@ -158,8 +163,8 @@ The app is in English and Dutch. You choose yours via your name at the bottom le
 
 All texts are in `web/src/locales/`: one file per language, with the same names in each. So never write text in a component, but:
 
-1. Add it to `en.json` **and** `nl.json`, e.g. `"emptyTitle": "No shifts yet"` under `roster`. Forget one, and `npm run typecheck` fails
-2. Use it: `const { t } = useTranslation()`, and then `t('roster.emptyTitle')`
+1. Add it to `en.json` **and** `nl.json`, e.g. `"planned": "Planned"` under `roster`. Forget one, and `npm run typecheck` fails
+2. Use it: `const { t } = useTranslation()`, and then `t('roster.planned')`
 
 | What                  | How                                                                                                               |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------- |
