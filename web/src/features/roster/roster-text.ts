@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { Hours } from '@/features/hours/hours'
 import { useHoursText, useReasonText } from '@/features/hours/hours-text'
 import { formatDay, formatNumber } from '@/lib/format'
-import type { DayHours, Place, Problem, ShiftLook } from './roster'
+import type { DayHours, Problem, ShiftLook } from './roster'
 
 // "18:00–02:00"
 export function timesText({ startTime, endTime }: Hours) {
@@ -60,16 +60,5 @@ export function useRosterText() {
       ]
         .filter(Boolean)
         .join(', '),
-
-    // After dragging: "Sat 5 Dec → Sun 6 Dec · Lisa → Tom"
-    changes: (from: Place, to: Place, nameOf: (userId: string) => string) =>
-      [
-        [nameOf(from.userId), nameOf(to.userId)],
-        [formatDay(from.date), formatDay(to.date)],
-        [timesText(from), timesText(to)],
-      ]
-        .filter(([before, after]) => before !== after)
-        .map(([before, after]) => t('roster.edit.change', { from: before, to: after }))
-        .join(' · '),
   }
 }

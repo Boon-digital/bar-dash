@@ -2,7 +2,7 @@ import { Eye } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import type { User } from '@bardash/shared'
-import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/form/IconButton'
 import { errorMessage } from '@/lib/api'
 import { startImpersonating } from '@/lib/auth'
 
@@ -20,15 +20,8 @@ export function LogInAsButton({ user }: { user: User }) {
   }
 
   return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      className="cursor-pointer"
-      title={label}
-      aria-label={label}
-      onClick={() => void logInAs()}
-    >
+    <IconButton label={label} onClick={() => void logInAs()}>
       <Eye />
-    </Button>
+    </IconButton>
   )
 }

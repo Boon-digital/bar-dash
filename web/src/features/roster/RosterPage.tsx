@@ -4,6 +4,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Plus, SquareChartGantt } from 
 import { useTranslation } from 'react-i18next'
 import type { User } from '@bardash/shared'
 import { DatePicker } from '@/components/form/DatePicker'
+import { Segmented } from '@/components/form/Segmented'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
@@ -14,11 +15,11 @@ import { formatDay, formatPeriod } from '@/lib/format'
 import type { Change } from './change'
 import { addDays, weekNumber, weekOf } from './dates'
 import { DayView } from './DayView'
+import { useRosterText } from './roster-text'
 import { ShiftDialog } from './ShiftDialog'
 import { useRoster } from './use-roster'
 import { WeekView } from './WeekView'
-import { useZoom } from './zoom'
-import { ZoomSelect } from './ZoomSelect'
+import { useZoom, zooms } from './zoom'
 
 export type RosterView = 'week' | 'day'
 
@@ -53,7 +54,8 @@ export function RosterPage(props: Props) {
 
 function LoadedRosterPage({ currentUser, view, date, onNavigate, timezone }: Props & { timezone: string }) {
   const { t } = useTranslation()
-  const { roster, error, retry } = useRoster(currentUser, timezone, date)
+  const text = useRosterText()
+  const { roster, error, retry, moveRow } = useRoster(currentUser, timezone, date)
   // Stays the same while the dialog closes, so it does not become empty for a moment
   const [change, setChange] = useState<Change | null>(null)
   const [isOpen, setIsOpen] = useState(false)
@@ -79,6 +81,7 @@ function LoadedRosterPage({ currentUser, view, date, onNavigate, timezone }: Pro
     currentUserId: currentUser.id,
     change: isOpen ? change : null,
     onChange: openDialog,
+    onMoveRow: moveRow,
   }
   const day = date ?? roster?.today
 
@@ -110,7 +113,14 @@ function LoadedRosterPage({ currentUser, view, date, onNavigate, timezone }: Pro
       {day && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <DateNavigation view={view} day={day} onChange={(next) => onNavigate({ view, date: next })} />
-          {view === 'day' && <ZoomSelect value={zoom} onChange={setZoom} />}
+          {view === 'day' && (
+            <Segmented
+              aria-label={t('roster.zoom')}
+              value={zoom}
+              options={zooms.map((option) => ({ value: option, label: text.hours(option) }))}
+              onChange={setZoom}
+            />
+          )}
         </div>
       )}
       <div className="mt-4">

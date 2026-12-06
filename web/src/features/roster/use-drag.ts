@@ -13,8 +13,12 @@ type Cursor = 'grabbing' | 'ew-resize'
 
 // Follows the mouse from the moment you press until you let go. Moving, resizing and drawing all use it.
 // T is what you get when you let go, e.g. the new place of a shift.
-// `scroller` is the element around the table: it scrolls when you drag something to its side
-export function useDrag<T extends object>(scroller: RefObject<HTMLElement | null>, onDrop: (result: T) => void) {
+// `scroller` scrolls when you drag something to its side: the element around the table scrolls sideways,
+// and 'window' scrolls the page up and down
+export function useDrag<T extends object>(
+  scroller: RefObject<HTMLElement | null> | 'window',
+  onDrop: (result: T) => void,
+) {
   // What you would get if you let go now, so the view can already show it
   const [preview, setPreview] = useState<T | null>(null)
   const stopListening = useRef<() => void>(undefined)
@@ -65,13 +69,26 @@ export function useDrag<T extends object>(scroller: RefObject<HTMLElement | null
     function scrollAtSide() {
       if (signal.aborted) return
 
-      if (state === 'dragging' && scroller.current) {
-        const { left, right } = scroller.current.getBoundingClientRect()
-        // Changing scrollLeft also sends a scroll event, so onScroll does the rest
-        scroller.current.scrollLeft += scrollStep(mouse.clientX, pressed.x, left + NAME_WIDTH, right)
-      }
+      // Scrolling also sends a scroll event, so onScroll does the rest
+      if (state === 'dragging') scrollTowards()
 
       requestAnimationFrame(scrollAtSide)
+    }
+
+    // The page up and down, or the table sideways. The names stay in place, so the table starts to scroll next to them
+    function scrollTowards() {
+      if (scroller === 'window') {
+        const step = scrollStep(mouse.clientY, pressed.y, 0, window.innerHeight)
+
+        if (step !== 0) window.scrollBy(0, step)
+
+        return
+      }
+
+      if (!scroller.current) return
+
+      const { left, right } = scroller.current.getBoundingClientRect()
+      scroller.current.scrollLeft += scrollStep(mouse.clientX, pressed.x, left + NAME_WIDTH, right)
     }
 
     function onKey(key: KeyboardEvent) {

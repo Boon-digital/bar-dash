@@ -6,6 +6,16 @@
    The themes go by their tweakcn names here (data-theme). The names people see, fruits, are the labels in
    themes.json: changing the name itself would reset everyone's stored choice to the default theme */
 
+/* Green for "good", e.g. someone can work then. No theme has one, so it is the same for every theme.
+   It is only used for small shapes like a dot or an icon, so it needs 3:1 on the background, not 4.5:1 */
+:root {
+  --success: oklch(0.596 0.145 163.225); /* 3.4:1 on white */
+}
+
+.dark {
+  --success: oklch(0.765 0.177 163.223); /* 6.6:1 on the dark background */
+}
+
 /* Fonts that replace the ones the theme came with (see Supabase and Darkmatter below) */
 @import '@fontsource-variable/noto-sans';
 @import '@fontsource-variable/space-grotesk';

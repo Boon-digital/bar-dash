@@ -195,6 +195,15 @@ export function findProblems(
   return problems
 }
 
+// The warnings that are about the person. The opening hours are the same for everyone
+const aboutPerson: Problem['kind'][] = ['left', 'unavailable', 'outsideAvailability', 'overlap']
+
+// Can this person work then? Yes when there is no warning about them: they can work at that time, they are not sick,
+// they did not leave, and they have no other shift then. Without times it only looks at the day
+export function isAvailable(place: Place, roster: Pick<Roster, 'people' | 'shifts' | 'openingHours'>, id?: string) {
+  return !findProblems(place, roster, id).some((problem) => aboutPerson.includes(problem.kind))
+}
+
 // Minutes since midnight of `date`, also for a shift on another day: Friday until 02:00 can overlap with Saturday 01:00
 function spanFrom(date: string, place: Hours & { date: string }): Span {
   const { start, end } = toSpan(place)

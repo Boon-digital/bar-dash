@@ -6,6 +6,7 @@ import { DataTable, DataTableRow } from '@/components/layout/DataTable'
 import { Section } from '@/components/layout/Section'
 import { Button } from '@/components/ui/button'
 import { TableCell, TableHead } from '@/components/ui/table'
+import { PersonName } from '@/features/users/PersonName'
 import { cn } from '@/lib/utils'
 import { ExceptionDialog } from './ExceptionDialog'
 import { exceptionHours, hasNames, type HoursKind } from './hours'
@@ -53,8 +54,8 @@ export function ExceptionsSection({ kind, owners, today }: Props) {
           headerClassName="@max-xl:hidden"
           header={
             <>
-              {/* As wide as the names in WeekSection, so they are in line */}
-              {hasNames(kind) && <TableHead className="w-38">{t(`${kind}.owner`)}</TableHead>}
+              {/* As wide as the names in WeekSection and in the roster, so they are in line */}
+              {hasNames(kind) && <TableHead className="w-48">{t(`${kind}.owner`)}</TableHead>}
               <TableHead className="w-50">{t('exceptions.date')}</TableHead>
               <TableHead className="w-33">{t('exceptions.hours')}</TableHead>
               <TableHead>{t('exceptions.reason')}</TableHead>
@@ -93,7 +94,12 @@ function ExceptionRow({ kind, owner, exception, today }: RowProps) {
         onOpen={() => setOpen(true)}
         className="@max-xl:grid @max-xl:h-auto @max-xl:grid-cols-[minmax(0,1fr)_auto] @max-xl:items-center @max-xl:py-2"
       >
-        {withNames && <TableCell className={cn(cell, 'font-medium')}>{owner.name}</TableCell>}
+        {withNames && (
+          <TableCell className={cell}>
+            {/* max-w: otherwise a table cell gets wider for a long name, instead of ending it with "…" */}
+            <PersonName name={owner.name} className="max-w-44" />
+          </TableCell>
+        )}
         <TableCell className={cn(cell, 'col-start-1', withNames ? 'text-muted-foreground' : 'font-medium')}>
           {formatDates(exception)}
         </TableCell>

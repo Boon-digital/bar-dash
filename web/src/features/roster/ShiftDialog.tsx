@@ -1,26 +1,39 @@
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { Info, TriangleAlert } from 'lucide-react'
+import { Thermometer, TriangleAlert, Undo2 } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { shiftInputSchema, type ShiftInput } from '@bardash/shared'
 import { DatePicker } from '@/components/form/DatePicker'
+import { IconButton } from '@/components/form/IconButton'
+import { StatusDot } from '@/components/states/StatusDot'
+import { Segmented } from '@/components/form/Segmented'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { useSaveException } from '@/features/hours/api'
 import { EndTimeSelect, TimeSelect } from '@/features/hours/TimeSelect'
 import { errorMessage } from '@/lib/api'
 import { formatDay } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { shiftsQuery, useSaveShift } from './api'
 import type { Change } from './change'
 import { weekOf } from './dates'
 import { RemoveShiftButton } from './RemoveShiftButton'
-import { findProblems, isOver, isSick, lastPosition, placeOf, type Roster } from './roster'
+import { findProblems, isAvailable, isOver, isSick, lastPosition, type Roster, type RosterPerson } from './roster'
 import { timesText, useRosterText } from './roster-text'
 
 interface Props {
@@ -31,21 +44,19 @@ interface Props {
   roster: Roster
 }
 
+// The yellow block for a warning, and for someone you mark sick
+const notice = 'rounded-lg bg-amber-100 px-3 py-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
+
 // To add, change and delete a shift. Also opens after dragging: nothing is saved until you click Save
 export function ShiftDialog({ open, onClose, change, roster }: Props) {
-  const { t } = useTranslation()
   const shift = change?.shift
   const isLocked = shift !== undefined && isOver(shift, roster.now)
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
-        <DialogHeader className="min-h-7 flex-row items-center justify-between">
-          <DialogTitle>{shift ? t('roster.edit.title') : t('roster.add.title')}</DialogTitle>
-          {shift && !isLocked && <RemoveShiftButton shift={shift} onRemoved={onClose} />}
-        </DialogHeader>
         {/* Only exists while the dialog is open, so it always starts with the right values */}
-        {change && <ShiftForm change={change} roster={roster} isLocked={isLocked} onSaved={onClose} />}
+        {change && <ShiftForm change={change} roster={roster} isLocked={isLocked} onClose={onClose} />}
       </DialogContent>
     </Dialog>
   )
@@ -56,14 +67,17 @@ interface FormProps {
   roster: Roster
   // The shift is over: only the note can change
   isLocked: boolean
-  onSaved: () => void
+  // After saving or deleting
+  onClose: () => void
 }
 
-function ShiftForm({ change, roster, isLocked, onSaved }: FormProps) {
+// The header is part of the form too: Draft | Published is in it
+function ShiftForm({ change, roster, isLocked, onClose }: FormProps) {
   const { t } = useTranslation()
   const text = useRosterText()
   const saveShift = useSaveShift()
-  const { shift, place, isDragged } = change
+  const saveException = useSaveException('availability')
+  const { shift, place } = change
   // The same schema as the API uses, so the form shows the same errors before anything is sent
   const form = useForm<ShiftInput>({
     resolver: zodResolver(shiftInputSchema),
@@ -91,7 +105,15 @@ function ShiftForm({ change, roster, isLocked, onSaved }: FormProps) {
   const { data: shifts = [] } = useQuery(shiftsQuery(week[0]!, week[6]!))
   const problems =
     isLocked || isSick(values, roster.people) ? [] : findProblems(values, { ...roster, shifts }, shift?.id)
-  const changes = shift && isDragged ? text.changes(placeOf(shift), values, nameOf) : ''
+  // First the people who can work then, below them the others. Both in the order of the rows
+  const canWork = people.filter((person) =>
+    isAvailable({ ...values, userId: person.id }, { ...roster, shifts }, shift?.id),
+  )
+  const cannotWork = people.filter((person) => !canWork.includes(person))
+  // Only counts when you save. Not when they are already sick that day: change that on the Availability page
+  const [markSick, setMarkSick] = useState(false)
+  const canMarkSick =
+    shift !== undefined && !isLocked && !isSick({ userId: shift.person.id, date: shift.date }, roster.people)
 
   // Checks again after every change, but only when you already tried to save
   function setField<K extends keyof ShiftInput>(field: K, value: ShiftInput[K]) {
@@ -116,8 +138,25 @@ function ShiftForm({ change, roster, isLocked, onSaved }: FormProps) {
   async function save(input: ShiftInput) {
     try {
       await saveShift.mutateAsync({ ...input, id: shift?.id })
-      toast.success(t('roster.saved', { name: nameOf(input.userId) }))
-      onSaved()
+
+      // An exception for that one day, like on the Availability page. Sick for more days: add it there
+      if (markSick && shift) {
+        await saveException.mutateAsync({
+          ownerId: shift.person.id,
+          startDate: shift.date,
+          endDate: shift.date,
+          startTime: null,
+          endTime: null,
+          reason: 'sick',
+        })
+      }
+
+      toast.success(
+        markSick && shift
+          ? t('roster.markSick.done', { name: shift.person.name, day: formatDay(shift.date) })
+          : t('roster.saved', { name: nameOf(input.userId) }),
+      )
+      onClose()
     } catch (error) {
       form.setError('root', { message: errorMessage(error) })
     }
@@ -125,13 +164,61 @@ function ShiftForm({ change, roster, isLocked, onSaved }: FormProps) {
 
   return (
     // noValidate: let our own checks show the errors, not the browser's popups
-    <form noValidate onSubmit={form.handleSubmit(save)} className="flex flex-col gap-6">
+    <form noValidate onSubmit={form.handleSubmit(save)} className="flex flex-col gap-4">
+      {/* A band in the color of the sidebar, a bit darker than the dialog, from edge to edge (-m: over the padding
+          of the dialog). So the top with the choices and icons stands apart from the fields */}
+      <DialogHeader className="-mx-4 -mt-4 min-h-7 flex-row items-center gap-3 rounded-t-xl border-b bg-sidebar px-4 py-3">
+        <DialogTitle className="flex-1">{shift ? t('roster.edit.title') : t('roster.add.title')}</DialogTitle>
+        {/* Both words, so you see what the other choice is. Once the staff can see it, it stays that way */}
+        {shift?.status !== 'published' && (
+          <Segmented<ShiftInput['status']>
+            aria-label={t('roster.status')}
+            value={values.status}
+            options={[
+              { value: 'draft', label: t('roster.draft') },
+              { value: 'published', label: t('roster.published') },
+            ]}
+            onChange={(status) => setField('status', status)}
+          />
+        )}
+        {/* Only icons: you seldom need them, and their name shows when you point at them */}
+        {shift && !isLocked && (
+          <div className="flex items-center">
+            {canMarkSick && (
+              <IconButton
+                label={markSick ? t('roster.markSick.undo') : t('roster.markSick.button')}
+                onClick={() => setMarkSick(!markSick)}
+              >
+                {markSick ? <Undo2 /> : <Thermometer />}
+              </IconButton>
+            )}
+            <RemoveShiftButton shift={shift} onRemoved={onClose} />
+          </div>
+        )}
+      </DialogHeader>
+
       <FieldGroup>
-        {changes && (
-          <p className="flex gap-2 rounded-lg bg-muted px-3 py-2">
-            <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {t('roster.edit.changed', { changes })}
+        {markSick && shift && (
+          <p className={cn(notice, 'flex gap-2')}>
+            <Thermometer aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {/* Picked someone else already? Then the shift goes to them */}
+            {t(values.userId === shift.person.id ? 'roster.markSick.staysWith' : 'roster.markSick.will', {
+              name: shift.person.name,
+              day: formatDay(shift.date),
+            })}
           </p>
+        )}
+
+        {/* At the top: you see it first, before you save. E.g. the bar is closed, or two shifts overlap */}
+        {problems.length > 0 && (
+          <ul aria-label={t('roster.warning')} className={cn(notice, 'flex flex-col gap-1')}>
+            {problems.map((problem) => (
+              <li key={problem.kind} className="flex gap-2">
+                <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+                {text.problem(problem, nameOf(values.userId))}
+              </li>
+            ))}
+          </ul>
         )}
 
         {isLocked && shift ? (
@@ -153,11 +240,23 @@ function ShiftForm({ change, roster, isLocked, onSaved }: FormProps) {
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent alignItemWithTrigger={false} className="max-h-64">
-                    {people.map((person) => (
-                      <SelectItem key={person.id} value={person.id}>
-                        {person.name}
-                      </SelectItem>
-                    ))}
+                    {canWork.length > 0 && (
+                      <SelectGroup>
+                        <SelectLabel>{t('roster.form.available')}</SelectLabel>
+                        {canWork.map((person) => (
+                          <PersonOption key={person.id} person={person} canWork />
+                        ))}
+                      </SelectGroup>
+                    )}
+                    {canWork.length > 0 && cannotWork.length > 0 && <SelectSeparator />}
+                    {cannotWork.length > 0 && (
+                      <SelectGroup>
+                        <SelectLabel>{t('roster.form.unavailable')}</SelectLabel>
+                        {cannotWork.map((person) => (
+                          <PersonOption key={person.id} person={person} canWork={false} />
+                        ))}
+                      </SelectGroup>
+                    )}
                   </SelectContent>
                 </Select>
                 {errors.userId && <FieldError>{errorOf('userId')}</FieldError>}
@@ -226,38 +325,26 @@ function ShiftForm({ change, roster, isLocked, onSaved }: FormProps) {
           />
         </Field>
 
-        {problems.length > 0 && (
-          <ul
-            aria-label={t('roster.warning')}
-            className="flex flex-col gap-1 rounded-lg bg-amber-100 px-3 py-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200"
-          >
-            {problems.map((problem) => (
-              <li key={problem.kind} className="flex gap-2">
-                <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-                {text.problem(problem, nameOf(values.userId))}
-              </li>
-            ))}
-          </ul>
-        )}
         {errors.root && <FieldError>{errors.root.message}</FieldError>}
       </FieldGroup>
 
-      <DialogFooter className="sm:items-center">
-        {/* Once the staff can see it, it stays that way */}
-        {shift?.status !== 'published' && (
-          <Label className="cursor-pointer sm:mr-auto">
-            <Switch
-              checked={values.status === 'draft'}
-              onCheckedChange={(isDraft) => setField('status', isDraft ? 'draft' : 'published')}
-            />
-            {t('roster.draft')}
-          </Label>
-        )}
+      {/* mt-2: a bit more room above the buttons than below the header */}
+      <DialogFooter className="mt-2">
         <DialogClose render={<Button type="button" variant="outline" />}>{t('common.cancel')}</DialogClose>
         <Button type="submit" disabled={isSubmitting}>
           {t('common.save')}
         </Button>
       </DialogFooter>
     </form>
+  )
+}
+
+// One person in the Person list. The dot says if they can work then: green yes, red no. The group says the same
+function PersonOption({ person, canWork }: { person: RosterPerson; canWork: boolean }) {
+  return (
+    <SelectItem value={person.id} className={cn(!canWork && 'text-muted-foreground')}>
+      <StatusDot ok={canWork} className="self-center" />
+      {person.name}
+    </SelectItem>
   )
 }

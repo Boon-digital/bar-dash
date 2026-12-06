@@ -5,6 +5,7 @@ import { positionsQuery } from '@/features/positions/api'
 import { openingExceptionsQuery, peopleToPlanQuery, shiftsQuery } from './api'
 import { nowIn, weekOf } from './dates'
 import type { Roster, RosterPerson } from './roster'
+import { inOrder, useRowOrder } from './row-order'
 
 // Loads everything for the week that this day is in. Without a day it is this week.
 // Also for the Day view: the hours next to a name are those of the whole week
@@ -23,6 +24,7 @@ export function useRoster(currentUser: User, timezone: string, day?: string) {
   const openingWeek = useQuery(weekQuery)
   const exceptions = useQuery({ ...openingExceptionsQuery(from), placeholderData: keepPreviousData })
   const positions = useQuery(positionsQuery)
+  const rowOrder = useRowOrder()
 
   const queries = [shifts, people, openingWeek, exceptions, positions]
   // When only loading it again fails, you keep what you see. Otherwise an open dialog would suddenly be gone
@@ -31,7 +33,7 @@ export function useRoster(currentUser: User, timezone: string, day?: string) {
   const retry = () => failed.forEach((query) => void query.refetch())
   const isLoaded = shifts.data && openingWeek.data && exceptions.data && positions.data && (people.data || !canManage)
 
-  if (!isLoaded) return { error, retry, roster: undefined }
+  if (!isLoaded) return { error, retry, roster: undefined, moveRow: () => {} }
 
   // What is still there from the previous week is not for these days
   const shiftsOfWeek = shifts.data.filter((shift) => days.includes(shift.date))
@@ -39,14 +41,25 @@ export function useRoster(currentUser: User, timezone: string, day?: string) {
     now,
     today,
     days,
-    people: canManage ? peopleToPlan(people.data ?? [], shiftsOfWeek) : colleagues(currentUser, shiftsOfWeek),
+    // Managers can drag the names into their own order. The staff see A–Z
+    people: canManage
+      ? inOrder(peopleToPlan(people.data ?? [], shiftsOfWeek), rowOrder.order)
+      : colleagues(currentUser, shiftsOfWeek),
     shifts: shiftsOfWeek,
     positions: positions.data,
     openingHours: { week: openingWeek.data, exceptions: exceptions.data },
     canManage,
   }
 
-  return { error, retry, roster }
+  function moveRow(personId: string, to: number) {
+    rowOrder.move(
+      roster.people.map((person) => person.id),
+      personId,
+      to,
+    )
+  }
+
+  return { error, retry, roster, moveRow }
 }
 
 // Everyone, and the people who left but still have a shift

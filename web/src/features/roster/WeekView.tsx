@@ -9,6 +9,7 @@ import { CountRows } from './CountRows'
 import { EndFade } from './EndFade'
 import { PersonCell } from './PersonCell'
 import { PlusTile } from './PlusTile'
+import { RowLine } from './RowLine'
 import {
   countHours,
   countPeople,
@@ -23,25 +24,30 @@ import {
 } from './roster'
 import { useRosterText } from './roster-text'
 import { ShiftBlock } from './ShiftBlock'
-import { bodyRows, column, hatched, headRows, NAME_WIDTH, nameColumn, scroller, yourRow } from './styles'
+import { bodyRows, closedColor, column, hatched, headRows, NAME_WIDTH, nameColumn, scroller, yourRow } from './styles'
 import { UnavailableText } from './UnavailableText'
 import { nearest, useDrag } from './use-drag'
+import { useRowDrag } from './use-row-drag'
 
 interface Props extends ViewProps {
   onOpenDay: (day: string) => void
 }
 
-// One column per day. Drag a shift to another day or another person, or click an empty cell to add one
-export function WeekView({ roster, currentUserId, change, onChange, onOpenDay }: Props) {
+// One column per day. Drag a shift to another day or another person, or click an empty cell to add one.
+// Drag a name to give that row another place
+export function WeekView({ roster, currentUserId, change, onChange, onMoveRow, onOpenDay }: Props) {
   const { t } = useTranslation()
   const text = useRosterText()
   const table = useRef<HTMLTableElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const drag = useDrag<Change>(scrollerRef, onChange)
+  const rows = useRowDrag(table, onMoveRow)
   const { days, people, shifts, today, canManage } = roster
   // What you are dragging now, or else what you dropped and have not saved yet
   const shown = drag.preview ?? change
   const working = shifts.filter((shift) => !isSick(placeOf(shift), people))
+  // Closed all day: the whole column is darker, the same as the closed hours in the Day view
+  const isClosed = (day: string) => hoursOn(roster.openingHours, day).hours.length === 0
 
   function startMoving(event: ReactPointerEvent, shift: Shift) {
     drag.start(event, (mouse) => {
@@ -66,7 +72,12 @@ export function WeekView({ roster, currentUserId, change, onChange, onOpenDay }:
                 key={day}
                 data-day={day}
                 aria-current={day === today ? 'date' : undefined}
-                className={cn(column, 'p-0 text-left leading-tight font-medium', day === today && 'bg-accent')}
+                className={cn(
+                  column,
+                  'p-0 text-left leading-tight font-medium',
+                  isClosed(day) && closedColor,
+                  day === today && 'bg-accent',
+                )}
               >
                 <button
                   type="button"
@@ -95,10 +106,21 @@ export function WeekView({ roster, currentUserId, change, onChange, onOpenDay }:
             const isYou = !canManage && person.id === currentUserId
 
             return (
-              <tr key={person.id} data-person={person.id} className={cn('border-b last:border-b-0', isYou && yourRow)}>
-                <th scope="row" className={cn(nameColumn, 'py-1')}>
-                  <PersonCell person={person} roster={roster} isYou={isYou} />
-                </th>
+              <tr
+                key={person.id}
+                data-person={person.id}
+                className={cn(
+                  'group/row border-b last:border-b-0',
+                  isYou && yourRow,
+                  rows.preview?.personId === person.id && 'opacity-40',
+                )}
+              >
+                <PersonCell
+                  person={person}
+                  roster={roster}
+                  isYou={isYou}
+                  onStartDrag={canManage ? (event) => rows.start(event, person.id) : undefined}
+                />
                 {days.map((day) => (
                   <td
                     key={day}
@@ -106,6 +128,7 @@ export function WeekView({ roster, currentUserId, change, onChange, onOpenDay }:
                       // h-px: a table cell is always at least as high as its content, and now the content can fill it
                       'h-px p-1 align-top',
                       column,
+                      isClosed(day) && closedColor,
                       !isYou && day === today && 'bg-accent/40',
                     )}
                   >
@@ -128,7 +151,11 @@ export function WeekView({ roster, currentUserId, change, onChange, onOpenDay }:
         {canManage && (
           <CountRows
             positions={positionsToCount(roster)}
-            columns={days.map((day) => ({ key: day, shifts: working.filter((shift) => shift.date === day) }))}
+            columns={days.map((day) => ({
+              key: day,
+              shifts: working.filter((shift) => shift.date === day),
+              className: isClosed(day) ? closedColor : undefined,
+            }))}
             totalLabel={text.hours(countHours(working))}
             total={(ofDay) => (
               <span className="flex flex-wrap gap-x-2">
@@ -139,6 +166,7 @@ export function WeekView({ roster, currentUserId, change, onChange, onOpenDay }:
           />
         )}
       </table>
+      <RowLine move={rows.preview} />
     </div>
   )
 }

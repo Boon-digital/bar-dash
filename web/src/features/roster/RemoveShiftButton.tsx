@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -11,18 +12,18 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/form/IconButton'
 import { errorMessage } from '@/lib/api'
 import { formatDay } from '@/lib/format'
 import { useRemoveShift } from './api'
 import { timesText } from './roster-text'
 
-// In the dialog of a shift. Asks first
+// The bin in the dialog of a shift. Asks first
 export function RemoveShiftButton({ shift, onRemoved }: { shift: Shift; onRemoved: () => void }) {
   const { t } = useTranslation()
   const removeShift = useRemoveShift()
+  const [open, setOpen] = useState(false)
   const description = [shift.person.name, formatDay(shift.date), timesText(shift)].join(', ')
 
   async function remove() {
@@ -36,25 +37,26 @@ export function RemoveShiftButton({ shift, onRemoved }: { shift: Shift; onRemove
   }
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
+    <>
+      <IconButton label={t('roster.remove.button')} onClick={() => setOpen(true)}>
         <Trash2 />
-        {t('roster.remove.button')}
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('roster.remove.title')}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t(shift.status === 'draft' ? 'roster.remove.draft' : 'roster.remove.published', { shift: description })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={() => void remove()}>
-            {t('roster.remove.button')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      </IconButton>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('roster.remove.title')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t(shift.status === 'draft' ? 'roster.remove.draft' : 'roster.remove.published', { shift: description })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => void remove()}>
+              {t('roster.remove.button')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   )
 }

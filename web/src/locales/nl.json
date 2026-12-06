@@ -62,7 +62,16 @@
     "openingHours": "Openingstijden",
     "planned": "Gepland",
     "draft": "Concept",
+    "published": "Gepubliceerd",
+    "status": "Status",
     "sick": "Ziek",
+    "markSick": {
+      "button": "Ziek melden",
+      "undo": "Toch niet ziek",
+      "will": "{{name}} wordt ziek gemeld op {{day}}.",
+      "staysWith": "{{name}} wordt ziek gemeld op {{day}}. De dienst blijft bij {{name}} tot je iemand anders kiest.",
+      "done": "{{name}} is ziek gemeld op {{day}}"
+    },
     "unavailable": "Kan niet",
     "everyWeek": "Elke week",
     "warning": "Let op",
@@ -73,12 +82,12 @@
     },
     "edit": {
       "title": "Dienst bewerken",
-      "changed": "Je hebt gewijzigd: {{changes}}",
-      "change": "{{from}} → {{to}}",
       "over": "Deze dienst is voorbij. Je kunt alleen de notitie wijzigen."
     },
     "form": {
       "person": "Medewerker",
+      "available": "Beschikbaar",
+      "unavailable": "Niet beschikbaar",
       "position": "Functie",
       "pick": "Kies",
       "date": "Datum",

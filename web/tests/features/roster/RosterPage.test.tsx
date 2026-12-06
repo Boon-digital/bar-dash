@@ -146,7 +146,7 @@ describe('the Week view', () => {
 
     expect(field('Person')).toHaveTextContent('Lisa')
     expect(field('Position')).toHaveTextContent('Bar')
-    expect(screen.getByRole('switch', { name: 'Draft' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Draft' })).toBeChecked()
 
     // You still have to pick the times
     await userEvent.click(button('Save'))
@@ -186,7 +186,12 @@ describe('the Week view', () => {
     // Friday is the fifth column, and Lisa the first row. To Saturday, and to Tom
     drag(shiftOfLisa(), { x: 450, y: 75 }, { x: 550, y: 125 })
 
-    expect(await dialog()).toHaveTextContent('You changed: Lisa → Tom · Fri 4 Dec → Sat 5 Dec')
+    await dialog()
+
+    // The roster already shows where it goes, so the dialog only has the new values
+    expect(screen.queryByText(/You changed/)).not.toBeInTheDocument()
+    expect(field('Person')).toHaveTextContent('Tom')
+    expect(screen.getByLabelText('Date')).toHaveTextContent('Sat 5 Dec')
     expect(sent).toEqual([])
 
     await save()
@@ -288,13 +293,19 @@ describe('the Day view', () => {
     await renderPage({ view: 'day' })
     drag(shiftOfLisa(), { x: 1100, y: 75 }, { x: 1160, y: 75 })
 
-    expect(await dialog()).toHaveTextContent('You changed: 17:00–23:00 → 18:00–00:00')
+    await dialog()
+
+    expect(field('Start')).toHaveTextContent('18:00')
+    expect(field('End')).toHaveTextContent('00:00')
     await userEvent.click(button('Cancel'))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
     drag(shiftOfLisa().querySelector('[data-side=end]')!, { x: 1380, y: 75 }, { x: 1410, y: 75 })
 
-    expect(await dialog()).toHaveTextContent('You changed: 17:00–23:00 → 17:00–23:30')
+    await dialog()
+
+    expect(field('Start')).toHaveTextContent('17:00')
+    expect(field('End')).toHaveTextContent('23:30')
   })
 
   it('draws a new shift in an empty place', async () => {
@@ -362,19 +373,114 @@ describe('the Day view', () => {
   })
 })
 
+describe('the order of the rows', () => {
+  // The cell also has the initials and the hours, e.g. "LILisa6h"
+  const names = () =>
+    screen
+      .getAllByRole('rowheader', { name: /Lisa|Tom/ })
+      .map((cell) => (cell.textContent!.includes('Tom') ? 'Tom' : 'Lisa'))
+  // Lisa is the first row (y 50 to 100) and Tom the second (y 100 to 150)
+  const dragTomToTheTop = () =>
+    drag(screen.getByRole('rowheader', { name: /Tom/ }), { x: 50, y: 125 }, { x: 50, y: 55 })
+
+  it('changes when a manager drags a name, and this browser remembers it', async () => {
+    await renderPage()
+
+    expect(names()).toEqual(['Lisa', 'Tom'])
+
+    dragTomToTheTop()
+
+    expect(names()).toEqual(['Tom', 'Lisa'])
+    expect(JSON.parse(localStorage.getItem('bardash:roster-order')!)).toEqual([tom.id, lisa.id])
+    // Saved straight away, without a dialog and without the API
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(sent).toEqual([])
+
+    // The Day view and the Person field follow it
+    await userEvent.click(screen.getByRole('tab', { name: 'Day' }))
+
+    expect(names()).toEqual(['Tom', 'Lisa'])
+
+    await userEvent.click(button('Add shift'))
+    await dialog()
+    await userEvent.click(field('Person'))
+
+    expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual(['Tom', 'Lisa'])
+  })
+
+  it('stays A–Z for the staff, and they can not drag a name', async () => {
+    shifts = [testShift({ person: tom })]
+    await renderPage({ role: 'user' })
+    dragTomToTheTop()
+
+    expect(names()).toEqual(['Lisa', 'Tom'])
+    expect(localStorage.getItem('bardash:roster-order')).toBeNull()
+  })
+})
+
 describe('the dialog', () => {
+  it('puts the people who can work then first, and the others below', async () => {
+    // Tom is on holiday today
+    people[1]!.exceptions = [testException({ reason: 'holiday' })]
+    await renderPage()
+    await userEvent.click(button('Add shift'))
+    await dialog()
+    await userEvent.click(field('Person'))
+    const names = async (group: string) =>
+      within(await screen.findByRole('group', { name: group }))
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+
+    expect(await names('Available')).toEqual(['Lisa'])
+    expect(await names('Not available')).toEqual(['Tom'])
+  })
+
+  it('marks someone sick on the day of the shift when you save', async () => {
+    await renderPage()
+    await userEvent.click(shiftOfLisa())
+    await userEvent.click(within(await dialog()).getByRole('button', { name: 'Mark sick' }))
+
+    expect(screen.getByText(/^Lisa will be marked sick on Fri 4 Dec\. The shift stays with Lisa/)).toBeInTheDocument()
+
+    await pick('Person', 'Tom')
+
+    expect(screen.getByText('Lisa will be marked sick on Fri 4 Dec.')).toBeInTheDocument()
+
+    await save()
+
+    expect(sent).toMatchObject([
+      { method: 'PUT', path: '/api/shifts/shift-id', body: { userId: tom.id } },
+      {
+        method: 'POST',
+        path: `/api/availability/${lisa.id}/exceptions`,
+        body: { startDate: friday, endDate: friday, startTime: null, endTime: null, reason: 'sick' },
+      },
+    ])
+  })
+
+  it('can take back Mark sick before you save', async () => {
+    await renderPage()
+    await userEvent.click(shiftOfLisa())
+    await userEvent.click(within(await dialog()).getByRole('button', { name: 'Mark sick' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Undo sick' }))
+    await save()
+
+    expect(sent).toMatchObject([{ method: 'PUT' }])
+    expect(sent).toHaveLength(1)
+  })
+
   it('can publish a draft, but a published shift never goes back', async () => {
     shifts = [testShift({ status: 'draft' }), testShift({ id: 'other', person: tom })]
     await renderPage()
     await userEvent.click(button('Tom, Fri 4 Dec, 17:00–23:00, Bar'))
     await dialog()
 
-    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: 'Status' })).not.toBeInTheDocument()
 
     await userEvent.click(button('Cancel'))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await userEvent.click(button('Lisa, Fri 4 Dec, 17:00–23:00, Bar, Draft'))
-    await userEvent.click(await screen.findByRole('switch', { name: 'Draft' }))
+    await userEvent.click(await screen.findByRole('radio', { name: 'Published' }))
     await save()
 
     expect(sent).toMatchObject([{ method: 'PUT', body: { status: 'published' } }])

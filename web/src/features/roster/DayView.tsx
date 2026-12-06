@@ -9,6 +9,7 @@ import { CountRows } from './CountRows'
 import { EndFade } from './EndFade'
 import { PersonCell } from './PersonCell'
 import { PlusTile } from './PlusTile'
+import { RowLine } from './RowLine'
 import {
   countPeople,
   DAY,
@@ -31,9 +32,21 @@ import {
 } from './roster'
 import { useRosterText } from './roster-text'
 import { ShiftBlock } from './ShiftBlock'
-import { bodyRows, column, FADE_WIDTH, hatched, headRows, NAME_WIDTH, nameColumn, scroller, yourRow } from './styles'
+import {
+  bodyRows,
+  closedColor,
+  column,
+  FADE_WIDTH,
+  hatched,
+  headRows,
+  NAME_WIDTH,
+  nameColumn,
+  scroller,
+  yourRow,
+} from './styles'
 import { UnavailableText } from './UnavailableText'
 import { nearest, useDrag } from './use-drag'
+import { useRowDrag } from './use-row-drag'
 import type { Zoom } from './zoom'
 
 // In pixels. A lane is one shift high, with some room below it
@@ -51,12 +64,13 @@ interface Props extends ViewProps {
 // One column per hour, and you scroll sideways for the hours that don't fit.
 // Drag a shift to another time or another person, pull its sides to make it longer or shorter,
 // or click or draw in an empty place for a new one
-export function DayView({ day, zoom, roster, currentUserId, change, onChange }: Props) {
+export function DayView({ day, zoom, roster, currentUserId, change, onChange, onMoveRow }: Props) {
   const { t } = useTranslation()
   const text = useRosterText()
   const table = useRef<HTMLTableElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const drag = useDrag<Change>(scrollerRef, onChange)
+  const rows = useRowDrag(table, onMoveRow)
   const { people, today, canManage } = roster
   const shifts = roster.shifts.filter((shift) => shift.date === day)
   const working = shifts.filter((shift) => !isSick(placeOf(shift), people))
@@ -144,7 +158,7 @@ export function DayView({ day, zoom, roster, currentUserId, change, onChange }: 
                 className={cn(
                   column,
                   'px-1 text-left text-xs font-medium text-muted-foreground tabular-nums',
-                  isClosed(hour) && 'bg-foreground/5',
+                  isClosed(hour) && closedColor,
                 )}
               >
                 {/* "18" when there is no room for "18:00" */}
@@ -166,10 +180,21 @@ export function DayView({ day, zoom, roster, currentUserId, change, onChange }: 
             const canAdd = canManage && day >= today && !person.hasLeft
 
             return (
-              <tr key={person.id} data-person={person.id} className={cn('border-b last:border-b-0', isYou && yourRow)}>
-                <th scope="row" className={cn(nameColumn, 'py-1')}>
-                  <PersonCell person={person} roster={roster} isYou={isYou} />
-                </th>
+              <tr
+                key={person.id}
+                data-person={person.id}
+                className={cn(
+                  'group/row border-b last:border-b-0',
+                  isYou && yourRow,
+                  rows.preview?.personId === person.id && 'opacity-40',
+                )}
+              >
+                <PersonCell
+                  person={person}
+                  roster={roster}
+                  isYou={isYou}
+                  onStartDrag={canManage ? (event) => rows.start(event, person.id) : undefined}
+                />
                 <td colSpan={hours.length} className="p-0">
                   <div
                     data-track
@@ -231,12 +256,13 @@ export function DayView({ day, zoom, roster, currentUserId, change, onChange }: 
             columns={hours.map((hour) => ({
               key: hour,
               shifts: shiftsDuring(working, { start: hour, end: hour + 60 }),
-              className: cn('px-1.5', isClosed(hour) && 'bg-foreground/5'),
+              className: cn('px-1.5', isClosed(hour) && closedColor),
             }))}
             total={countPeople}
           />
         )}
       </table>
+      <RowLine move={rows.preview} />
     </div>
   )
 }
@@ -256,7 +282,7 @@ function Background({ range, hours, closed }: { range: Span; hours: number[]; cl
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       {closed.map((gap) => (
-        <div key={gap.start} className="absolute inset-y-0 bg-foreground/5" style={positionInDay(gap, range)} />
+        <div key={gap.start} className={cn('absolute inset-y-0', closedColor)} style={positionInDay(gap, range)} />
       ))}
       {/* The first hour already has the line of the cell */}
       {hours.slice(1).map((hour) => (

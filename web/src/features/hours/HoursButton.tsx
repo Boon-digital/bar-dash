@@ -1,8 +1,9 @@
 import type { ComponentProps } from 'react'
 import { Clock } from 'lucide-react'
+import { StatusDot } from '@/components/states/StatusDot'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import type { Hours, HoursKind } from './hours'
+import { isWholeDay, type Hours, type HoursKind } from './hours'
 import { useHoursText } from './hours-text'
 
 // Filled in stands out, closed is softer. Half of the muted color, because in some themes it is the same as the accent color
@@ -31,8 +32,17 @@ export function HoursButton({ kind, label, hours, ...props }: Props) {
       // What the dialog adds to its button, e.g. onClick
       {...props}
     >
-      {hours && <Clock />}
+      <HoursIcon kind={kind} hours={hours} />
       {text}
     </Button>
   )
+}
+
+// The same for a person and for the bar: a green clock for some hours, a green dot for a whole day (only a person
+// has that), and a red dot when they can't work or the bar is closed
+function HoursIcon({ kind, hours }: Pick<Props, 'kind' | 'hours'>) {
+  if (hours && !isWholeDay(kind, hours)) return <Clock className="text-success" />
+
+  // mx: as wide as the clock, so the text after it starts in the same place
+  return <StatusDot ok={hours !== null} className="mx-0.75" />
 }

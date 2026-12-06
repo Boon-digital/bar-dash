@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { HoursOwner } from '@bardash/shared'
 import { Section } from '@/components/layout/Section'
+import { PersonName } from '@/features/users/PersonName'
 import { formatWeekday } from '@/lib/format'
 import { hasNames, weekdays, type HoursKind } from './hours'
 import { WeekDayDialog } from './WeekDayDialog'
@@ -20,7 +21,8 @@ export function WeekSection({ kind, owners }: Props) {
       {/* Without a border and lines around it, so you see that this is another kind of table than the exceptions.
           aria-hidden: a screen reader hears the name and the day at every button already */}
       <div aria-hidden className="flex rounded-lg bg-sidebar px-2 font-medium">
-        {hasNames(kind) && <span className="hidden w-38 shrink-0 py-2.5 @4xl:block">{t(`${kind}.owner`)}</span>}
+        {/* As wide as the names in the roster: 192px, with the px-2 of the row */}
+        {hasNames(kind) && <span className="hidden w-46 shrink-0 py-2.5 @4xl:block">{t(`${kind}.owner`)}</span>}
         <div className="@container min-w-0 flex-1">
           <div className="hidden grid-cols-7 py-2.5 @min-[44rem]:grid">
             {weekdays.map((dayOfWeek) => (
@@ -34,9 +36,7 @@ export function WeekSection({ kind, owners }: Props) {
           // px-2 only when the header with the days is there, so the text is in line with it
           <li key={owner.id} className="py-1 @min-[44rem]:px-2 @4xl:flex">
             {hasNames(kind) && (
-              <span className="block min-w-0 py-1 pr-4 font-medium break-words @4xl:w-38 @4xl:shrink-0 @4xl:self-center">
-                {owner.name}
-              </span>
+              <PersonName name={owner.name} className="py-1 pr-4 @4xl:w-46 @4xl:shrink-0 @4xl:self-center" />
             )}
             {/* Its own @container, so the days look at the room that is left next to the name */}
             <div className="@container min-w-0 flex-1 @4xl:self-center">

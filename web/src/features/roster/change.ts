@@ -8,7 +8,7 @@ export interface Change {
   shift?: Shift
   // Where it goes. For a new one, the times can still be empty
   place: Place
-  // You dragged it there with the mouse. Then the dialog says what is different
+  // You dragged it there with the mouse. Then the roster already shows it in the new place
   isDragged: boolean
 }
 
@@ -19,6 +19,8 @@ export interface ViewProps {
   // The change that is open in the dialog. Keeps the shift in its new place while you decide
   change: Change | null
   onChange: (change: Change) => void
+  // A manager dragged a name to another place. `to` is the place between the rows: 0 is above the first one
+  onMoveRow: (personId: string, to: number) => void
 }
 
 // The result of dragging a shift to this place. It can't go to a day in the past, and it can't go to someone who left

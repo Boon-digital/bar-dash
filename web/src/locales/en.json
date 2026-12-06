@@ -62,7 +62,16 @@
     "openingHours": "Opening hours",
     "planned": "Planned",
     "draft": "Draft",
+    "published": "Published",
+    "status": "Status",
     "sick": "Sick",
+    "markSick": {
+      "button": "Mark sick",
+      "undo": "Undo sick",
+      "will": "{{name}} will be marked sick on {{day}}.",
+      "staysWith": "{{name}} will be marked sick on {{day}}. The shift stays with {{name}} until you pick someone else.",
+      "done": "{{name}} is marked sick on {{day}}"
+    },
     "unavailable": "Unavailable",
     "everyWeek": "Every week",
     "warning": "Warning",
@@ -73,12 +82,12 @@
     },
     "edit": {
       "title": "Edit shift",
-      "changed": "You changed: {{changes}}",
-      "change": "{{from}} → {{to}}",
       "over": "This shift is over. You can only change the note."
     },
     "form": {
       "person": "Person",
+      "available": "Available",
+      "unavailable": "Not available",
       "position": "Position",
       "pick": "Pick",
       "date": "Date",
