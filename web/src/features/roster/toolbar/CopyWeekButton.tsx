@@ -18,10 +18,10 @@ import {
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api'
 import { formatDay } from '@/lib/format'
-import { shiftsQuery, useAddDrafts } from './api'
+import { shiftsQuery, useAddDrafts } from '../api'
+import type { Roster } from '../roster'
+import { timesText, useRosterText } from '../roster-text'
 import { planCopy, type CopyPlan, type SkipReason } from './copy-week'
-import type { Roster } from './roster'
-import { timesText, useRosterText } from './roster-text'
 
 // Copies the shifts of the week before to the week you see, as drafts (decisions 186-191). The dialog first says
 // how many will be copied, and which ones won't and why, so you can plan those yourself

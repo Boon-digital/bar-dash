@@ -2,25 +2,15 @@ import { useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { hoursOn } from '@/features/hours/hours'
-import { formatDay, formatWeekday } from '@/lib/format'
+import { formatWeekday } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { PlusTile } from '../cells/PlusTile'
-import { ShiftBlock } from '../cells/ShiftBlock'
-import { UnavailableText } from '../cells/UnavailableText'
 import { dragTo, type Change, type ViewProps } from '../change'
-import {
-  countHours,
-  countPeople,
-  lookOf,
-  placeOf,
-  positionsToCount,
-  type RosterPerson,
-  type RosterShift,
-} from '../roster'
+import { countHours, countPeople, placeOf, positionsToCount, type RosterShift } from '../roster'
 import { useRosterText } from '../roster-text'
-import { closedColor, hatched } from '../styles'
+import { closedColor } from '../styles'
 import { RosterTable, useTableDrag } from '../table/RosterTable'
 import { nearest } from '../use-drag'
+import { WeekCell } from './WeekCell'
 
 // Narrower than this, you can't read a day any more. Then the table gets wider than the screen
 const MIN_DAY_WIDTH = 110
@@ -99,7 +89,7 @@ export function WeekView({ roster, currentUserId, change, onChange, onMoveRow, o
               !isYou && day === today && 'bg-accent/40',
             )}
           >
-            <Cell
+            <WeekCell
               person={person}
               day={day}
               roster={roster}
@@ -126,80 +116,5 @@ export function WeekView({ roster, currentUserId, change, onChange, onMoveRow, o
         ),
       }}
     />
-  )
-}
-
-interface CellProps {
-  person: RosterPerson
-  day: string
-  roster: ViewProps['roster']
-  // The change that the roster already shows
-  shown: Change | null
-  onChange: (change: Change) => void
-  onStartMoving: (event: ReactPointerEvent, shift: RosterShift) => void
-}
-
-// One person on one day: their shifts below each other, or else whether they can work
-function Cell({ person, day, roster, shown, onChange, onStartMoving }: CellProps) {
-  const { t } = useTranslation()
-  const text = useRosterText()
-  const { today, canManage } = roster
-  const shifts = roster.shifts.filter((shift) => shift.person.id === person.id && shift.date === day)
-  // The shift that you are dragging to this cell
-  const moved =
-    shown?.isDragged && shown.place.userId === person.id && shown.place.date === day ? shown.shift : undefined
-  const availability = person.availability && hoursOn(person.availability, day)
-
-  if (shifts.length === 0 && !moved) {
-    const canAdd = canManage && day >= today && !person.hasLeft
-    const unavailable = availability?.hours.length === 0 && (
-      <span
-        className={cn(
-          '@container flex h-11 w-full items-center gap-2 rounded-md px-2 text-left text-xs leading-tight',
-          hatched,
-        )}
-      >
-        <UnavailableText availability={availability} />
-      </span>
-    )
-
-    if (!canAdd) return unavailable || <div className="h-11" />
-
-    return (
-      <button
-        type="button"
-        aria-label={t('roster.add.cell', { name: person.name, day: formatDay(day) })}
-        className="group/add flex h-full min-h-11 w-full rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        onClick={() =>
-          onChange({ place: { userId: person.id, date: day, startTime: '', endTime: '' }, isDragged: false })
-        }
-      >
-        {unavailable || <PlusTile />}
-      </button>
-    )
-  }
-
-  return (
-    <div className="flex flex-col gap-1">
-      {shifts.map((shift) => {
-        const look = lookOf(shift)
-
-        return (
-          <ShiftBlock
-            key={shift.id}
-            look={look}
-            isSick={shift.isSick}
-            warning={text.warning(shift.problems, person.name)}
-            dragState={shown?.isDragged && shown.shift?.id === shift.id ? 'faded' : undefined}
-            aria-label={text.shift(look, person.name, shift.isSick)}
-            className={cn(canManage && !shift.isOver && 'cursor-grab')}
-            onClick={canManage ? () => onChange({ shift, place: placeOf(shift), isDragged: false }) : undefined}
-            // Also when it is over: then the mouse shows that it can't move
-            onPointerDown={canManage ? (event) => onStartMoving(event, shift) : undefined}
-          />
-        )
-      })}
-      {moved && <ShiftBlock look={lookOf(moved, shown?.place)} dragState="preview" />}
-    </div>
   )
 }

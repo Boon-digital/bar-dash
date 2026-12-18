@@ -1,5 +1,5 @@
 import { addDays, type DraftInput, type Shift } from '@bardash/shared'
-import { findProblems, isOver, placeOf, type Problem, type Roster } from './roster'
+import { findProblems, isOver, placeOf, type Problem, type Roster } from '../roster'
 
 // Copy last week: which shifts of the week before can be copied to the week you see, and why the others can't
 // (decisions 186-191). It uses the same rules as the warnings, so the dialog and the roster always agree

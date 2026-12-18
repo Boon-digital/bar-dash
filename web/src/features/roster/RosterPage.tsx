@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Calendar1, CalendarDays, ChevronLeft, ChevronRight, Plus, SquareChartGantt } from 'lucide-react'
+import { CalendarDays, Plus, SquareChartGantt } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { addDays, weekNumber, weekOf, type User } from '@bardash/shared'
-import { DatePicker } from '@/components/form/DatePicker'
-import { IconButton } from '@/components/form/IconButton'
+import type { User } from '@bardash/shared'
 import { Segmented } from '@/components/form/Segmented'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ErrorState } from '@/components/states/ErrorState'
@@ -13,14 +11,14 @@ import { ButtonGroup } from '@/components/ui/button-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { companyQuery } from '@/features/company/api'
-import { formatDay, formatPeriod } from '@/lib/format'
 import type { Change } from './change'
-import { CopyWeekButton } from './CopyWeekButton'
 import { DayView } from './day/DayView'
 import { useZoom, zooms } from './day/zoom'
-import { ShiftDialog } from './dialog/ShiftDialog'
-import { PublishButton } from './PublishButton'
 import { useRosterText } from './roster-text'
+import { ShiftDialog } from './shift-dialog/ShiftDialog'
+import { CopyWeekButton } from './toolbar/CopyWeekButton'
+import { DateNavigation } from './toolbar/DateNavigation'
+import { PublishButton } from './toolbar/PublishButton'
 import { useRoster } from './use-roster'
 import { WeekView } from './week/WeekView'
 
@@ -38,7 +36,6 @@ export function RosterPage(props: Props) {
   const { t } = useTranslation()
   // Tanstack, we need it for the timezone for the rosterpage
   const company = useQuery(companyQuery)
-  console.log(company);
 
   if (company.data) return <LoadedRosterPage {...props} timezone={company.data.timezone} />
 
@@ -153,61 +150,4 @@ function RosterSkeleton() {
   const { t } = useTranslation()
 
   return <Skeleton className="h-96" aria-busy="true" aria-label={t('roster.loading')} />
-}
-
-interface DateNavigationProps {
-  view: RosterView
-  day: string
-  // Without a day it is today, just like the date in the address
-  onChange: (day?: string) => void
-}
-
-// One week or one day back and forward, pick a date, or jump back to today
-function DateNavigation({ view, day, onChange }: DateNavigationProps) {
-  const { t } = useTranslation()
-  const step = view === 'week' ? 7 : 1
-  const days = weekOf(day)
-  const text =
-    view === 'week'
-      ? `${t('roster.weekNumber', { number: weekNumber(day) })} · ${formatPeriod(days[0]!, days[6]!)}`
-      : formatDay(day)
-
-  return (
-    <div className="flex items-center gap-1">
-      <IconButton
-        variant="outline"
-        size="icon"
-        label={t(view === 'week' ? 'roster.goToThisWeek' : 'roster.goToToday')}
-        onClick={() => onChange()}
-      >
-        <Calendar1 />
-      </IconButton>
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={t(view === 'week' ? 'roster.previousWeek' : 'roster.previousDay')}
-        onClick={() => onChange(addDays(day, -step))}
-      >
-        <ChevronLeft />
-      </Button>
-      <div className="w-60">
-        <DatePicker
-          id="roster-date"
-          aria-label={`${t('roster.pickDate')}: ${text}`}
-          value={day}
-          text={text}
-          week={view === 'week' ? { start: days[0]!, end: days[6]! } : undefined}
-          onChange={onChange}
-        />
-      </div>
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={t(view === 'week' ? 'roster.nextWeek' : 'roster.nextDay')}
-        onClick={() => onChange(addDays(day, step))}
-      >
-        <ChevronRight />
-      </Button>
-    </div>
-  )
 }

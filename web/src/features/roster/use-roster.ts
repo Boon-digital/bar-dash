@@ -4,7 +4,7 @@ import { weekQuery } from '@/features/opening-hours/api'
 import { positionsQuery } from '@/features/positions/api'
 import { openingExceptionsQuery, peopleToPlanQuery, shiftsQuery } from './api'
 import { toRosterShifts, type Roster, type RosterPerson } from './roster'
-import { inOrder, useRowOrder } from './table/row-order'
+import { inOrder, useRowOrder } from './row-order'
 
 // Loads everything for the week that this day is in. Without a day it is this week.
 // Also for the Day view: the hours next to a name are those of the whole week

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { weekOf, type Shift } from '@bardash/shared'
 import type { HoursSource } from '@/features/hours/hours'
-import { planCopy } from '@/features/roster/copy-week'
+import { planCopy } from '@/features/roster/toolbar/copy-week'
 import { toRosterShifts, type Roster, type RosterPerson } from '@/features/roster/roster'
-import { bar, everyDay, floor, lisa, testException, testShift, tom } from './roster-data'
+import { bar, everyDay, floor, lisa, testException, testShift, tom } from '../roster-data'
 
 // Last week is the week of `friday` (4 December). We copy to the week after it, and it is Tuesday 8 December now
 const nextFriday = '2026-12-11'

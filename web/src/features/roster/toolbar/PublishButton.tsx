@@ -15,9 +15,9 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api'
-import { usePublishShifts } from './api'
-import { EmailCheckbox, useWarnNotSent } from './dialog/EmailCheckbox'
-import type { Roster } from './roster'
+import { usePublishShifts } from '../api'
+import { EmailCheckbox, useWarnNotSent } from '../EmailCheckbox'
+import type { Roster } from '../roster'
 
 // Publishes all drafts of the week you see, also from the Day view (decisions 174-176). The number says how many
 // are left. Nothing left: grey, and you can't click it

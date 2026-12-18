@@ -2,9 +2,7 @@ import { useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 
 import { hoursOn } from '@/features/hours/hours'
 import { DAY, gaps, toSpan, toTime, type Span } from '@/features/hours/time'
 import { cn } from '@/lib/utils'
-import { PlusTile } from '../cells/PlusTile'
-import { ShiftBlock } from '../cells/ShiftBlock'
-import { UnavailableText } from '../cells/UnavailableText'
+import { BLOCK_HEIGHT, PlusTile, ShiftBlock, UnavailableBlock } from '../blocks'
 import { dragTo, type Change, type ViewProps } from '../change'
 import {
   countPeople,
@@ -19,15 +17,17 @@ import {
   type ShiftLook,
 } from '../roster'
 import { useRosterText } from '../roster-text'
-import { closedColor, hatched } from '../styles'
+import { closedColor } from '../styles'
 import { RosterTable, scrollToColumn, useTableDrag } from '../table/RosterTable'
 import { dayRange, firstInView, hourStartsIn, leftAndWidth } from './day-range'
+import { DayShift } from './DayShift'
 import { drawHours, moveHours, resizeHours } from './drag-math'
 import type { Zoom } from './zoom'
 
-// In pixels. A lane is one shift high, with some room below it
-const LANE = 48
+// In pixels. The room above the first lane, and below every lane
 const PADDING = 4
+// A lane is one shift high, with some room below it
+const LANE = BLOCK_HEIGHT + PADDING
 // On a small screen fewer hours fit than you picked. Otherwise you can't read them any more
 const MIN_HOUR_WIDTH = 28
 
@@ -257,67 +257,11 @@ function Unavailable({ person, day, range }: { person: RosterPerson; day: string
   const availability = hoursOn(person.availability, day)
 
   return gaps(availability.hours, range).map((gap) => (
-    <div
+    <UnavailableBlock
       key={gap.start}
-      className={cn(
-        '@container pointer-events-none absolute flex h-11 items-center overflow-clip rounded-md px-2 text-xs leading-tight',
-        hatched,
-      )}
+      availability={availability}
+      className="pointer-events-none absolute"
       style={{ top: PADDING, ...leftAndWidth(gap, range) }}
-    >
-      {/* Part of the day: the lines say enough, and often there is no room */}
-      {availability.hours.length === 0 && (
-        // sticky: stays next to the names when you scroll (--sticky-left: see RosterTable)
-        <span className="sticky left-(--sticky-left) flex min-w-0 items-center gap-2">
-          <UnavailableText availability={availability} />
-        </span>
-      )}
-    </div>
+    />
   ))
-}
-
-interface DayShiftProps {
-  shift: RosterShift
-  style: { top: number; left: string; width: string }
-  canManage: boolean
-  isFaded: boolean
-  onOpen: () => void
-  onStartMoving: (event: ReactPointerEvent, shift: RosterShift) => void
-  onStartResizing: (event: ReactPointerEvent, shift: RosterShift, side: 'start' | 'end') => void
-}
-
-function DayShift({ shift, style, canManage, isFaded, onOpen, onStartMoving, onStartResizing }: DayShiftProps) {
-  const text = useRosterText()
-  const look = lookOf(shift)
-  const canDrag = canManage && !shift.isOver
-
-  return (
-    <ShiftBlock
-      look={look}
-      isSick={shift.isSick}
-      warning={text.warning(shift.problems, shift.person.name)}
-      dragState={isFaded ? 'faded' : undefined}
-      aria-label={text.shift(look, shift.person.name, shift.isSick)}
-      className={cn('absolute', canDrag && 'cursor-grab')}
-      style={style}
-      onClick={canManage ? onOpen : undefined}
-      // Also when it is over: then the mouse shows that it can't move
-      onPointerDown={canManage ? (event) => onStartMoving(event, shift) : undefined}
-    >
-      {canDrag && (
-        <>
-          <span
-            data-side="start"
-            className="absolute inset-y-0 left-0 w-2 cursor-ew-resize"
-            onPointerDown={(event) => onStartResizing(event, shift, 'start')}
-          />
-          <span
-            data-side="end"
-            className="absolute inset-y-0 right-0 w-2 cursor-ew-resize"
-            onPointerDown={(event) => onStartResizing(event, shift, 'end')}
-          />
-        </>
-      )}
-    </ShiftBlock>
-  )
 }
