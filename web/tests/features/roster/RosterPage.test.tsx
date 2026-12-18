@@ -10,8 +10,9 @@ import { RosterPage, type RosterView } from '@/features/roster/RosterPage'
 // What the API has, and what we sent to it
 let shifts: Shift[]
 let people: HoursOwner[]
-let sent: { method: string; path: string; body?: ShiftInput }[]
+let sent: { method: string; path: string; body?: ShiftInput & { emailTo?: string[] } }[]
 let asked: string[]
+let notSentTo: string[]
 
 // A tiny version of the API
 async function fakeApi(path: string, init?: RequestInit) {
@@ -20,14 +21,25 @@ async function fakeApi(path: string, init?: RequestInit) {
   if (method !== 'GET') {
     sent.push({ method, path, body: init?.body ? (JSON.parse(init.body as string) as ShiftInput) : undefined })
 
-    return method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json({})
+    if (path === '/api/shifts/drafts')
+      return Response.json({ added: (JSON.parse(init!.body as string) as { shifts: [] }).shifts.length })
+
+    // Nobody's email failed. The tests that need it change this
+    return Response.json({ notSentTo })
   }
 
   asked.push(path)
 
   if (path.startsWith('/api/shifts/people')) return Response.json({ data: people })
 
-  if (path.startsWith('/api/shifts')) return Response.json({ data: shifts })
+  if (path.startsWith('/api/shifts')) {
+    // Only the days you ask for, like the real API
+    const query = new URLSearchParams(path.split('?')[1])
+
+    return Response.json({
+      data: shifts.filter((shift) => query.get('from')! <= shift.date && shift.date <= query.get('to')!),
+    })
+  }
 
   if (path === '/api/positions') return Response.json({ data: [bar, floor] })
 
@@ -45,6 +57,7 @@ beforeEach(() => {
   people = [lisa, tom].map((person) => ({ ...person, week: everyDay, exceptions: [] }))
   sent = []
   asked = []
+  notSentTo = []
   vi.stubGlobal('fetch', vi.fn(fakeApi))
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(fakeBox)
 })
@@ -137,6 +150,67 @@ describe('the Week view', () => {
 
     expect(screen.getByRole('tab', { name: 'Day' })).toHaveAttribute('aria-selected', 'true')
     expect(button('Pick a date: Tue 8 Dec')).toBeInTheDocument()
+
+    await userEvent.click(button('Go to today'))
+
+    expect(button('Pick a date: Fri 4 Dec')).toBeInTheDocument()
+  })
+
+  it('shows Copy last week only in a week that is not over yet', async () => {
+    // Also when the week already has a shift
+    shifts = [testShift()]
+    await renderPage()
+
+    expect(button('Copy last week')).toBeInTheDocument()
+
+    await userEvent.click(button('Previous week'))
+
+    expect(screen.queryByRole('button', { name: 'Copy last week' })).not.toBeInTheDocument()
+
+    // Not in the Day view
+    await userEvent.click(button('Go to this week'))
+    await userEvent.click(screen.getByRole('tab', { name: 'Day' }))
+
+    expect(screen.queryByRole('button', { name: 'Copy last week' })).not.toBeInTheDocument()
+  })
+
+  it('copies last week, and says which shifts it can not copy and why', async () => {
+    shifts = [
+      // This week: Lisa already works on Friday
+      testShift(),
+      // Last week. Monday is over now
+      testShift({ id: 'monday', person: tom, date: '2026-11-23' }),
+      testShift({ id: 'friday', date: '2026-11-27' }),
+      testShift({ id: 'saturday', person: tom, date: '2026-11-28' }),
+    ]
+    await renderPage()
+    await userEvent.click(button('Copy last week'))
+    const copyDialog = within(await screen.findByRole('alertdialog', { name: 'Copy week 48 to week 49?' }))
+
+    expect(await copyDialog.findByText('1 shift will be copied as a draft.')).toBeInTheDocument()
+    expect(copyDialog.getByRole('list')).toHaveTextContent(
+      [
+        'Tom · Mon 30 Nov · 17:00–23:00',
+        'This day is already over',
+        'Lisa · Fri 4 Dec · 17:00–23:00',
+        'Lisa already works 17:00–23:00',
+      ].join(''),
+    )
+
+    await userEvent.click(copyDialog.getByRole('button', { name: 'Copy 1 shift' }))
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(sent).toEqual([
+      {
+        method: 'POST',
+        path: '/api/shifts/drafts',
+        body: {
+          shifts: [
+            { userId: tom.id, positionId: bar.id, date: saturday, startTime: '17:00', endTime: '23:00', notes: '' },
+          ],
+        },
+      },
+    ])
   })
 
   it('adds a shift in the cell you click: the person, the day and the position are filled in', async () => {
@@ -169,6 +243,8 @@ describe('the Week view', () => {
           endTime: '02:00',
           status: 'draft',
           notes: 'Bring your keys',
+          // A draft: the staff can't see it, so nobody gets an email
+          emailTo: [],
         },
       },
     ])
@@ -513,11 +589,13 @@ describe('the dialog', () => {
     const question = await screen.findByRole('alertdialog')
 
     expect(question).toHaveTextContent('Lisa, Fri 4 Dec, 17:00–23:00')
+    // It is published, so Lisa gets an email that it is cancelled, unless you untick it
+    expect(within(question).getByRole('checkbox', { name: 'Email Lisa that the shift is cancelled' })).toBeChecked()
     expect(sent).toEqual([])
 
     await userEvent.click(within(question).getByRole('button', { name: 'Delete' }))
 
-    await waitFor(() => expect(sent).toMatchObject([{ method: 'DELETE', path: '/api/shifts/shift-id' }]))
+    await waitFor(() => expect(sent).toMatchObject([{ method: 'DELETE', path: '/api/shifts/shift-id?email=true' }]))
   })
 })
 
@@ -530,6 +608,7 @@ describe('the staff', () => {
     expect(screen.getByRole('row', { name: /Tom/ })).toHaveTextContent('17:00–23:00')
     expect(within(screen.getByRole('row', { name: /Tom/ })).queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Add shift/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copy last week' })).not.toBeInTheDocument()
     expect(screen.queryByRole('row', { name: /Planned/ })).not.toBeInTheDocument()
     // They are not allowed to ask who can work when
     expect(asked.some((path) => path.startsWith('/api/shifts/people'))).toBe(false)

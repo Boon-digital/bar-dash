@@ -1,9 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { addDays, nowIn, weekNumber, weekOf } from '@/features/roster/dates'
-
-afterEach(() => {
-  vi.useRealTimers()
-})
+import { describe, expect, it } from 'vitest'
+import { addDays, weekNumber, weekOf } from '../src/week.ts'
 
 describe('addDays', () => {
   it('goes to the next month and year', () => {
@@ -37,14 +33,5 @@ describe('weekNumber', () => {
     ['2027-01-04', 1],
   ])('%s is in week %i', (day, week) => {
     expect(weekNumber(day)).toBe(week)
-  })
-})
-
-describe('nowIn', () => {
-  it('is the clock of the bar, and not of your computer', () => {
-    vi.useFakeTimers({ now: new Date('2026-12-04T23:30:00Z') })
-
-    expect(nowIn('Europe/Amsterdam')).toBe('2026-12-05 00:30')
-    expect(nowIn('America/New_York')).toBe('2026-12-04 18:30')
   })
 })

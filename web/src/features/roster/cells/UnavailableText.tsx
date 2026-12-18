@@ -1,7 +1,7 @@
 import { Ban } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { DayHours } from './roster'
-import { useRosterText } from './roster-text'
+import type { DayHours } from '@/features/hours/hours'
+import { useRosterText } from '../roster-text'
 
 // "Unavailable", with "Every week" or the reason below it. In a narrow column the text is more important than the icon.
 // The element around it needs the class @container

@@ -8,6 +8,7 @@
 //
 // Changed something here? Then `npm run db:generate` writes a new migration in api/drizzle/, and `npm run db:migrate` runs it
 export * from './company.ts'
+export * from './emails.ts'
 export * from './positions.ts'
 export * from './schedule.ts'
 export * from './shifts.ts'

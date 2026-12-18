@@ -1,6 +1,10 @@
-import { weekdayOf } from '@/features/hours/hours'
-
+// Weeks and days, for the web app and the API alike: the roster and the emails about it.
 // A day is a text like "2026-12-24". Dates like that are in the right order when you compare them as text
+
+// 0 = Monday ... 6 = Sunday
+export function weekdayOf(day: string) {
+  return (new Date(day).getUTCDay() + 6) % 7
+}
 
 export function addDays(day: string, amount: number) {
   const date = new Date(day)
@@ -24,9 +28,4 @@ export function weekNumber(day: string) {
   const days = (Date.parse(thursday) - Date.parse(firstOfJanuary)) / (24 * 60 * 60 * 1000)
 
   return Math.floor(days / 7) + 1
-}
-
-// The date and time on the clock of the bar, e.g. "2026-12-24 18:05". In Swedish it is written like that
-export function nowIn(timezone: string) {
-  return new Date().toLocaleString('sv-SE', { timeZone: timezone }).slice(0, 16)
 }

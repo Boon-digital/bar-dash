@@ -53,6 +53,8 @@
     "nextWeek": "Volgende week",
     "previousDay": "Vorige dag",
     "nextDay": "Volgende dag",
+    "goToThisWeek": "Naar deze week",
+    "goToToday": "Naar vandaag",
     "zoom": "Uren op het scherm",
     "today": "Vandaag",
     "people_one": "{{count}} persoon",
@@ -64,6 +66,22 @@
     "draft": "Concept",
     "published": "Gepubliceerd",
     "status": "Status",
+    "publish": {
+      "button": "Publiceren ({{count}})",
+      "title": "Week {{number}} publiceren?",
+      "summary": "{{shifts}} voor {{people}}.",
+      "shifts_one": "{{count}} dienst",
+      "shifts_other": "{{count}} diensten",
+      "email_one": "Mail deze persoon",
+      "email_other": "Mail deze {{count}} personen",
+      "confirm": "Publiceren",
+      "done": "Week {{number}} is gepubliceerd"
+    },
+    "email": {
+      "to": "Mail {{names}}",
+      "cancelled": "Mail {{name}} dat de dienst is geannuleerd",
+      "failed": "De mail aan {{names}} kon niet worden verstuurd"
+    },
     "sick": "Ziek",
     "markSick": {
       "button": "Ziek melden",
@@ -75,6 +93,24 @@
     "unavailable": "Kan niet",
     "everyWeek": "Elke week",
     "warning": "Let op",
+    "copyWeek": {
+      "button": "Vorige week kopiëren",
+      "title": "Week {{from}} naar week {{to}} kopiëren?",
+      "loading": "Week {{number}} laden",
+      "loadFailed": "Week {{number}} kon niet worden geladen",
+      "empty": "Week {{number}} heeft geen diensten.",
+      "willCopy_zero": "Geen enkele dienst kan worden gekopieerd.",
+      "willCopy_one": "{{count}} dienst wordt als concept gekopieerd.",
+      "willCopy_other": "{{count}} diensten worden als concept gekopieerd.",
+      "skipped_one": "{{count}} dienst wordt niet gekopieerd:",
+      "skipped_other": "{{count}} diensten worden niet gekopieerd:",
+      "over": "Deze dag is al voorbij",
+      "positionRemoved": "De functie {{position}} is verwijderd",
+      "confirm_one": "{{count}} dienst kopiëren",
+      "confirm_other": "{{count}} diensten kopiëren",
+      "done_one": "{{count}} dienst gekopieerd naar week {{number}}",
+      "done_other": "{{count}} diensten gekopieerd naar week {{number}}"
+    },
     "add": {
       "button": "Dienst toevoegen",
       "title": "Dienst toevoegen",

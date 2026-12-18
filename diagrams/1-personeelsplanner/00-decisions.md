@@ -430,7 +430,7 @@ This is how it is built and how it is drawn in Figma. It wins over 129 and 132, 
 
 ## W. Building the Schedule (grill with Ruben, 2026-12-04)
 
-This is how it is built. It wins over older decisions where they differ. Not built yet: Publish week, Copy last week, History, the emails and the calendar link.
+This is how it is built. It wins over older decisions where they differ. Publish week and the emails are built (section X), Copy last week too (section Y). Not built yet: History and the calendar link.
 
 148. **What can you drag?** → In the Week view a shift goes to another day (left and right) or another person (up and down). In the Day view it goes to another time or another person, and you pull its sides to make it longer or shorter. Times go in steps of 15 minutes. You can't drag to a day in the past, and a shift that is over can't move. While you drag, the mouse shows 🚫 where it can't go.
 149. **How do you add a shift?** → Week: click an empty cell, and the person and the date are filled in. Day: click an empty hour and the start is filled in, or draw it and both times are filled in. Both views show a + where you point. Or the button **Add shift**. The app never suggests times.
@@ -462,3 +462,39 @@ This is how it is built. It wins over older decisions where they differ. Not bui
 170. **"Next day" under the end time?** → No, only in the list of times ("02:00 (next day)"). That keeps the field one line high, so the fields next to it stay in line. The same in every dialog with an end time.
 171. **Colors on the Availability and Company pages?** → Each day of the normal week: a green dot for **All day**, a green clock for set hours ("12:00–22:00"), a red dot for **Unavailable**. The same green and red as the dots in the Person list of the shift dialog. The opening hours on the Company page look the same: a green clock for the hours the bar is open, a red dot for **Closed** (asked by Ruben on 6 Dec). When seven days only just fit, the clock is hidden (there is no room), the dots stay. Designed in Figma on 5 Dec (variant B).
     _Why: you see at a glance who can work, without a page full of color._
+
+## X. Publishing and the emails (grill with Ruben, 2026-12-08)
+
+Before this grill we looked at Deputy, 7shifts, When I Work, Sling, Planday, Eitje, Teams Shifts and Connecteam, and at the Dutch rules (horeca CAO: the roster at least 2 weeks ahead, a change at least 4 days ahead unless the employee agrees; on-call workers 24 hours). It wins over older decisions where they differ: it replaces 88 and the schedule emails of 68.
+
+172. **Do we need publishing?** → Yes. Drafts stay hidden from staff, and publishing is the moment they are told.
+     _Why: you plan a week over several days. Staff should not see a half plan, and every tool works like this._
+173. **You change a published shift. When do staff see it?** → Right away, when you click Save (as 8 and 9). There is no "Publish changes" step.
+     _Why: a shift stays one row in the database, and you can't forget to publish a change for tonight._
+174. **How do you publish?** → Two ways. The button **Publish** at the top right publishes all drafts of the week you see, also from the Day view (then the week of that day). The switch **Draft | Published** in the shift dialog publishes one shift.
+175. **How do you see what is not published yet?** → The button says **Publish (5)**. When everything is published it is grey, says **Published ✓**, and you can't click it.
+     _Why: you see at a glance if the week is done, and a forgotten draft shows up._
+176. **What happens when you click Publish?** → A small dialog: "Publish week 51? 5 shifts for 3 people", with **Email these 3 people** (on). Then Cancel or Publish. Publishing one shift with the switch has the same checkbox in the shift dialog.
+177. **What does an email look like?** → There is one kind of email: the person's **whole week**, with marks on what is different: **New**, **Changed (was 18:00)** or **Cancelled**. The subject says what happened, e.g. "Week 51 – your Friday shift changed".
+     _Why: one template to build, and the newest email is always the whole truth for that week._
+178. **When is "Email Lisa about the change" on?** → When the date, the times, the person or the position change. Not when only the note changes. You can always turn it on or off yourself. The same for Delete (85).
+179. **The shift goes to someone else (Lisa → Tom)?** → Both get an email: Lisa sees it as Cancelled, Tom as New. One checkbox: "Email Lisa and Tom". When you also mark Lisa sick in that dialog, only Tom gets one: she told you herself.
+180. **When does an email go out?** → Right away, when you click Save or Publish. No waiting, no summary once a day.
+181. **A warning for a late change (less than 4 days, or 24 hours)?** → No.
+     _Why: most changes in a bar are for this week, so it would always be there, and you call the person first anyway._
+182. **How do you know later when someone was told?** → Every email gets a row in **EMAIL_LOG** (to whom, when, which week, the subject, what was in it), and a shift gets **published_at**. There is no screen for it yet: History shows it later.
+183. **Do staff see what changed in the app?** → No, only the email says it.
+184. **Who gets an email?** → Everyone with a shift in it, **also the manager who clicked**. (Ruben chose this; the recommendation was not to email yourself.)
+185. **In which language?** → The language the person chose. Nothing chosen: Dutch.
+
+## Y. Copy last week (Ruben, 2026-12-08)
+
+186. **Where is the button?** → In the row above the roster, in one button group with **Add shift**. Only for managers, only in the **Week** view, and only in a week that is not over yet. Also in a week that already has shifts.
+187. **What is copied?** → All shifts of the week before (drafts and published), to the same day one week later, with the same person, position, times and note. The copies are always **drafts**, so nobody gets an email until you publish.
+188. **Which shifts are not copied?** → A shift is skipped when the person already works then, is not available (also when only for a part of the shift, and also when sick), has left, when the position is removed, when the bar is closed that day, or when that day is over. A shift that is only partly outside the opening hours **is** copied. When two copies get in each other's way, the first one is copied.
+     _Why: the same rules as the warnings, so you never copy a shift that the roster then marks as a mistake. Clicking twice copies nothing the second time._
+189. **What does the dialog say?** → "Copy week 49 to week 50?", how many shifts will be copied, and a list of the shifts that won't be copied: the person, the day, the times and why. Then Cancel or **Copy 12 shifts**. When nothing can be copied there is only Close.
+     _Why: you see right away who you still have to plan by hand._
+190. **And a day of this week that is over?** → Not copied, and it is in the list with "This day is already over", so the numbers always add up to last week.
+191. **How is it built?** → The browser decides which shifts can be copied, with the same code as the warnings. The API gets the list and saves all of them as drafts in one go (`POST /api/shifts/drafts`), or none when one is wrong.
+     _Why: the warning rules live in one place. The other design, the API deciding, would mean writing the availability rules a second time on the server._

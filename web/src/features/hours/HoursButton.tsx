@@ -39,10 +39,12 @@ export function HoursButton({ kind, label, hours, ...props }: Props) {
 }
 
 // The same for a person and for the bar: a green clock for some hours, a green dot for a whole day (only a person
-// has that), and a red dot when they can't work or the bar is closed
+// has that), and a red dot when they can't work or the bar is closed. Always as wide as the clock, so the text after
+// it starts in the same place. data-slot: WeekSection hides it when there is little room
 function HoursIcon({ kind, hours }: Pick<Props, 'kind' | 'hours'>) {
-  if (hours && !isWholeDay(kind, hours)) return <Clock className="text-success" />
-
-  // mx: as wide as the clock, so the text after it starts in the same place
-  return <StatusDot ok={hours !== null} className="mx-0.75" />
+  return (
+    <span data-slot="hours-icon" className="flex size-3.5 items-center justify-center">
+      {hours && !isWholeDay(kind, hours) ? <Clock className="text-success" /> : <StatusDot ok={hours !== null} />}
+    </span>
+  )
 }

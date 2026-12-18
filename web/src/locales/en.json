@@ -53,6 +53,8 @@
     "nextWeek": "Next week",
     "previousDay": "Previous day",
     "nextDay": "Next day",
+    "goToThisWeek": "Go to this week",
+    "goToToday": "Go to today",
     "zoom": "Hours on the screen",
     "today": "Today",
     "people_one": "{{count}} person",
@@ -64,6 +66,22 @@
     "draft": "Draft",
     "published": "Published",
     "status": "Status",
+    "publish": {
+      "button": "Publish ({{count}})",
+      "title": "Publish week {{number}}?",
+      "summary": "{{shifts}} for {{people}}.",
+      "shifts_one": "{{count}} shift",
+      "shifts_other": "{{count}} shifts",
+      "email_one": "Email this person",
+      "email_other": "Email these {{count}} people",
+      "confirm": "Publish",
+      "done": "Week {{number}} is published"
+    },
+    "email": {
+      "to": "Email {{names}}",
+      "cancelled": "Email {{name}} that the shift is cancelled",
+      "failed": "The email to {{names}} could not be sent"
+    },
     "sick": "Sick",
     "markSick": {
       "button": "Mark sick",
@@ -75,6 +93,24 @@
     "unavailable": "Unavailable",
     "everyWeek": "Every week",
     "warning": "Warning",
+    "copyWeek": {
+      "button": "Copy last week",
+      "title": "Copy week {{from}} to week {{to}}?",
+      "loading": "Loading week {{number}}",
+      "loadFailed": "Could not load week {{number}}",
+      "empty": "Week {{number}} has no shifts.",
+      "willCopy_zero": "No shift can be copied.",
+      "willCopy_one": "{{count}} shift will be copied as a draft.",
+      "willCopy_other": "{{count}} shifts will be copied as drafts.",
+      "skipped_one": "{{count}} shift won't be copied:",
+      "skipped_other": "{{count}} shifts won't be copied:",
+      "over": "This day is already over",
+      "positionRemoved": "The position {{position}} is removed",
+      "confirm_one": "Copy {{count}} shift",
+      "confirm_other": "Copy {{count}} shifts",
+      "done_one": "{{count}} shift copied to week {{number}}",
+      "done_other": "{{count}} shifts copied to week {{number}}"
+    },
     "add": {
       "button": "Add shift",
       "title": "Add shift",

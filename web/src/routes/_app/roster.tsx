@@ -3,13 +3,13 @@ import { z } from 'zod'
 import { RosterPage } from '@/features/roster/RosterPage'
 import { requirePermission } from '@/lib/auth'
 
-// /roster is this week, /roster?view=day&date=2026-12-04 is that day.
-// catch: with a typo in the address you just get the normal page
+// Zod to define what params are legal /roster is this week, /roster?view=day&date=2026-12-04 is that day.
 const searchSchema = z.object({
   view: z.enum(['day']).optional().catch(undefined),
   date: z.iso.date().optional().catch(undefined),
 })
 
+// Tanstack route routing
 export const Route = createFileRoute('/_app/roster')({
   validateSearch: searchSchema,
   beforeLoad: ({ context }) => requirePermission(context.user, 'roster.view'),

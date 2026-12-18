@@ -62,6 +62,8 @@ const add = (change?: object, cookie = adminCookie) => request(app).post(url).se
 const change = (id: string, changes?: object, cookie = adminCookie) =>
   request(app).put(`${url}/${id}`).set('Cookie', cookie).send(input(changes))
 const remove = (id: string, cookie = adminCookie) => request(app).delete(`${url}/${id}`).set('Cookie', cookie)
+const addDrafts = (shifts: object[], cookie = adminCookie) =>
+  request(app).post(`${url}/drafts`).set('Cookie', cookie).send({ shifts })
 
 const rowOf = (id: string) =>
   first(
@@ -102,6 +104,7 @@ describe('who may do what', () => {
     expect((await add({ userId: tom.id }, lisaCookie)).status).toBe(403)
     expect((await change(id, {}, lisaCookie)).status).toBe(403)
     expect((await remove(id, lisaCookie)).status).toBe(403)
+    expect((await addDrafts([input()], lisaCookie)).status).toBe(403)
   })
 
   it('shows the staff the published shifts of the whole team, but no drafts', async () => {
@@ -178,6 +181,8 @@ describe('adding a shift', () => {
       endTime: '02:00',
       status: 'draft',
       notes: 'You open the bar',
+      // Nobody got an email, so there is nobody it failed for
+      notSentTo: [],
     })
     expect((await rowOf(res.body.id)).createdBy).toBe(admin.id)
   })
@@ -221,6 +226,33 @@ describe('two shifts of the same person', () => {
 
     expect((await add({ startTime: '20:00', endTime: '23:00', positionId: kitchen.id })).status).toBe(201)
     expect((await list()).body.data).toHaveLength(2)
+  })
+})
+
+describe('adding many drafts at once', () => {
+  const nameAndStatus = (shift: { person: { name: string }; status: string }) => [shift.person.name, shift.status]
+
+  it('saves them all as drafts, also when you ask for published', async () => {
+    const res = await addDrafts([input(), input({ userId: tom.id, date: saturday, status: 'published' })])
+
+    expect(res.status).toBe(201)
+    expect(res.body).toEqual({ added: 2 })
+    expect((await list(friday, saturday)).body.data.map(nameAndStatus)).toEqual([
+      ['Lisa', 'draft'],
+      ['Tom', 'draft'],
+    ])
+  })
+
+  it('saves none of them when one is wrong', async () => {
+    const res = await addDrafts([input(), input(oldTimes)])
+
+    expect(res.status).toBe(400)
+    expect(res.body.error.code).toBe('SHIFT_IN_PAST')
+    expect((await list()).body.data).toEqual([])
+  })
+
+  it('adds nothing for an empty list', async () => {
+    expect((await addDrafts([])).body).toEqual({ added: 0 })
   })
 })
 
@@ -302,7 +334,7 @@ describe('deleting a shift', () => {
   it('really deletes a draft', async () => {
     const { id } = (await add()).body
 
-    expect((await remove(id)).status).toBe(204)
+    expect((await remove(id)).status).toBe(200)
 
     expect(
       await db
@@ -314,7 +346,7 @@ describe('deleting a shift', () => {
   it('keeps a published one as cancelled, and nobody sees it any more', async () => {
     const { id } = (await add({ status: 'published' })).body
 
-    expect((await remove(id)).status).toBe(204)
+    expect((await remove(id)).status).toBe(200)
 
     expect((await rowOf(id)).status).toBe('cancelled')
     expect((await list()).body.data).toHaveLength(0)

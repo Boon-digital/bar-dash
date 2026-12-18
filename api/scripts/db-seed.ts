@@ -284,7 +284,8 @@ async function seed() {
           // Next week is not published yet
           const status = week === 1 ? 'draft' : 'published'
           const moments = await toMoments(tx, { date, startTime, endTime })
-          rows.push({ userId: ids[i]!, positionId, ...moments, status, notes, createdBy })
+          const publishedAt = status === 'published' ? new Date() : null
+          rows.push({ userId: ids[i]!, positionId, ...moments, status, notes, createdBy, publishedAt })
         }
       }
     }

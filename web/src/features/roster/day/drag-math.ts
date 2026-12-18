@@ -1,5 +1,5 @@
 import type { Hours } from '@/features/hours/hours'
-import { DAY, toSpan, toTime, type Span } from './roster'
+import { DAY, toSpan, toTime, type Span } from '@/features/hours/time'
 
 // What dragging does with the times in the Day view. `minutes` is how far the mouse has moved, or where it is.
 // `range` is what you see on the screen: you can't drag outside it

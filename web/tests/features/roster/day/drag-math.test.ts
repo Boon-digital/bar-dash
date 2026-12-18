@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { dayRange, firstInView, hoursIn, position } from '@/features/roster/day-range'
-import { drawHours, moveHours, resizeHours } from '@/features/roster/drag-math'
+import { dayRange, firstInView, hourStartsIn, leftAndWidth } from '@/features/roster/day/day-range'
+import { drawHours, moveHours, resizeHours } from '@/features/roster/day/drag-math'
 import { scrollStep } from '@/features/roster/use-drag'
-import { testShift } from './roster-data'
+import { testShift } from '../roster-data'
 
 const hours = (startTime: string, endTime: string) => ({ startTime, endTime })
 const at = (hour: number, minutes = 0) => hour * 60 + minutes
@@ -42,8 +42,8 @@ describe('dayRange', () => {
   })
 
   it('has one column per hour, and places a shift in percent', () => {
-    expect(hoursIn(range)).toHaveLength(16)
-    expect(position({ start: at(16), end: at(24) }, range)).toEqual({ left: '25%', width: '50%' })
+    expect(hourStartsIn(range)).toHaveLength(16)
+    expect(leftAndWidth({ start: at(16), end: at(24) }, range)).toEqual({ left: '25%', width: '50%' })
   })
 })
 

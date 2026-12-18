@@ -5,6 +5,7 @@ import {
   availabilityWeekSchema,
   openingExceptionInputSchema,
   openingWeekSchema,
+  nowIn,
   todayIn,
 } from '../src/hours.ts'
 
@@ -85,5 +86,16 @@ describe('todayIn', () => {
     expect(todayIn('UTC')).toBe('2026-12-24')
     // In Amsterdam it is already half past twelve at night
     expect(todayIn('Europe/Amsterdam')).toBe('2026-12-25')
+  })
+})
+
+describe('nowIn', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('is the clock of the bar, and not of your computer', () => {
+    vi.useFakeTimers({ now: new Date('2026-12-04T23:30:00Z') })
+
+    expect(nowIn('Europe/Amsterdam')).toBe('2026-12-05 00:30')
+    expect(nowIn('America/New_York')).toBe('2026-12-04 18:30')
   })
 })

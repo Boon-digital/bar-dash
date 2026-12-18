@@ -5,7 +5,7 @@ import { Thermometer, TriangleAlert, Undo2 } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { shiftInputSchema, type ShiftInput } from '@bardash/shared'
+import { shiftInputSchema, weekOf, type ShiftInput } from '@bardash/shared'
 import { DatePicker } from '@/components/form/DatePicker'
 import { IconButton } from '@/components/form/IconButton'
 import { StatusDot } from '@/components/states/StatusDot'
@@ -27,14 +27,15 @@ import {
 import { useSaveException } from '@/features/hours/api'
 import { EndTimeSelect, TimeSelect } from '@/features/hours/TimeSelect'
 import { errorMessage } from '@/lib/api'
-import { formatDay } from '@/lib/format'
+import { formatDay, formatList } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { shiftsQuery, useSaveShift } from './api'
-import type { Change } from './change'
-import { weekOf } from './dates'
+import { shiftsQuery, useSaveShift } from '../api'
+import type { Change } from '../change'
+import { isAvailable, lastPosition, warningsOf, type Roster, type RosterPerson } from '../roster'
+import { timesText, useRosterText } from '../roster-text'
+import { EmailCheckbox, useWarnNotSent } from './EmailCheckbox'
+import { emailPlan } from './emails'
 import { RemoveShiftButton } from './RemoveShiftButton'
-import { findProblems, isAvailable, isOver, isSick, lastPosition, type Roster, type RosterPerson } from './roster'
-import { timesText, useRosterText } from './roster-text'
 
 interface Props {
   open: boolean
@@ -49,14 +50,11 @@ const notice = 'rounded-lg bg-amber-100 px-3 py-2 text-amber-900 dark:bg-amber-9
 
 // To add, change and delete a shift. Also opens after dragging: nothing is saved until you click Save
 export function ShiftDialog({ open, onClose, change, roster }: Props) {
-  const shift = change?.shift
-  const isLocked = shift !== undefined && isOver(shift, roster.now)
-
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
         {/* Only exists while the dialog is open, so it always starts with the right values */}
-        {change && <ShiftForm change={change} roster={roster} isLocked={isLocked} onClose={onClose} />}
+        {change && <ShiftForm change={change} roster={roster} onClose={onClose} />}
       </DialogContent>
     </Dialog>
   )
@@ -65,19 +63,20 @@ export function ShiftDialog({ open, onClose, change, roster }: Props) {
 interface FormProps {
   change: Change
   roster: Roster
-  // The shift is over: only the note can change
-  isLocked: boolean
   // After saving or deleting
   onClose: () => void
 }
 
 // The header is part of the form too: Draft | Published is in it
-function ShiftForm({ change, roster, isLocked, onClose }: FormProps) {
+function ShiftForm({ change, roster, onClose }: FormProps) {
   const { t } = useTranslation()
   const text = useRosterText()
   const saveShift = useSaveShift()
   const saveException = useSaveException('availability')
+  const warnNotSent = useWarnNotSent()
   const { shift, place } = change
+  // The shift is over: only the note can change
+  const isLocked = shift?.isOver ?? false
   // The same schema as the API uses, so the form shows the same errors before anything is sent
   const form = useForm<ShiftInput>({
     resolver: zodResolver(shiftInputSchema),
@@ -103,8 +102,7 @@ function ShiftForm({ change, roster, isLocked, onClose }: FormProps) {
   // You can pick a date in another week. Then the shifts of that week count for the warnings
   const week = weekOf(values.date)
   const { data: shifts = [] } = useQuery(shiftsQuery(week[0]!, week[6]!))
-  const problems =
-    isLocked || isSick(values, roster.people) ? [] : findProblems(values, { ...roster, shifts }, shift?.id)
+  const problems = warningsOf(values, { ...roster, shifts }, shift)
   // First the people who can work then, below them the others. Both in the order of the rows
   const canWork = people.filter((person) =>
     isAvailable({ ...values, userId: person.id }, { ...roster, shifts }, shift?.id),
@@ -112,8 +110,11 @@ function ShiftForm({ change, roster, isLocked, onClose }: FormProps) {
   const cannotWork = people.filter((person) => !canWork.includes(person))
   // Only counts when you save. Not when they are already sick that day: change that on the Availability page
   const [markSick, setMarkSick] = useState(false)
-  const canMarkSick =
-    shift !== undefined && !isLocked && !isSick({ userId: shift.person.id, date: shift.date }, roster.people)
+  const canMarkSick = shift !== undefined && !isLocked && !shift.isSick
+  // Who gets an email when you save, and if the box starts ticked. Once you click the box, your choice counts
+  const email = emailPlan(shift, values, markSick)
+  const [emailChoice, setEmailChoice] = useState<boolean | null>(null)
+  const sendsEmail = !isLocked && email.to.length > 0 && (emailChoice ?? email.byDefault)
 
   // Checks again after every change, but only when you already tried to save
   function setField<K extends keyof ShiftInput>(field: K, value: ShiftInput[K]) {
@@ -137,7 +138,7 @@ function ShiftForm({ change, roster, isLocked, onClose }: FormProps) {
 
   async function save(input: ShiftInput) {
     try {
-      await saveShift.mutateAsync({ ...input, id: shift?.id })
+      const saved = await saveShift.mutateAsync({ ...input, id: shift?.id, emailTo: sendsEmail ? email.to : [] })
 
       // An exception for that one day, like on the Availability page. Sick for more days: add it there
       if (markSick && shift) {
@@ -156,6 +157,7 @@ function ShiftForm({ change, roster, isLocked, onClose }: FormProps) {
           ? t('roster.markSick.done', { name: shift.person.name, day: formatDay(shift.date) })
           : t('roster.saved', { name: nameOf(input.userId) }),
       )
+      warnNotSent(saved)
       onClose()
     } catch (error) {
       form.setError('root', { message: errorMessage(error) })
@@ -324,6 +326,16 @@ function ShiftForm({ change, roster, isLocked, onClose }: FormProps) {
             placeholder={t('roster.form.notesExample')}
           />
         </Field>
+
+        {/* Only when the staff can see it. A shift that is over gets no email */}
+        {!isLocked && email.to.length > 0 && (
+          <EmailCheckbox
+            id="shift-email"
+            label={t('roster.email.to', { names: formatList(email.to.map(nameOf)) })}
+            checked={sendsEmail}
+            onChange={setEmailChoice}
+          />
+        )}
 
         {errors.root && <FieldError>{errors.root.message}</FieldError>}
       </FieldGroup>

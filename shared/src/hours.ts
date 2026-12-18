@@ -91,3 +91,8 @@ export interface HoursOwner {
 export function todayIn(timezone: string) {
   return new Date().toLocaleDateString('sv-SE', { timeZone: timezone })
 }
+
+// The date and the time now in a timezone, e.g. "2026-12-24 18:05". Swedish again: it writes them like that too
+export function nowIn(timezone: string) {
+  return new Date().toLocaleString('sv-SE', { timeZone: timezone }).slice(0, 16)
+}

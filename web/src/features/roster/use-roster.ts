@@ -1,11 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { can, type HoursOwner, type Shift, type User } from '@bardash/shared'
+import { can, nowIn, weekOf, type HoursOwner, type Shift, type User } from '@bardash/shared'
 import { weekQuery } from '@/features/opening-hours/api'
 import { positionsQuery } from '@/features/positions/api'
 import { openingExceptionsQuery, peopleToPlanQuery, shiftsQuery } from './api'
-import { nowIn, weekOf } from './dates'
-import type { Roster, RosterPerson } from './roster'
-import { inOrder, useRowOrder } from './row-order'
+import { toRosterShifts, type Roster, type RosterPerson } from './roster'
+import { inOrder, useRowOrder } from './table/row-order'
 
 // Loads everything for the week that this day is in. Without a day it is this week.
 // Also for the Day view: the hours next to a name are those of the whole week
@@ -37,7 +36,7 @@ export function useRoster(currentUser: User, timezone: string, day?: string) {
 
   // What is still there from the previous week is not for these days
   const shiftsOfWeek = shifts.data.filter((shift) => days.includes(shift.date))
-  const roster: Roster = {
+  const withoutShifts = {
     now,
     today,
     days,
@@ -45,11 +44,11 @@ export function useRoster(currentUser: User, timezone: string, day?: string) {
     people: canManage
       ? inOrder(peopleToPlan(people.data ?? [], shiftsOfWeek), rowOrder.order)
       : colleagues(currentUser, shiftsOfWeek),
-    shifts: shiftsOfWeek,
     positions: positions.data,
     openingHours: { week: openingWeek.data, exceptions: exceptions.data },
     canManage,
   }
+  const roster: Roster = { ...withoutShifts, shifts: toRosterShifts(shiftsOfWeek, withoutShifts) }
 
   function moveRow(personId: string, to: number) {
     rowOrder.move(

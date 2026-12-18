@@ -23,6 +23,7 @@ erDiagram
     %% ---------- Planner ----------
     POSITION ||--o{ SHIFT : "filled as"
     USER ||--o{ SHIFT : works
+    USER ||--o{ EMAIL_LOG : "gets"
 
     %% ---------- Stock ----------
     PRODUCT ||--o{ RECIPE_LINE : "made of"
@@ -172,7 +173,21 @@ erDiagram
         string status "draft / published / cancelled (deleted after publishing)"
         text notes
         uuid created_by FK
+        datetime published_at "the first moment staff could see it"
         datetime updated_at
+    }
+
+    EMAIL_LOG {
+        uuid id PK
+        uuid user_id FK "who got it"
+        string to_address "the address at that moment"
+        date week_start "the Monday of the week in the mail"
+        string subject
+        text body "the text as it went out"
+        uuid sent_by FK "who clicked Save or Publish"
+        string resend_id "empty when sending failed"
+        string error "why sending failed"
+        datetime created_at
     }
 
     STOCK_ITEM {

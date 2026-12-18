@@ -1,6 +1,6 @@
 import type { Shift } from '@bardash/shared'
 import type { Hours } from '@/features/hours/hours'
-import { DAY, toSpan, type Span } from './roster'
+import { DAY, toSpan, type Span } from '@/features/hours/time'
 
 // For a day that the bar is closed
 const closedRange: Span = { start: 8 * 60, end: DAY }
@@ -37,13 +37,13 @@ export function firstInView(openingHours: Hours[], range: Span) {
   return Math.max(range.start, Math.min(...openingHours.map((hours) => toSpan(hours).start)) - 60)
 }
 
-// The start of every hour, in minutes
-export function hoursIn({ start, end }: Span) {
+// The start of every hour, in minutes: one column each
+export function hourStartsIn({ start, end }: Span) {
   return Array.from({ length: (end - start) / 60 }, (_, i) => start + i * 60)
 }
 
-// Where something is in the Day view, in percent of the width. So it also fits when the screen gets wider
-export function position(span: Span, range: Span) {
+// Where something is in the Day view, as CSS in percent of the width. So it also fits when the screen gets wider
+export function leftAndWidth(span: Span, range: Span) {
   const width = range.end - range.start
   const start = Math.max(span.start, range.start)
   const end = Math.min(span.end, range.end)

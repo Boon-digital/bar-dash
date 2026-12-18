@@ -3,9 +3,9 @@ import { Ban, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { shiftBackgrounds, shiftColors } from '@/features/positions/colors'
 import { cn } from '@/lib/utils'
-import type { ShiftLook } from './roster'
-import { timesText } from './roster-text'
-import { FADE_WIDTH, hatched, NAME_WIDTH } from './styles'
+import type { ShiftLook } from '../roster'
+import { timesText } from '../roster-text'
+import { hatched } from '../styles'
 
 interface Props extends ComponentProps<'button'> {
   look: ShiftLook
@@ -39,8 +39,8 @@ export function ShiftBlock({ look, isSick = false, warning, dragState, className
   )
   const content = (
     <>
-      {/* sticky: when a part of the shift is off the screen, you can still read it */}
-      <span className="sticky max-w-full" style={{ left: NAME_WIDTH + FADE_WIDTH }}>
+      {/* sticky: when a part of the shift is off the screen, you can still read it (--sticky-left: see RosterTable) */}
+      <span className="sticky left-(--sticky-left) max-w-full">
         <span className="block truncate font-semibold tabular-nums">{isSick ? t('roster.sick') : timesText(look)}</span>
         <span className={cn('block truncate', warning && 'pr-4')}>
           {isSick ? timesText(look) : look.position?.name}
@@ -53,7 +53,7 @@ export function ShiftBlock({ look, isSick = false, warning, dragState, className
           className={cn('pointer-events-none absolute inset-x-1.5 flex justify-end', isSick ? 'top-1.5' : 'bottom-1.5')}
         >
           {/* Only in a wide shift. In a small one it would slide over the text */}
-          <span className="@min-[10rem]:sticky" style={{ right: FADE_WIDTH }}>
+          <span className="right-(--sticky-right) @min-[10rem]:sticky">
             {isSick ? <Ban className="size-3.5" /> : <TriangleAlert className="size-3.5 text-destructive" />}
           </span>
         </span>

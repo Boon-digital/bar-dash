@@ -3,8 +3,8 @@ import { GripVertical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PersonName } from '@/features/users/PersonName'
 import { cn } from '@/lib/utils'
-import { countHours, isSick, type Roster, type RosterPerson } from './roster'
-import { useRosterText } from './roster-text'
+import { countHours, type Roster, type RosterPerson } from '../roster'
+import { useRosterText } from '../roster-text'
 import { nameColumn } from './styles'
 
 interface Props {
@@ -19,9 +19,8 @@ interface Props {
 export function PersonCell({ person, roster, isYou, onStartDrag }: Props) {
   const { t } = useTranslation()
   const text = useRosterText()
-  const shifts = roster.shifts.filter(
-    (shift) => shift.person.id === person.id && !isSick({ userId: person.id, date: shift.date }, roster.people),
-  )
+  // A sick day does not count
+  const shifts = roster.shifts.filter((shift) => shift.person.id === person.id && !shift.isSick)
 
   return (
     <th scope="row" className={cn(nameColumn, 'py-1', onStartDrag && 'cursor-grab pl-5')} onPointerDown={onStartDrag}>

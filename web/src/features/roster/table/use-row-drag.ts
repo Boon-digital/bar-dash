@@ -1,5 +1,5 @@
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react'
-import { useDrag } from './use-drag'
+import { useDrag } from '../use-drag'
 
 // Where a row goes when you let go. `to` is the place between the rows (see moveRow), `line` where you see that,
 // in pixels from the top of the table, and `width` how wide the table is

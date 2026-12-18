@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
-import { NAME_WIDTH } from './styles'
 
 // With fewer pixels than this it is a click: your hand is never perfectly still
 const MIN_DISTANCE = 5
@@ -7,18 +6,17 @@ const MIN_DISTANCE = 5
 // What it means if you let go here: a result, 'nothing' (it is still in the same place) or 'blocked' (it can't go here)
 export type DragResult<T> = T | 'nothing' | 'blocked'
 
+// What scrolls when you drag something to its side. 'window' is the page, up and down. Or an element that scrolls
+// sideways: `fixedLeft` is how many pixels on its left stay in place (e.g. names that stick), so it scrolls next to them
+export type Scroller = 'window' | { element: RefObject<HTMLElement | null>; fixedLeft: number }
+
 // The mouse while you drag: grabbing to move something, ew-resize to make it longer or shorter.
 // Over a place where it can't go it becomes not-allowed, so you see why nothing happens
 type Cursor = 'grabbing' | 'ew-resize'
 
 // Follows the mouse from the moment you press until you let go. Moving, resizing and drawing all use it.
-// T is what you get when you let go, e.g. the new place of a shift.
-// `scroller` scrolls when you drag something to its side: the element around the table scrolls sideways,
-// and 'window' scrolls the page up and down
-export function useDrag<T extends object>(
-  scroller: RefObject<HTMLElement | null> | 'window',
-  onDrop: (result: T) => void,
-) {
+// T is what you get when you let go, e.g. the new place of a shift
+export function useDrag<T extends object>(scroller: Scroller, onDrop: (result: T) => void) {
   // What you would get if you let go now, so the view can already show it
   const [preview, setPreview] = useState<T | null>(null)
   const stopListening = useRef<() => void>(undefined)
@@ -75,7 +73,7 @@ export function useDrag<T extends object>(
       requestAnimationFrame(scrollAtSide)
     }
 
-    // The page up and down, or the table sideways. The names stay in place, so the table starts to scroll next to them
+    // The page up and down, or an element sideways
     function scrollTowards() {
       if (scroller === 'window') {
         const step = scrollStep(mouse.clientY, pressed.y, 0, window.innerHeight)
@@ -85,10 +83,12 @@ export function useDrag<T extends object>(
         return
       }
 
-      if (!scroller.current) return
+      const element = scroller.element.current
 
-      const { left, right } = scroller.current.getBoundingClientRect()
-      scroller.current.scrollLeft += scrollStep(mouse.clientX, pressed.x, left + NAME_WIDTH, right)
+      if (!element) return
+
+      const { left, right } = element.getBoundingClientRect()
+      element.scrollLeft += scrollStep(mouse.clientX, pressed.x, left + scroller.fixedLeft, right)
     }
 
     function onKey(key: KeyboardEvent) {

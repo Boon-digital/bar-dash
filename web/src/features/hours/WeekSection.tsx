@@ -45,8 +45,8 @@ export function WeekSection({ kind, owners }: Props) {
                 {weekdays.map((dayOfWeek) => (
                   <li
                     key={dayOfWeek}
-                    // Without the clock when seven days only just fit
-                    className="flex items-center gap-2 py-1 @min-[44rem]:@max-[53rem]:[&_svg]:hidden"
+                    // Without the icon (clock or dot) when seven days only just fit
+                    className="flex items-center gap-2 py-1 @min-[44rem]:@max-[53rem]:**:data-[slot=hours-icon]:hidden"
                   >
                     <span aria-hidden className="w-7 shrink-0 text-muted-foreground @min-[44rem]:hidden">
                       {formatWeekday(dayOfWeek, 'short')}

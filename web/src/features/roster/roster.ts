@@ -1,13 +1,8 @@
-import type { HoursDay, HoursException, Position, Shift, ShiftStatus } from '@bardash/shared'
-import { isAllDay } from '@bardash/shared'
-import { exceptionHours, weekdayOf, type Hours } from '@/features/hours/hours'
-import { addDays } from './dates'
+import { addDays, type Position, type Shift, type ShiftStatus } from '@bardash/shared'
+import { hoursOn, isNextDay, isSickReason, type Hours, type HoursSource } from '@/features/hours/hours'
+import { gaps, overlap, spanFrom, toSpan, type Span } from '@/features/hours/time'
 
-// The normal week and the exceptions, of the bar or of a person
-export interface HoursSource {
-  week: HoursDay[]
-  exceptions: HoursException[]
-}
+// The roster: who works when, and the rules about it. The time math is in features/hours
 
 // One row of the roster
 export interface RosterPerson {
@@ -19,6 +14,17 @@ export interface RosterPerson {
   hasLeft: boolean
 }
 
+// A shift, with what the roster knows about it. Worked out once, when the roster loads (toRosterShifts),
+// so the views and the dialog never have to work it out again
+export interface RosterShift extends Shift {
+  // Its person has an exception with the reason sick that day. It is not saved in the shift
+  isSick: boolean
+  // It has ended: only the note can still change
+  isOver: boolean
+  // Why it may be a mistake. Empty for the staff, and when there is nothing to decide any more (see warningsOf)
+  problems: Problem[]
+}
+
 // Everything the Week and the Day view need
 export interface Roster {
   // On the clock of the bar, e.g. "2026-12-24 18:05"
@@ -28,7 +34,7 @@ export interface Roster {
   days: string[]
   people: RosterPerson[]
   // Of these seven days, in the order they start
-  shifts: Shift[]
+  shifts: RosterShift[]
   positions: Position[]
   openingHours: HoursSource
   // False for the staff: they can only look
@@ -45,98 +51,41 @@ export function placeOf(shift: Shift): Place {
   return { userId: shift.person.id, date: shift.date, startTime: shift.startTime, endTime: shift.endTime }
 }
 
-// ---------- Time ----------
-
-// In minutes since midnight of the day it starts. So a time after midnight is later than one before:
-// 18:00-02:00 is 1080-1560
-export interface Span {
-  start: number
-  end: number
+// What the warnings look at. The shifts can be of another week too: in the dialog you can pick a date there
+interface WarningContext {
+  people: RosterPerson[]
+  shifts: Shift[]
+  openingHours: HoursSource
 }
 
-export const DAY = 24 * 60
+// The shifts of the roster, each with what the roster knows about it
+export function toRosterShifts(shifts: Shift[], roster: Omit<Roster, 'shifts'>): RosterShift[] {
+  const context = { ...roster, shifts }
 
-export function toMinutes(time: string) {
-  const [hours, minutes] = time.split(':').map(Number)
+  return shifts.map((shift) => {
+    const place = placeOf(shift)
+    const over = isOver(shift, roster.now)
 
-  return hours! * 60 + minutes!
-}
-
-// 1560 → "02:00"
-export function toTime(minutes: number) {
-  const hours = Math.floor(minutes / 60) % 24
-
-  return `${String(hours).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-}
-
-export function toSpan({ startTime, endTime }: Hours): Span {
-  const start = toMinutes(startTime)
-  const end = toMinutes(endTime)
-
-  return { start, end: end <= start ? end + DAY : end }
-}
-
-function overlap(a: Span, b: Span) {
-  return a.start < b.end && b.start < a.end
+    return {
+      ...shift,
+      isSick: isSick(place, roster.people),
+      isOver: over,
+      // The managers decide, so only they get warnings
+      problems: roster.canManage ? warningsOf(place, context, { id: shift.id, isOver: over }) : [],
+    }
+  })
 }
 
 // The API does not let you change a shift that is over, except for the note
 export function isOver(shift: Shift, now: string) {
-  const endDate = shift.endTime < shift.startTime ? addDays(shift.date, 1) : shift.date
+  const endDate = isNextDay(shift) ? addDays(shift.date, 1) : shift.date
 
   return `${endDate} ${shift.endTime}` <= now
 }
 
-// ---------- The hours of a day ----------
-
-export interface DayHours {
-  // Two when there is a break in between. Empty = the bar is closed, or someone can't work
-  hours: Hours[]
-  // Why it is not the normal week
-  exception?: HoursException
-}
-
-// An exception replaces the whole day of the normal week
-export function hoursOn({ week, exceptions }: HoursSource, date: string): DayHours {
-  const onDate = exceptions.filter((exception) => exception.startDate <= date && date <= exception.endDate)
-  const closed = onDate.filter((exception) => exceptionHours(exception) === null)
-
-  // Someone can be sick during their holiday. Then sick is what you want to know
-  if (closed.length > 0) return { hours: [], exception: closed.find(isSickReason) ?? closed[0] }
-
-  if (onDate.length > 0) {
-    return { hours: onDate.map(exceptionHours).filter((hours) => hours !== null), exception: onDate[0] }
-  }
-
-  return { hours: week.filter((day) => day.dayOfWeek === weekdayOf(date)) }
-}
-
-function isSickReason(exception: HoursException) {
-  return exception.reason === 'sick'
-}
-
-// The parts of `within` that are outside these hours
-export function gaps(hours: Hours[], within: Span): Span[] {
-  const result: Span[] = []
-  let start = within.start
-  const spans = hours
-    // Available all day also means after midnight: the shift of that evening just goes on
-    .map((item) => (isAllDay(item) ? { start: 0, end: 2 * DAY } : toSpan(item)))
-    .sort((a, b) => a.start - b.start)
-
-  for (const span of spans) {
-    result.push({ start, end: Math.min(span.start, within.end) })
-    start = Math.max(start, span.end)
-  }
-
-  result.push({ start, end: within.end })
-
-  return result.filter((gap) => gap.end > gap.start)
-}
-
 // ---------- Sick and warnings ----------
 
-// A shift is sick when its person has an exception with that reason on that day. It is not saved in the shift
+// Sick when the person has an exception with that reason on that day, for the whole day
 export function isSick(place: Pick<Place, 'userId' | 'date'>, people: RosterPerson[]) {
   const availability = people.find((person) => person.id === place.userId)?.availability
 
@@ -156,13 +105,17 @@ export type Problem =
   | { kind: 'closed' }
   | { kind: 'outsideOpeningHours'; hours: Hours[] }
 
-// `id` is the shift itself: that one can't be in its own way.
+// The warnings to show for a shift in this place. None when there is nothing to decide any more: the shift is over,
+// or the person is sick then. `shift` is the saved shift you are changing, if there is one
+export function warningsOf(place: Place, context: WarningContext, shift?: { id: string; isOver: boolean }) {
+  if (shift?.isOver || isSick(place, context.people)) return []
+
+  return findProblems(place, context, shift?.id)
+}
+
+// All warnings, also for a shift that is over. `id` is the shift itself: that one can't be in its own way.
 // Without times, for a new shift, you only get what is wrong with the whole day
-export function findProblems(
-  place: Place,
-  { people, shifts, openingHours }: Pick<Roster, 'people' | 'shifts' | 'openingHours'>,
-  id?: string,
-): Problem[] {
+export function findProblems(place: Place, { people, shifts, openingHours }: WarningContext, id?: string): Problem[] {
   const problems: Problem[] = []
   const hasTimes = place.startTime !== '' && place.endTime !== ''
   const isOutside = (hours: Hours[]) => hasTimes && gaps(hours, toSpan(place)).length > 0
@@ -200,16 +153,8 @@ const aboutPerson: Problem['kind'][] = ['left', 'unavailable', 'outsideAvailabil
 
 // Can this person work then? Yes when there is no warning about them: they can work at that time, they are not sick,
 // they did not leave, and they have no other shift then. Without times it only looks at the day
-export function isAvailable(place: Place, roster: Pick<Roster, 'people' | 'shifts' | 'openingHours'>, id?: string) {
-  return !findProblems(place, roster, id).some((problem) => aboutPerson.includes(problem.kind))
-}
-
-// Minutes since midnight of `date`, also for a shift on another day: Friday until 02:00 can overlap with Saturday 01:00
-function spanFrom(date: string, place: Hours & { date: string }): Span {
-  const { start, end } = toSpan(place)
-  const days = (Date.parse(place.date) - Date.parse(date)) / (DAY * 60 * 1000)
-
-  return { start: start + days * DAY, end: end + days * DAY }
+export function isAvailable(place: Place, context: WarningContext, id?: string) {
+  return !findProblems(place, context, id).some((problem) => aboutPerson.includes(problem.kind))
 }
 
 // ---------- Counting ----------
@@ -231,8 +176,8 @@ export function shiftsDuring(shifts: Shift[], span: Span) {
 }
 
 // Shifts of one person that overlap go below each other. Each lane has shifts that fit next to each other
-export function toLanes(shifts: Shift[]) {
-  const lanes: Shift[][] = []
+export function toLanes<T extends Hours>(shifts: T[]) {
+  const lanes: T[][] = []
 
   for (const shift of shifts) {
     const free = lanes.find((lane) => toSpan(lane.at(-1)!).end <= toSpan(shift).start)
@@ -245,7 +190,7 @@ export function toLanes(shifts: Shift[]) {
 }
 
 // The position of their last shift, because most people often do the same
-export function lastPosition(userId: string, { shifts, positions }: Pick<Roster, 'shifts' | 'positions'>) {
+export function lastPosition(userId: string, { shifts, positions }: { shifts: Shift[]; positions: Position[] }) {
   const last = shifts.filter((shift) => shift.person.id === userId).at(-1)
 
   // It can be removed in the meantime
@@ -253,7 +198,7 @@ export function lastPosition(userId: string, { shifts, positions }: Pick<Roster,
 }
 
 // The current positions, and the removed ones that still have a shift
-export function positionsToCount({ positions, shifts }: Pick<Roster, 'positions' | 'shifts'>) {
+export function positionsToCount({ positions, shifts }: { positions: Position[]; shifts: Shift[] }) {
   const all = new Map(
     [...shifts.map((shift) => shift.position), ...positions].map((position) => [position.id, position]),
   )

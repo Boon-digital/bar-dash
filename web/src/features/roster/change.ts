@@ -1,11 +1,10 @@
-import type { Shift } from '@bardash/shared'
-import { isOver, placeOf, type Place, type Roster } from './roster'
+import { placeOf, type Place, type Roster, type RosterShift } from './roster'
 import type { DragResult } from './use-drag'
 
 // What you are doing with a shift: the dialog opens with this, and the roster already shows it
 export interface Change {
   // The shift you change. Without it, you add a new one
-  shift?: Shift
+  shift?: RosterShift
   // Where it goes. For a new one, the times can still be empty
   place: Place
   // You dragged it there with the mouse. Then the roster already shows it in the new place
@@ -24,7 +23,7 @@ export interface ViewProps {
 }
 
 // The result of dragging a shift to this place. It can't go to a day in the past, and it can't go to someone who left
-export function dragTo(shift: Shift, place: Place, { people, now, today }: Roster): DragResult<Change> {
+export function dragTo(shift: RosterShift, place: Place, { people, today }: Roster): DragResult<Change> {
   const before = placeOf(shift)
   const isSame =
     place.userId === before.userId &&
@@ -35,7 +34,7 @@ export function dragTo(shift: Shift, place: Place, { people, now, today }: Roste
   if (isSame) return 'nothing'
 
   // It is over: there is nothing to change any more. Only the note, in the dialog
-  if (isOver(shift, now) || place.date < today) return 'blocked'
+  if (shift.isOver || place.date < today) return 'blocked'
 
   // Someone who left can keep a shift, but not get a new one
   const hasLeft = people.some((person) => person.id === place.userId && person.hasLeft)

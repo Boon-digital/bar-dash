@@ -104,9 +104,11 @@
 }
 
 /* The fade at the edge of a table that is too wide for the screen: it shows that there is more to scroll.
-   The same as in the tables of Miceflow, but here on both sides. It is for a cell that sticks to the side: a strip next
+   Like in the tables of Miceflow, but here on both sides. It is for a cell that sticks to the side: a strip next
    to it goes from see-through to the colour of the row (--sticky-bg), so what slides under it fades out.
-   The strip sits inside each cell, between the lines of the rows, so those lines run on unbroken.
+   The lines between the rows fade too: the strip reaches 1px up (top: -1px), over the line above its row. The line
+   below belongs to the next row, so no line is covered twice. Above the first row it falls outside the table, and
+   the element that scrolls cuts that off.
    Only while there is more to scroll: the animation follows how far the table is scrolled. The element that scrolls has
    to name that with [scroll-timeline:--table-x_inline].
    Hidden (opacity 0) when the table fits, or in a browser that can't do this: then things just stop at the edge */
@@ -114,7 +116,7 @@
   &::before {
     content: '';
     position: absolute;
-    inset-block: 0;
+    inset-block: -1px 0;
     right: 100%;
     width: calc(var(--spacing) * 8);
     pointer-events: none;
@@ -133,7 +135,7 @@
   &::after {
     content: '';
     position: absolute;
-    inset-block: 0;
+    inset-block: -1px 0;
     left: 100%;
     width: calc(var(--spacing) * 8);
     pointer-events: none;

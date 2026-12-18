@@ -41,6 +41,11 @@ export function formatPeriod(from: string, to: string) {
   }).formatRange(new Date(from), new Date(to))
 }
 
+// ["Lisa", "Tom"] → "Lisa and Tom", or "Lisa en Tom" in Dutch
+export function formatList(items: string[]) {
+  return new Intl.ListFormat(locales[i18n.language as Language], { type: 'conjunction' }).format(items)
+}
+
 // 7.5 → "7.5", or "7,5" in Dutch. At most two decimals: a shift goes in steps of 15 minutes
 export function formatNumber(value: number) {
   return new Intl.NumberFormat(locales[i18n.language as Language], { maximumFractionDigits: 2 }).format(value)

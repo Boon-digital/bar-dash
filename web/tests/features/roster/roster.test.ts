@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { HoursDay } from '@bardash/shared'
+import type { HoursSource } from '@/features/hours/hours'
 import {
   countHours,
   countPeople,
   findProblems,
-  gaps,
-  hoursOn,
   isOver,
   isSick,
   lastPosition,
@@ -13,7 +12,8 @@ import {
   positionsToCount,
   shiftsDuring,
   toLanes,
-  type HoursSource,
+  toRosterShifts,
+  warningsOf,
   type RosterPerson,
 } from '@/features/roster/roster'
 import { bar, everyDay, floor, friday, lisa, saturday, testException, testShift, tom } from './roster-data'
@@ -29,54 +29,6 @@ describe('isOver', () => {
     expect(isOver(shift, `${friday} 23:59`)).toBe(false)
     expect(isOver(shift, `${saturday} 01:59`)).toBe(false)
     expect(isOver(shift, `${saturday} 02:00`)).toBe(true)
-  })
-})
-
-describe('hoursOn', () => {
-  const week = [fridayNight]
-
-  it('is the normal week, and nothing on the other days', () => {
-    expect(hoursOn({ week, exceptions: [] }, friday).hours).toEqual([fridayNight])
-    expect(hoursOn({ week, exceptions: [] }, saturday).hours).toEqual([])
-  })
-
-  it('is the exception when there is one, for the whole day', () => {
-    const lunch = testException({ startTime: '12:00', endTime: '15:00' })
-
-    expect(hoursOn({ week, exceptions: [lunch] }, friday)).toEqual({
-      hours: [{ startTime: '12:00', endTime: '15:00' }],
-      exception: lunch,
-    })
-  })
-
-  it('says sick when someone gets sick during a holiday', () => {
-    const holiday = testException({ reason: 'holiday', endDate: saturday })
-    const sick = testException({ reason: 'sick' })
-
-    expect(hoursOn({ week, exceptions: [holiday, sick] }, friday)).toEqual({ hours: [], exception: sick })
-    expect(hoursOn({ week, exceptions: [holiday, sick] }, saturday)).toEqual({ hours: [], exception: holiday })
-  })
-})
-
-describe('gaps', () => {
-  const day = { start: at(12), end: at(28) }
-
-  it('finds the parts before, between and after the hours', () => {
-    const lunchAndDinner = [
-      { startTime: '18:00', endTime: '01:00' },
-      { startTime: '13:00', endTime: '15:00' },
-    ]
-
-    expect(gaps(lunchAndDinner, day)).toEqual([
-      { start: at(12), end: at(13) },
-      { start: at(15), end: at(18) },
-      { start: at(25), end: at(28) },
-    ])
-  })
-
-  it('is everything without hours, and nothing when it is all day', () => {
-    expect(gaps([], day)).toEqual([day])
-    expect(gaps([{ startTime: '00:00', endTime: '00:00' }], day)).toEqual([])
   })
 })
 
@@ -141,6 +93,49 @@ describe('findProblems', () => {
 
     expect(problems(noTimes, { shifts: [late] })).toEqual([])
     expect(problems(noTimes, { person: lisaCan({ week: [], exceptions: [] }) })).toHaveLength(1)
+  })
+})
+
+describe('warningsOf', () => {
+  const left: RosterPerson = { ...lisa, hasLeft: true }
+  const context = { people: [left], shifts: [], openingHours }
+  const place = placeOf(testShift())
+
+  it('only warns when there is still something to decide', () => {
+    expect(warningsOf(place, context)).toEqual([{ kind: 'left' }])
+    // It is over
+    expect(warningsOf(place, context, { id: 'shift-id', isOver: true })).toEqual([])
+    // They are sick then
+    const sick = { ...left, availability: { week: everyDay, exceptions: [testException({ reason: 'sick' })] } }
+    expect(warningsOf(place, { ...context, people: [sick] })).toEqual([])
+  })
+})
+
+describe('toRosterShifts', () => {
+  const roster = {
+    now: `${friday} 12:00`,
+    today: friday,
+    days: [friday],
+    people: [{ ...lisa, hasLeft: true }],
+    positions: [bar],
+    openingHours,
+    canManage: true,
+  }
+
+  it('works out once what the views need', () => {
+    expect(toRosterShifts([testShift()], roster)[0]).toMatchObject({
+      isSick: false,
+      isOver: false,
+      problems: [{ kind: 'left' }],
+    })
+    expect(toRosterShifts([testShift()], { ...roster, now: `${saturday} 12:00` })[0]).toMatchObject({
+      isOver: true,
+      problems: [],
+    })
+  })
+
+  it('gives the staff no warnings: the managers decide', () => {
+    expect(toRosterShifts([testShift()], { ...roster, canManage: false })[0]!.problems).toEqual([])
   })
 })
 

@@ -1,4 +1,11 @@
-import { allDay, isAllDay, type HoursDay, type HoursExceptionInput } from '@bardash/shared'
+import {
+  allDay,
+  isAllDay,
+  weekdayOf,
+  type HoursDay,
+  type HoursException,
+  type HoursExceptionInput,
+} from '@bardash/shared'
 
 // The same components show the hours of the bar and of the staff. This says which one it is.
 // It is also the name of the group with their texts in src/locales/
@@ -66,9 +73,42 @@ export function exceptionHours({ startTime, endTime }: HoursExceptionInput): Hou
   return startTime && endTime ? { startTime, endTime } : null
 }
 
-// The day of the week of a date like "2026-12-24". JavaScript starts on Sunday, we start on Monday
-export function weekdayOf(day: string) {
-  return (new Date(day).getUTCDay() + 6) % 7
+// The day of the week of a date like "2026-12-24". JavaScript starts on Sunday, we start on Monday.
+// In shared/, because the API needs it too
+export { weekdayOf } from '@bardash/shared'
+
+// ---------- The hours of one date ----------
+
+// The normal week and the exceptions, of the bar or of a person
+export interface HoursSource {
+  week: HoursDay[]
+  exceptions: HoursException[]
+}
+
+export interface DayHours {
+  // Two when there is a break in between. Empty = the bar is closed, or someone can't work
+  hours: Hours[]
+  // Why it is not the normal week
+  exception?: HoursException
+}
+
+// An exception replaces the whole day of the normal week
+export function hoursOn({ week, exceptions }: HoursSource, date: string): DayHours {
+  const onDate = exceptions.filter((exception) => exception.startDate <= date && date <= exception.endDate)
+  const closed = onDate.filter((exception) => exceptionHours(exception) === null)
+
+  // Someone can be sick during their holiday. Then sick is what you want to know
+  if (closed.length > 0) return { hours: [], exception: closed.find(isSickReason) ?? closed[0] }
+
+  if (onDate.length > 0) {
+    return { hours: onDate.map(exceptionHours).filter((hours) => hours !== null), exception: onDate[0] }
+  }
+
+  return { hours: week.filter((day) => day.dayOfWeek === weekdayOf(date)) }
+}
+
+export function isSickReason(exception: HoursException) {
+  return exception.reason === 'sick'
 }
 
 // What to start with when you switch from closed to open: the normal hours of that day, or else of another day.

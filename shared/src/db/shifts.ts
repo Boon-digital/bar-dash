@@ -27,6 +27,8 @@ export const shifts = pgTable(
     createdBy: uuid()
       .notNull()
       .references(() => users.id),
+    // The first moment the staff could see it. Empty while it is a draft
+    publishedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

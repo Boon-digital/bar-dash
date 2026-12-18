@@ -1,42 +1,44 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarDays, ChevronLeft, ChevronRight, Plus, SquareChartGantt } from 'lucide-react'
+import { Calendar1, CalendarDays, ChevronLeft, ChevronRight, Plus, SquareChartGantt } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { User } from '@bardash/shared'
+import { addDays, weekNumber, weekOf, type User } from '@bardash/shared'
 import { DatePicker } from '@/components/form/DatePicker'
+import { IconButton } from '@/components/form/IconButton'
 import { Segmented } from '@/components/form/Segmented'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ErrorState } from '@/components/states/ErrorState'
 import { Button } from '@/components/ui/button'
+import { ButtonGroup } from '@/components/ui/button-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { companyQuery } from '@/features/company/api'
 import { formatDay, formatPeriod } from '@/lib/format'
 import type { Change } from './change'
-import { addDays, weekNumber, weekOf } from './dates'
-import { DayView } from './DayView'
+import { CopyWeekButton } from './CopyWeekButton'
+import { DayView } from './day/DayView'
+import { useZoom, zooms } from './day/zoom'
+import { ShiftDialog } from './dialog/ShiftDialog'
+import { PublishButton } from './PublishButton'
 import { useRosterText } from './roster-text'
-import { ShiftDialog } from './ShiftDialog'
 import { useRoster } from './use-roster'
-import { WeekView } from './WeekView'
-import { useZoom, zooms } from './zoom'
+import { WeekView } from './week/WeekView'
 
 export type RosterView = 'week' | 'day'
 
 interface Props {
   currentUser: User
   view: RosterView
-  // Without a date it is today
   date?: string
-  // Both are in the address, so reloading and the Back button work
   onNavigate: (next: { view: RosterView; date?: string }) => void
 }
 
-// Who works when. Managers plan here, the staff only see what is published
+// Managers can plan here, the staff only see what is published
 export function RosterPage(props: Props) {
   const { t } = useTranslation()
-  // First the timezone: without it we don't know which day it is at the bar
+  // Tanstack, we need it for the timezone for the rosterpage
   const company = useQuery(companyQuery)
+  console.log(company);
 
   if (company.data) return <LoadedRosterPage {...props} timezone={company.data.timezone} />
 
@@ -87,32 +89,20 @@ function LoadedRosterPage({ currentUser, view, date, onNavigate, timezone }: Pro
 
   return (
     <Tabs value={view} onValueChange={(next: RosterView) => onNavigate({ view: next, date })} className="gap-0">
-      <PageHeader
-        title={t('menu.roster')}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <TabsList>
-              <TabsTrigger value="week" className="px-2.5">
-                <CalendarDays />
-                {t('roster.week')}
-              </TabsTrigger>
-              <TabsTrigger value="day" className="px-2.5">
-                <SquareChartGantt />
-                {t('roster.day')}
-              </TabsTrigger>
-            </TabsList>
-            {roster?.canManage && (
-              <Button onClick={addShift}>
-                <Plus />
-                {t('roster.add.button')}
-              </Button>
-            )}
-          </div>
-        }
-      />
+      <PageHeader title={t('menu.roster')} />
       {day && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <DateNavigation view={view} day={day} onChange={(next) => onNavigate({ view, date: next })} />
+          <TabsList>
+            <TabsTrigger value="week" className="px-2.5">
+              <CalendarDays />
+              {t('roster.week')}
+            </TabsTrigger>
+            <TabsTrigger value="day" className="px-2.5">
+              <SquareChartGantt />
+              {t('roster.day')}
+            </TabsTrigger>
+          </TabsList>
           {view === 'day' && (
             <Segmented
               aria-label={t('roster.zoom')}
@@ -120,6 +110,21 @@ function LoadedRosterPage({ currentUser, view, date, onNavigate, timezone }: Pro
               options={zooms.map((option) => ({ value: option, label: text.hours(option) }))}
               onChange={setZoom}
             />
+          )}
+          {roster?.canManage && (
+            // ml-auto pushes them to the far right of the row
+            <div className="ml-auto flex items-center gap-2">
+              {/* One block: both make shifts. Publish stays apart, because it emails the staff */}
+              <ButtonGroup>
+                {/* Also in a week with shifts, but not in one that is over: you can't plan in the past */}
+                {view === 'week' && roster.days[6]! >= roster.today && <CopyWeekButton roster={roster} />}
+                <Button variant="outline" onClick={addShift}>
+                  <Plus />
+                  {t('roster.add.button')}
+                </Button>
+              </ButtonGroup>
+              <PublishButton roster={roster} />
+            </div>
           )}
         </div>
       )}
@@ -153,10 +158,11 @@ function RosterSkeleton() {
 interface DateNavigationProps {
   view: RosterView
   day: string
-  onChange: (day: string) => void
+  // Without a day it is today, just like the date in the address
+  onChange: (day?: string) => void
 }
 
-// One week or one day back and forward, or pick a date
+// One week or one day back and forward, pick a date, or jump back to today
 function DateNavigation({ view, day, onChange }: DateNavigationProps) {
   const { t } = useTranslation()
   const step = view === 'week' ? 7 : 1
@@ -168,6 +174,14 @@ function DateNavigation({ view, day, onChange }: DateNavigationProps) {
 
   return (
     <div className="flex items-center gap-1">
+      <IconButton
+        variant="outline"
+        size="icon"
+        label={t(view === 'week' ? 'roster.goToThisWeek' : 'roster.goToToday')}
+        onClick={() => onChange()}
+      >
+        <Calendar1 />
+      </IconButton>
       <Button
         variant="outline"
         size="icon"

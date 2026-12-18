@@ -19,10 +19,10 @@ flowchart LR
     S2 --> B1["Tells the manager: every week, or only certain days"]:::talk --> B2["Manager enters it"]:::result
 
     S3["3 · Schedule is published"]:::scenario
-    S3 --> C1["Gets 'Your schedule is out' (only with shifts)"]:::mail --> C2["Looks at own shifts and who else works"]:::app
+    S3 --> C1["Gets an email with their whole week (only with shifts)"]:::mail --> C2["Looks at own shifts and who else works"]:::app
 
     S4["4 · Manager changes or cancels a shift"]:::scenario
-    S4 --> D1["Gets 'Shift changed' or 'Shift cancelled' (if the manager left the box on)"]:::mail --> D2["Schedule and calendar are updated"]:::result
+    S4 --> D1["Gets their whole week again, marked Changed or Cancelled (if the manager left the box on)"]:::mail --> D2["Schedule and calendar are updated"]:::result
 
     S5["5 · Can't make a shift"]:::scenario
     S5 --> F1["Calls or messages the manager"]:::talk

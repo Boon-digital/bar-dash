@@ -1,5 +1,13 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
-import type { HoursException, HoursOwner, Shift, ShiftInput } from '@bardash/shared'
+import type {
+  DraftInput,
+  EmailResult,
+  HoursException,
+  HoursOwner,
+  PublishInput,
+  Shift,
+  ShiftInput,
+} from '@bardash/shared'
 import { queryKeys } from '@/features/hours/api'
 import { apiFetch } from '@/lib/api'
 
@@ -33,13 +41,13 @@ function useRefreshShifts() {
   return () => queryClient.invalidateQueries({ queryKey: ['shifts'] })
 }
 
-// Without an id it is a new one
+// Without an id it is a new one. emailTo: who gets an email about it (decisions 178, 179)
 export function useSaveShift() {
   const onSuccess = useRefreshShifts()
 
   return useMutation({
-    mutationFn: ({ id, ...input }: ShiftInput & { id?: string }) =>
-      apiFetch<Shift>(id ? `/api/shifts/${id}` : '/api/shifts', {
+    mutationFn: ({ id, ...input }: ShiftInput & { id?: string; emailTo: string[] }) =>
+      apiFetch<Shift & EmailResult>(id ? `/api/shifts/${id}` : '/api/shifts', {
         method: id ? 'PUT' : 'POST',
         body: JSON.stringify(input),
       }),
@@ -47,11 +55,38 @@ export function useSaveShift() {
   })
 }
 
+// email: the person gets an email that the shift is cancelled. Only for a published one
 export function useRemoveShift() {
   const onSuccess = useRefreshShifts()
 
   return useMutation({
-    mutationFn: (id: string) => apiFetch<void>(`/api/shifts/${id}`, { method: 'DELETE' }),
+    mutationFn: ({ id, email }: { id: string; email: boolean }) =>
+      apiFetch<EmailResult>(`/api/shifts/${id}?email=${email}`, { method: 'DELETE' }),
+    onSuccess,
+  })
+}
+
+// All drafts of these days at once, e.g. the week you see (174)
+export function usePublishShifts() {
+  const onSuccess = useRefreshShifts()
+
+  return useMutation({
+    mutationFn: (input: PublishInput) =>
+      apiFetch<{ published: number } & EmailResult>('/api/shifts/publish', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess,
+  })
+}
+
+// Many drafts at once, for Copy last week. All are saved, or none
+export function useAddDrafts() {
+  const onSuccess = useRefreshShifts()
+
+  return useMutation({
+    mutationFn: (shifts: DraftInput[]) =>
+      apiFetch<{ added: number }>('/api/shifts/drafts', { method: 'POST', body: JSON.stringify({ shifts }) }),
     onSuccess,
   })
 }
