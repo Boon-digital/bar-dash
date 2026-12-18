@@ -1,5 +1,4 @@
-// Changes the role of someone who is already in the app. Needed once, to make the first developer:
-// in the app only a developer can do that
+// Changes someone's role:
 //   npm run user:role -- --email ruben@example.com --role developer
 import { parseArgs } from 'node:util'
 import { and, eq } from 'drizzle-orm'

@@ -5,7 +5,7 @@ import { db, type DbUser } from '../db/index.ts'
 import { AppError } from './errors.ts'
 import { notDeleted } from './soft-delete.ts'
 
-// Looks up the user of the session on every API request. A deleted user is logged out right away.
+// A deleted user is logged out right away
 export const loadUser: RequestHandler = async (req, _res, next) => {
   const realUser = await findUser(req.session.userId)
 
@@ -17,7 +17,7 @@ export const loadUser: RequestHandler = async (req, _res, next) => {
   next()
 }
 
-// Who the developer is logged in as. Nobody, if that is no longer allowed: then the developer is themselves again
+// Impersonated user. Falls back to the developer when that is no longer allowed
 async function findImpersonatedUser(req: Request, realUser: DbUser) {
   if (!req.session.impersonatedUserId) return undefined
 
@@ -47,7 +47,6 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
   next()
 }
 
-// Only for people whose role has this right (see shared/src/permissions.ts), e.g. usersRoutes.use(requirePermission('users'))
 export function requirePermission(permission: Permission): RequestHandler {
   return (req, _res, next) => {
     if (!req.user) throw new AppError('UNAUTHORIZED', 'You are not logged in')

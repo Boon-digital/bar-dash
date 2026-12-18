@@ -25,7 +25,6 @@ interface Props {
   onClose: () => void
 }
 
-// Shows a new one-time link. The app cannot send email yet, so the admin sends it on themselves
 export function PasswordLinkDialog({ user, link, error, onClose }: Props) {
   const { t } = useTranslation()
   const name = user?.name

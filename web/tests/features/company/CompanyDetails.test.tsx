@@ -7,7 +7,6 @@ import { CompanyDetails } from '@/features/company/CompanyDetails'
 const company = { name: 'My bar', legalName: '', address: '', timezone: 'Europe/Amsterdam' }
 const fetchMock = vi.fn()
 
-// The API: gives the company, and sends back what you save
 beforeEach(() => {
   fetchMock.mockReset()
   fetchMock.mockImplementation(async (_path: string, init?: RequestInit) =>
@@ -22,7 +21,6 @@ function savedValues() {
   return save && JSON.parse(save[1].body)
 }
 
-// Opens the dialog with the form
 async function openForm() {
   renderWithQueryClient(<CompanyDetails />)
   await userEvent.click(await screen.findByRole('button', { name: 'Edit details' }))

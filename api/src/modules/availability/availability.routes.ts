@@ -8,12 +8,11 @@ import { listAvailability } from './availability.service.ts'
 
 export const availabilityRoutes = Router()
 
-// Also reading: the reasons are private, e.g. "Sick"
+// Reading needs permission too: the reasons are private
 availabilityRoutes.use(requirePermission('availability'))
 
 const idSchema = z.uuid()
 
-// The person in the address. Gives an error when they do not exist, or when you may not see them
 async function personIn(req: Request) {
   const person = await getVisibleUser(idSchema.parse(req.params.userId), req.user!)
 
@@ -24,7 +23,6 @@ availabilityRoutes.get('/', async (req, res) => {
   res.json({ data: await listAvailability(req.user!) })
 })
 
-// The rest is the same as in opening-hours.routes.ts, but for one person
 availabilityRoutes.put('/:userId/week', async (req, res) => {
   res.json({ data: await saveWeek(await personIn(req), availabilityWeekSchema.parse(req.body)) })
 })

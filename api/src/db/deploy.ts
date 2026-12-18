@@ -1,5 +1,4 @@
-// Brings the database up to date with all migrations in api/drizzle/.
-// Locally with `npm run db:migrate`, on Railway with `npm run db:deploy` before every deploy
+// Runs new migrations before every deploy (npm run db:deploy)
 import { env } from '../lib/env.ts'
 import { runMigrations } from './migrate.ts'
 

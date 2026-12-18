@@ -8,7 +8,6 @@ import { UserPanel } from '@/features/users/UserPanel'
 const me = testUser({ name: 'Ruben Boon', email: 'ruben@bardash.test', role: 'admin' })
 let anna: User
 
-// A tiny API: it remembers changes to Anna, except an email that is already in use
 const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
   if (init?.method !== 'PATCH') return Response.json({ data: [anna, me] })
 
@@ -58,7 +57,6 @@ describe('UserPanel', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'Admin' }))
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-    // Back in view mode, with the new name
     expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copy Name' })).toHaveTextContent('Anna Bakker')
     expect(anna).toMatchObject({ name: 'Anna Bakker', email: 'anna@bardash.test', role: 'admin' })
@@ -82,7 +80,6 @@ describe('UserPanel', () => {
     await retype('Name', 'Someone else')
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(await screen.findByText('Discard changes?')).toBeInTheDocument()
-    // So pressing Enter too fast does not lose your work
     await waitFor(() => expect(screen.getByRole('button', { name: 'Keep editing' })).toHaveFocus())
 
     await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }))

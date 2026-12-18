@@ -7,14 +7,12 @@ import { renderWithQueryClient, testUser } from '../../utils'
 import { bar, everyDay, floor, friday, lisa, saturday, testException, testShift, tom } from './roster-data'
 import { RosterPage, type RosterView } from '@/features/roster/RosterPage'
 
-// What the API has, and what we sent to it
 let shifts: Shift[]
 let people: HoursOwner[]
 let sent: { method: string; path: string; body?: ShiftInput & { emailTo?: string[] } }[]
 let asked: string[]
 let notSentTo: string[]
 
-// A tiny version of the API
 async function fakeApi(path: string, init?: RequestInit) {
   const method = init?.method ?? 'GET'
 
@@ -24,7 +22,6 @@ async function fakeApi(path: string, init?: RequestInit) {
     if (path === '/api/shifts/drafts')
       return Response.json({ added: (JSON.parse(init!.body as string) as { shifts: [] }).shifts.length })
 
-    // Nobody's email failed. The tests that need it change this
     return Response.json({ notSentTo })
   }
 
@@ -33,7 +30,6 @@ async function fakeApi(path: string, init?: RequestInit) {
   if (path.startsWith('/api/shifts/people')) return Response.json({ data: people })
 
   if (path.startsWith('/api/shifts')) {
-    // Only the days you ask for, like the real API
     const query = new URLSearchParams(path.split('?')[1])
 
     return Response.json({
@@ -51,7 +47,7 @@ async function fakeApi(path: string, init?: RequestInit) {
 }
 
 beforeEach(() => {
-  // Friday 4 December, 12:00 at the bar. Only the date is fake: the rest needs timers that really run
+  // Only the date is fake: the rest needs real timers
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-04T11:00:00Z') })
   shifts = [testShift()]
   people = [lisa, tom].map((person) => ({ ...person, week: everyDay, exceptions: [] }))
@@ -66,8 +62,8 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-// jsdom does not draw anything, so every box is 0 by 0. For dragging we need to know where things are:
-// every day is 100 wide, every person is 50 high, and the hours of the Day view are 1 pixel per minute
+// jsdom has no layout, so fake sizes for dragging: a day is 100 wide,
+// a person 50 high, and the Day view has 1 pixel per minute
 function fakeBox(this: Element) {
   const { day, person, track } = (this as HTMLElement).dataset
   const indexOf = (name: string) => [...document.querySelectorAll(`[data-${name}]`)].indexOf(this)
@@ -76,13 +72,11 @@ function fakeBox(this: Element) {
 
   if (person) return new DOMRect(0, 50 + indexOf('person') * 50, 700, 50)
 
-  // All day open: from 00:00 until 02:00 at night
   if (track !== undefined) return new DOMRect(0, 0, 26 * 60, 50)
 
   return new DOMRect()
 }
 
-// The route keeps these two in the address. Here a state is enough
 function Page({ role, startView }: { role: User['role']; startView: RosterView }) {
   const [address, setAddress] = useState<{ view: RosterView; date?: string }>({ view: startView })
 
@@ -113,7 +107,6 @@ type Point = { x: number; y: number }
 
 const mouse = ({ x, y }: Point) => ({ pointerType: 'mouse', button: 0, clientX: x, clientY: y, bubbles: true })
 
-// Press on the element and move the mouse, but don't let go yet. Gives back a function that lets go
 function hold(element: Element, from: Point, to: Point) {
   fireEvent(element, new PointerEvent('pointerdown', mouse(from)))
   fireEvent(window, new PointerEvent('pointermove', mouse(to)))
@@ -121,7 +114,6 @@ function hold(element: Element, from: Point, to: Point) {
   return () => fireEvent(window, new PointerEvent('pointerup', mouse(to)))
 }
 
-// Press on the element, and let go on another place
 function drag(element: Element, from: Point, to: Point) {
   hold(element, from, to)()
 }
@@ -157,7 +149,6 @@ describe('the Week view', () => {
   })
 
   it('shows Copy last week only in a week that is not over yet', async () => {
-    // Also when the week already has a shift
     shifts = [testShift()]
     await renderPage()
 
@@ -167,7 +158,6 @@ describe('the Week view', () => {
 
     expect(screen.queryByRole('button', { name: 'Copy last week' })).not.toBeInTheDocument()
 
-    // Not in the Day view
     await userEvent.click(button('Go to this week'))
     await userEvent.click(screen.getByRole('tab', { name: 'Day' }))
 
@@ -176,9 +166,7 @@ describe('the Week view', () => {
 
   it('copies last week, and says which shifts it can not copy and why', async () => {
     shifts = [
-      // This week: Lisa already works on Friday
       testShift(),
-      // Last week. Monday is over now
       testShift({ id: 'monday', person: tom, date: '2026-11-23' }),
       testShift({ id: 'friday', date: '2026-11-27' }),
       testShift({ id: 'saturday', person: tom, date: '2026-11-28' }),
@@ -222,7 +210,6 @@ describe('the Week view', () => {
     expect(field('Position')).toHaveTextContent('Bar')
     expect(screen.getByRole('radio', { name: 'Draft' })).toBeChecked()
 
-    // You still have to pick the times
     await userEvent.click(button('Save'))
     expect(await screen.findByRole('alert')).toHaveTextContent('Fill in this field')
 
@@ -243,7 +230,6 @@ describe('the Week view', () => {
           endTime: '02:00',
           status: 'draft',
           notes: 'Bring your keys',
-          // A draft: the staff can't see it, so nobody gets an email
           emailTo: [],
         },
       },
@@ -264,7 +250,6 @@ describe('the Week view', () => {
 
     await dialog()
 
-    // The roster already shows where it goes, so the dialog only has the new values
     expect(screen.queryByText(/You changed/)).not.toBeInTheDocument()
     expect(field('Person')).toHaveTextContent('Tom')
     expect(screen.getByLabelText('Date')).toHaveTextContent('Sat 5 Dec')
@@ -298,10 +283,8 @@ describe('the Week view', () => {
   it('shows with the mouse where a shift can not go', async () => {
     shifts = [testShift(), testShift({ id: 'over', date: '2026-12-01', endTime: '20:00' })]
     await renderPage()
-    // The cursor, see index.css
     const cursor = () => document.documentElement.dataset.drag
 
-    // Thursday is in the past
     let release = hold(shiftOfLisa(), { x: 450, y: 75 }, { x: 350, y: 75 })
 
     expect(cursor()).toBe('not-allowed')
@@ -311,7 +294,6 @@ describe('the Week view', () => {
     expect(cursor()).toBeUndefined()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
-    // Saturday is fine
     release = hold(shiftOfLisa(), { x: 450, y: 75 }, { x: 550, y: 75 })
 
     expect(cursor()).toBe('grabbing')
@@ -321,7 +303,6 @@ describe('the Week view', () => {
     await userEvent.click(button('Cancel'))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
-    // This one is over, so it can't go anywhere
     release = hold(button(/^Lisa, Tue 1 Dec/), { x: 150, y: 75 }, { x: 550, y: 75 })
 
     expect(cursor()).toBe('not-allowed')
@@ -393,7 +374,6 @@ describe('the Day view', () => {
     expect(field('Person')).toHaveTextContent('Tom')
     expect(field('Start')).toHaveTextContent('18:00')
     expect(field('End')).toHaveTextContent('01:00')
-    // Tom has no shift this week, so we can't guess the position
     expect(field('Position')).toHaveTextContent('Pick')
 
     await pick('Position', 'Floor')
@@ -407,7 +387,6 @@ describe('the Day view', () => {
     const row = screen.getByRole('row', { name: /Tom/ })
 
     expect(row.querySelector('[data-hour="23:00"]')).toBeInTheDocument()
-    // This day has 00:00 twice: at the start, and at the end. Only the first one is on this day
     expect(row.querySelectorAll('[data-hour="00:00"]')).toHaveLength(1)
 
     await userEvent.click(row.querySelector('[data-hour="18:00"]')!)
@@ -429,7 +408,6 @@ describe('the Day view', () => {
     expect(zoom('6h')).toBeChecked()
     expect(localStorage.getItem('bardash:roster-zoom')).toBe('6')
 
-    // The Week view always has 7 days
     await userEvent.click(screen.getByRole('tab', { name: 'Week' }))
 
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
@@ -468,11 +446,9 @@ describe('the order of the rows', () => {
 
     expect(names()).toEqual(['Tom', 'Lisa'])
     expect(JSON.parse(localStorage.getItem('bardash:roster-order')!)).toEqual([tom.id, lisa.id])
-    // Saved straight away, without a dialog and without the API
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(sent).toEqual([])
 
-    // The Day view and the Person field follow it
     await userEvent.click(screen.getByRole('tab', { name: 'Day' }))
 
     expect(names()).toEqual(['Tom', 'Lisa'])
@@ -496,7 +472,6 @@ describe('the order of the rows', () => {
 
 describe('the dialog', () => {
   it('puts the people who can work then first, and the others below', async () => {
-    // Tom is on holiday today
     people[1]!.exceptions = [testException({ reason: 'holiday' })]
     await renderPage()
     await userEvent.click(button('Add shift'))
@@ -566,7 +541,6 @@ describe('the dialog', () => {
     shifts = [testShift({ date: '2026-12-03' })]
     await renderPage()
     const old = button('Lisa, Thu 3 Dec, 17:00–23:00, Bar')
-    // And you can't drag it
     drag(old, { x: 350, y: 75 }, { x: 550, y: 75 })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
@@ -589,7 +563,6 @@ describe('the dialog', () => {
     const question = await screen.findByRole('alertdialog')
 
     expect(question).toHaveTextContent('Lisa, Fri 4 Dec, 17:00–23:00')
-    // It is published, so Lisa gets an email that it is cancelled, unless you untick it
     expect(within(question).getByRole('checkbox', { name: 'Email Lisa that the shift is cancelled' })).toBeChecked()
     expect(sent).toEqual([])
 
@@ -610,7 +583,6 @@ describe('the staff', () => {
     expect(screen.queryByRole('button', { name: /Add shift/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copy last week' })).not.toBeInTheDocument()
     expect(screen.queryByRole('row', { name: /Planned/ })).not.toBeInTheDocument()
-    // They are not allowed to ask who can work when
     expect(asked.some((path) => path.startsWith('/api/shifts/people'))).toBe(false)
   })
 

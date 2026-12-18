@@ -18,8 +18,7 @@ function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
 
 function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) {
   return (
-    // forceRender: Base UI leaves out the backdrop when this dialog opens inside another one (like a sheet).
-    // We want it anyway, so the open sheet is darkened too and only the question stands out
+    // forceRender: Base UI leaves out the backdrop of a nested dialog
     <AlertDialogPrimitive.Backdrop
       forceRender
       data-slot="alert-dialog-overlay"
@@ -123,8 +122,6 @@ function AlertDialogDescription({
   )
 }
 
-// A red action (Delete, Discard) is a solid red button with light text, in light and dark mode.
-// Stronger than the normal red button (red text on a pale red background), so the dangerous choice stands out
 function AlertDialogAction({ className, variant, ...props }: React.ComponentProps<typeof Button>) {
   return (
     <Button

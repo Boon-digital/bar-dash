@@ -6,7 +6,6 @@ import { SetPasswordPage } from '@/features/auth/SetPasswordPage'
 
 const owner = { email: 'anna@bardash.test', name: 'Anna de Vries' }
 
-// First call: check the link. Second call: save the password
 function mockApi(...responses: Response[]) {
   const fetch = vi.fn()
   for (const response of responses) fetch.mockResolvedValueOnce(response)

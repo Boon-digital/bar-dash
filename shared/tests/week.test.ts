@@ -27,7 +27,6 @@ describe('weekNumber', () => {
   it.each([
     ['2026-12-04', 49],
     ['2026-01-01', 1],
-    // The last days of a year can be in week 1 of the next year, and the first days in week 53 of the last year
     ['2025-12-29', 1],
     ['2027-01-03', 53],
     ['2027-01-04', 1],

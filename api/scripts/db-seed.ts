@@ -1,8 +1,5 @@
-// Fills your local database with people from The Simpsons and their shifts, so there is something to see in the roster.
-//   npm run db:seed
-// It never touches your own users and their shifts. Run it again whenever you like, e.g. next week:
-// then only the Simpsons start over, with shifts around that day.
-// This is not a migration, because those also run on production
+// Fills the local database with test people (The Simpsons) and their shifts.
+// Only resets the Simpsons, never your own users
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import {
   allDay,
@@ -30,10 +27,8 @@ type SeedShift = [day: number, startTime: string, endTime: string, notes?: strin
 interface SeedPerson {
   name: string
   role?: InviteUser['role']
-  // When they can work. Without it: all day, every day
   week?: HoursDay[]
   thisWeek: SeedShift[]
-  // Last week and next week
   otherWeeks: SeedShift[]
 }
 
@@ -42,7 +37,6 @@ const hours = (days: number[], times: { startTime: string; endTime: string }): H
 
 const people: SeedPerson[] = [
   {
-    // The manager. He also is the one who made all the shifts below
     name: 'Moe Szyslak',
     role: 'admin',
     thisWeek: [
@@ -81,7 +75,6 @@ const people: SeedPerson[] = [
     ],
   },
   {
-    // Sick, from today. So his shifts are grey
     name: 'Barney Gumble',
     thisWeek: [
       [thu, '18:00', '00:00'],
@@ -95,7 +88,6 @@ const people: SeedPerson[] = [
     ],
   },
   {
-    // Never works on Saturday and Sunday
     name: 'Ned Flanders',
     week: hours([mon, tue, wed, thu, fri], allDay),
     thisWeek: [
@@ -145,7 +137,6 @@ const people: SeedPerson[] = [
     ],
   },
   {
-    // Two shifts on Friday with a break in between
     name: 'Selma Bouvier',
     thisWeek: [
       [tue, '20:00', '01:30'],
@@ -169,7 +160,6 @@ const people: SeedPerson[] = [
     ],
   },
   {
-    // Drives the school bus, so he can only work in the evening
     name: 'Otto Mann',
     week: hours([mon, tue, wed, thu, fri], { startTime: '18:00', endTime: '03:00' }).concat(hours([sat, sun], allDay)),
     thisWeek: [
@@ -195,14 +185,13 @@ const people: SeedPerson[] = [
     ],
   },
   {
-    // Nothing planned yet
     name: 'Krusty the Clown',
     thisWeek: [],
     otherWeeks: [],
   },
 ]
 
-// Emails that end with .test never exist, so nobody real can ever get one
+// Emails ending in .test never exist, so nobody real gets one
 const emailOf = (name: string) => `${name.toLowerCase().replaceAll(' ', '.')}@springfield.test`
 
 function addDays(day: string, amount: number) {
@@ -212,7 +201,7 @@ function addDays(day: string, amount: number) {
   return date.toISOString().slice(0, 10)
 }
 
-// Someone you removed in the app comes back
+// Also restores people removed in the app
 async function findOrInvite(input: InviteUser) {
   const [existing] = await db
     .select()
@@ -225,7 +214,7 @@ async function findOrInvite(input: InviteUser) {
 async function seed() {
   const { timezone } = await getCompany()
   const today = todayIn(timezone)
-  // getUTCDay: 0 = Sunday, so this is how many days ago it was Monday
+  // Days since Monday (getUTCDay: 0 = Sunday)
   const monday = addDays(today, -((new Date(today).getUTCDay() + 6) % 7))
   const activePositions = await db
     .select()
@@ -235,7 +224,7 @@ async function seed() {
 
   if (activePositions.length === 0) throw new Error('Add a position on the Company page first')
 
-  // A new database has no opening hours yet, and then every shift would have a warning
+  // A new database has no opening hours, which would give every shift a warning
   if ((await getWeek(null)).length === 0) {
     await saveWeek(null, hours([tue, wed, thu, fri, sat], { startTime: '16:00', endTime: '01:30' }))
   }
@@ -251,7 +240,6 @@ async function seed() {
   const idOf = (name: string) => ids[people.findIndex((person) => person.name === name)]!
   const createdBy = idOf('Moe Szyslak')
 
-  // Start over, but only for these people
   await db
     .delete(scheduleExceptions)
     .where(inArray(scheduleExceptions.userId, ids))
@@ -275,7 +263,6 @@ async function seed() {
     const rows: (typeof shifts.$inferInsert)[] = []
 
     for (const [i, person] of people.entries()) {
-      // Everyone has their own position, so all of them have people
       const positionId = activePositions[i % activePositions.length]!.id
 
       for (const week of [-1, 0, 1]) {

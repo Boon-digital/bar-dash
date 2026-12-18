@@ -40,7 +40,6 @@ function createPosition(name: string) {
   )
 }
 
-// A Friday far away, so it is never in the past
 const friday = '2099-12-04'
 const saturday = '2099-12-05'
 
@@ -73,7 +72,7 @@ const rowOf = (id: string) =>
       .where(eq(shifts.id, id)),
   )
 
-// The API refuses a shift in the past, so this one goes straight into the database. It was 1 January 2020, 18:00-23:00
+// The API refuses a shift in the past, so this goes straight into the database
 function createOldShift() {
   return first(
     db
@@ -181,7 +180,6 @@ describe('adding a shift', () => {
       endTime: '02:00',
       status: 'draft',
       notes: 'You open the bar',
-      // Nobody got an email, so there is nobody it failed for
       notSentTo: [],
     })
     expect((await rowOf(res.body.id)).createdBy).toBe(admin.id)
@@ -351,7 +349,6 @@ describe('deleting a shift', () => {
     expect((await rowOf(id)).status).toBe('cancelled')
     expect((await list()).body.data).toHaveLength(0)
     expect((await list(friday, friday, lisaCookie)).body.data).toHaveLength(0)
-    // It is gone for the app, so you can't change or delete it again
     expect((await change(id)).status).toBe(404)
     expect((await remove(id)).status).toBe(404)
   })

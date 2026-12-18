@@ -1,4 +1,4 @@
-// passport-microsoft ships without types. This describes the small part we use.
+// passport-microsoft has no types: this covers the part we use
 declare module 'passport-microsoft' {
   import { Strategy as PassportStrategy } from 'passport'
 

@@ -1,8 +1,7 @@
 import type { DbUser } from '../db/index.ts'
 
-// Both are set by `loadUser` in lib/auth.ts, and are the same person unless a developer is logged in as someone else:
-// - `req.user`: whose rights and data you get. Use this one for almost everything
-// - `req.realUser`: who is really behind the screen. Use this one to save who did something (created_by)
+// `req.user`: whose rights and data you get. Use this for almost everything
+// `req.realUser`: who is really there. Differs while impersonating
 declare global {
   namespace Express {
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type

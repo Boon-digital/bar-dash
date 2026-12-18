@@ -5,9 +5,6 @@ import { buttonVariants } from '@/components/ui/button'
 import { EmptyState } from './EmptyState'
 import { ErrorState } from './ErrorState'
 
-// Shown by the router (see main.tsx) instead of a page
-
-// The address does not exist
 export function PageNotFound() {
   const { t } = useTranslation()
 
@@ -27,7 +24,6 @@ export function PageNotFound() {
   )
 }
 
-// Something broke while opening the page, e.g. the API is not running
 export function PageError({ error }: ErrorComponentProps) {
   const { t } = useTranslation()
 

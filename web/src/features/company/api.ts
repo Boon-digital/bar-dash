@@ -12,7 +12,7 @@ export function useUpdateCompany() {
 
   return useMutation({
     mutationFn: (input: Company) => apiFetch<Company>('/api/company', { method: 'PUT', body: JSON.stringify(input) }),
-    // The API sends back what it saved, so we don't have to ask for it again
+    // The API sends back what it saved, so no refetch
     onSuccess: (saved) => queryClient.setQueryData(companyQuery.queryKey, saved),
   })
 }

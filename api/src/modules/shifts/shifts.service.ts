@@ -20,7 +20,6 @@ import { emailWeeks } from './shift-emails.ts'
 import { newsAboutChange, newsAboutPublish } from './shift-news.ts'
 import { selectShifts, startsBetween } from './shift-query.ts'
 
-// The shifts that start on these days
 export function listShifts({ from, to }: ShiftPeriod, currentUser: DbUser): Promise<Shift[]> {
   const seesDrafts = can(currentUser.role, 'roster.manage')
 
@@ -29,9 +28,7 @@ export function listShifts({ from, to }: ShiftPeriod, currentUser: DbUser): Prom
     .orderBy(asc(shifts.startsAt), asc(users.name))
 }
 
-// Two shifts of one person at the same time are allowed, like a shift when someone is not available:
-// the roster shows a warning, and the manager decides.
-// emailTo: who gets an email. Only counts when you publish it right away
+// Overlapping shifts are allowed: the roster only warns
 export async function addShift(input: ShiftInput, createdBy: string, emailTo: string[]): Promise<Shift & EmailResult> {
   const created = await db.transaction(async (tx) => {
     const [row] = await tx
@@ -46,8 +43,6 @@ export async function addShift(input: ShiftInput, createdBy: string, emailTo: st
   return { ...created, notSentTo }
 }
 
-// Many drafts at once, for Copy last week. All are saved, or none when one of them is wrong.
-// The browser already left out the ones with a warning. Nobody gets an email: staff don't see a draft
 export async function addDrafts(inputs: DraftInput[], createdBy: string): Promise<{ added: number }> {
   const added = await db.transaction(async (tx) => {
     const rows = []
@@ -65,7 +60,6 @@ export async function addDrafts(inputs: DraftInput[], createdBy: string): Promis
   return { added: added.length }
 }
 
-// Live right away, also when it is published (173). emailTo: who gets an email about it, see shiftEmailSchema
 export async function updateShift(
   id: string,
   input: ShiftInput,
@@ -74,11 +68,10 @@ export async function updateShift(
 ): Promise<Shift & EmailResult> {
   const { before, after } = await db.transaction(async (tx) => {
     const shift = await findShift(tx, id)
-    // What the staff saw until now
     const old = await getShift(tx, id)
     const moments = await toMoments(tx, input)
 
-    // The staff have seen it, so it can't silently disappear. You can delete it: then it becomes cancelled
+    // Published can't become a draft again: delete it to cancel
     if (shift.status === 'published' && input.status === 'draft') {
       throw new AppError('VALIDATION_ERROR', 'A published shift cannot become a draft again')
     }
@@ -88,13 +81,11 @@ export async function updateShift(
     } else {
       if (isOver(moments)) throw new AppError('SHIFT_IN_PAST', 'You cannot move a shift to the past')
 
-      // A shift keeps its person and position when those are removed. You only can't pick them again
       if (input.userId !== shift.userId) await checkPerson(tx, input.userId)
 
       if (input.positionId !== shift.positionId) await checkPosition(tx, input.positionId)
     }
 
-    // The first time the staff can see it
     const publishedAt = shift.status === 'draft' && input.status === 'published' ? new Date() : shift.publishedAt
     await tx
       .update(shifts)
@@ -108,8 +99,7 @@ export async function updateShift(
   return { ...after, notSentTo }
 }
 
-// A draft is really gone: nobody but the managers ever saw it. A published one stays in the database as cancelled,
-// and the person can get an email that it is cancelled (85)
+// A draft is deleted, a published shift becomes cancelled
 export async function removeShift(id: string, email: boolean, sentBy: string): Promise<EmailResult> {
   const removed = await db.transaction(async (tx) => {
     const shift = await findShift(tx, id)
@@ -136,8 +126,7 @@ export async function removeShift(id: string, email: boolean, sentBy: string): P
   return { notSentTo }
 }
 
-// Publishes all drafts that start on these days, also the ones that are over: then the week is done (175).
-// Everyone with a newly published shift can get one email with their whole week (176)
+// Also publishes shifts that are over
 export async function publishShifts(
   { from, to, email }: PublishInput,
   sentBy: string,
@@ -165,8 +154,7 @@ export async function publishShifts(
 
 // ---------- Helpers ----------
 
-// After a change: the email to the people in emailTo whose week really changed. Only what the staff can see
-// counts, so a draft is the same as no shift at all
+// Only what the staff can see counts: a draft is the same as no shift
 function emailAbout(before: Shift | null, after: Shift | null, emailTo: string[], sentBy: string) {
   const seen = (shift: Shift | null) => (shift?.status === 'published' ? shift : null)
   const news = newsAboutChange(seen(before), seen(after)).filter((item) => emailTo.includes(item.userId))
@@ -183,7 +171,7 @@ async function getShift(tx: Tx, id: string): Promise<Shift> {
   return shift!
 }
 
-// The row itself, to change it. for('update'): someone else who changes this shift waits until we are done
+// for('update'): locks the row until the transaction ends
 async function findShift(tx: Tx, id: string) {
   const [shift] = await tx
     .select()
@@ -196,12 +184,10 @@ async function findShift(tx: Tx, id: string) {
   return shift
 }
 
-// The fields you can save as they are. The date and times become moments first
 function toRow({ userId, positionId, status, notes }: ShiftInput) {
   return { userId, positionId, status, notes }
 }
 
-// A new shift as a row for the database. Refuses one that is over, and a person or position that is removed
 async function toNewRow(tx: Tx, input: ShiftInput, createdBy: string) {
   const moments = await toMoments(tx, input)
 
@@ -213,7 +199,7 @@ async function toNewRow(tx: Tx, input: ShiftInput, createdBy: string) {
   return { ...toRow(input), ...moments, createdBy, publishedAt: input.status === 'published' ? new Date() : null }
 }
 
-// "2026-12-04" and "18:00" on the clock of the bar become an exact moment. Also used by scripts/db-seed.ts
+// Date and time on the bar's clock → exact moment
 export async function toMoments(
   tx: Tx,
   { date, startTime, endTime }: Pick<ShiftInput, 'date' | 'startTime' | 'endTime'>,
@@ -232,7 +218,7 @@ export async function toMoments(
   return moments!
 }
 
-// A shift that is busy now is not over yet, so you can still change it
+// A shift that is busy now is not over yet
 function isOver({ endsAt }: Moments) {
   return endsAt <= new Date()
 }

@@ -1,40 +1,33 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 
-// With fewer pixels than this it is a click: your hand is never perfectly still
+// Fewer pixels = a click: a hand is never perfectly still
 const MIN_DISTANCE = 5
 
-// What it means if you let go here: a result, 'nothing' (it is still in the same place) or 'blocked' (it can't go here)
+// 'nothing': same place. 'blocked': can't go here
 export type DragResult<T> = T | 'nothing' | 'blocked'
 
-// What scrolls when you drag something to its side. 'window' is the page, up and down. Or an element that scrolls
-// sideways: `fixedLeft` is how many pixels on its left stay in place (e.g. names that stick), so it scrolls next to them
+// `fixedLeft`: pixels on the left that stay in place, e.g. sticky names
 export type Scroller = 'window' | { element: RefObject<HTMLElement | null>; fixedLeft: number }
 
-// The mouse while you drag: grabbing to move something, ew-resize to make it longer or shorter.
-// Over a place where it can't go it becomes not-allowed, so you see why nothing happens
 type Cursor = 'grabbing' | 'ew-resize'
 
-// Follows the mouse from the moment you press until you let go. Moving, resizing and drawing all use it.
-// T is what you get when you let go, e.g. the new place of a shift
 export function useDrag<T extends object>(scroller: Scroller, onDrop: (result: T) => void) {
-  // What you would get if you let go now, so the view can already show it
   const [preview, setPreview] = useState<T | null>(null)
   const stopListening = useRef<() => void>(undefined)
 
-  // The page can disappear while you are dragging
+  // The page can disappear while dragging
   useEffect(() => () => stopListening.current?.(), [])
 
-  // Use it as onPointerDown. toResult: what does it mean if the mouse is here?
-  // It runs again after every movement and scroll, so always ask the browser where things are now
+  // Runs again after every move and scroll, so always measure fresh
   function start(
     event: ReactPointerEvent,
     toResult: (mouse: PointerEvent) => DragResult<T>,
     cursor: Cursor = 'grabbing',
   ) {
-    // With a finger the same movement scrolls the page. And only the left button of the mouse
+    // A finger scrolls the page. Only the left mouse button
     if (event.pointerType !== 'mouse' || event.button !== 0) return
 
-    // The side of a shift is in the shift, and the shift is in the row: only the first one counts
+    // The side is inside the shift, inside the row: only the first counts
     event.stopPropagation()
     const pressed = { x: event.clientX, y: event.clientY }
     let mouse = event.nativeEvent
@@ -44,7 +37,7 @@ export function useDrag<T extends object>(scroller: Scroller, onDrop: (result: T
     function update() {
       result = toResult(mouse)
       setPreview(typeof result === 'object' ? result : null)
-      // On <html> and not in React: the cursor has to be the same everywhere, also outside the table (see index.css)
+      // On <html>, not React: the cursor must apply everywhere
       document.documentElement.dataset.drag = result === 'blocked' ? 'not-allowed' : cursor
     }
 
@@ -58,22 +51,20 @@ export function useDrag<T extends object>(scroller: Scroller, onDrop: (result: T
       update()
     }
 
-    // The mouse stays where it is, but there is something else below it now
+    // The mouse stays, but something else is below it now
     function onScroll() {
       if (state === 'dragging') update()
     }
 
-    // Runs before every time the browser draws the screen, about 60 times per second
     function scrollAtSide() {
       if (signal.aborted) return
 
-      // Scrolling also sends a scroll event, so onScroll does the rest
+      // The scroll event does the rest
       if (state === 'dragging') scrollTowards()
 
       requestAnimationFrame(scrollAtSide)
     }
 
-    // The page up and down, or an element sideways
     function scrollTowards() {
       if (scroller === 'window') {
         const step = scrollStep(mouse.clientY, pressed.y, 0, window.innerHeight)
@@ -103,7 +94,6 @@ export function useDrag<T extends object>(scroller: Scroller, onDrop: (result: T
       stopListening.current?.()
       setPreview(null)
 
-      // Just a click: then the onClick of the shift or the cell does its work
       if (state === 'pressed') return
 
       ignoreNextClick()
@@ -111,13 +101,13 @@ export function useDrag<T extends object>(scroller: Scroller, onDrop: (result: T
       if (state === 'dragging' && typeof result === 'object') onDrop(result)
     }
 
-    // The browser takes over, e.g. because another window opens
+    // The browser takes over, e.g. another window opens
     function onCancel() {
       state = 'cancelled'
       onUp()
     }
 
-    // One controller removes all of them at once
+    // One AbortController removes all listeners
     const controller = new AbortController()
     const { signal } = controller
     stopListening.current = () => {
@@ -128,7 +118,7 @@ export function useDrag<T extends object>(scroller: Scroller, onDrop: (result: T
     window.addEventListener('pointerup', onUp, { signal })
     window.addEventListener('pointercancel', onCancel, { signal })
     window.addEventListener('keydown', onKey, { signal })
-    // capture: a scroll event does not go up to the window by itself
+    // capture: scroll events don't bubble up to the window
     window.addEventListener('scroll', onScroll, { signal, capture: true })
     requestAnimationFrame(scrollAtSide)
   }
@@ -136,12 +126,10 @@ export function useDrag<T extends object>(scroller: Scroller, onDrop: (result: T
   return { preview, start }
 }
 
-// How close to the side it starts to scroll, and how many pixels it scrolls each time when you are all the way there
 const SIDE = 48
 const FASTEST = 10
 
-// The closer to the side, the faster. Only when you moved to that side: otherwise a shift that is already there would
-// start to scroll as soon as you pick it up
+// Faster closer to the side. Only when moving toward it, or a shift already there scrolls on pickup
 export function scrollStep(x: number, pressedX: number, left: number, right: number) {
   const toLeft = left + SIDE - x
   const toRight = x - (right - SIDE)
@@ -153,18 +141,16 @@ export function scrollStep(x: number, pressedX: number, left: number, right: num
   return 0
 }
 
-// After letting go the browser also sends a click. Without this, that would open a second dialog
+// After letting go the browser also sends a click, which would open a second dialog
 function ignoreNextClick() {
   const controller = new AbortController()
   window.addEventListener('click', (event) => event.stopImmediatePropagation(), {
     capture: true,
     signal: controller.signal,
   })
-  // The click comes right away. After that, clicks count again
   setTimeout(() => controller.abort())
 }
 
-// The row or column that the mouse is in. Outside the table it is the nearest one
 export function nearest(elements: Iterable<HTMLElement>, mouse: PointerEvent, direction: 'x' | 'y') {
   let best: HTMLElement | undefined
   let bestDistance = Infinity

@@ -201,7 +201,6 @@ describe('developers in /api/users', () => {
     const url = `/api/users/${developer.id}`
     const patch = await request(app).patch(url).set('Cookie', adminCookie).send({ email: 'mine@bardash.test' })
     const remove = await request(app).delete(url).set('Cookie', adminCookie)
-    // With this link the admin could choose a password, and log in as the developer
     const passwordLink = await request(app).post(`${url}/password-link`).set('Cookie', adminCookie)
 
     expect([patch.status, remove.status, passwordLink.status]).toEqual([404, 404, 404])

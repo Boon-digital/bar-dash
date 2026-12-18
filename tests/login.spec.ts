@@ -16,7 +16,7 @@ test('explains why the login did not work', async ({ page }) => {
 })
 
 test('the login buttons send you to Google and Microsoft', async ({ request }) => {
-  // We only check the first step: logging in at Google itself needs a real account
+  // Only the first step: Google needs a real account
   const google = await request.get('/api/auth/google', { maxRedirects: 0 })
   expect(google.status()).toBe(302)
   expect(google.headers().location).toContain('accounts.google.com')

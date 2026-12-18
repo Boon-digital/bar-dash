@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react'
 
-// The app tile from Figma (Components → Brand · Logo). Fixed brand colours, the same in every theme
+// Fixed brand colours, the same in every theme
 export function BarDashLogo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 256 256" fill="none" aria-hidden="true" {...props}>

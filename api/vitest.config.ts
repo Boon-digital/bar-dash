@@ -17,13 +17,13 @@ export default defineConfig({
       GOOGLE_CLIENT_SECRET: 'test',
       MICROSOFT_CLIENT_ID: 'test',
       MICROSOFT_CLIENT_SECRET: 'test',
-      // Never send real email from a test, also when your env file has a Resend key. Empty = not set
+      // Never send real email from a test. Empty = not set
       RESEND_API_KEY: '',
       EMAIL_FROM: '',
       EMAIL_REDIRECT_TO: '',
     },
     globalSetup: ['./tests/global-setup.ts'],
-    // All test files share one test database, so run them one after another
+    // One shared test database, so files run one after another
     fileParallelism: false,
   },
 })

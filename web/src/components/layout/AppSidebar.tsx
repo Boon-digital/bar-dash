@@ -21,11 +21,9 @@ import {
 import { UserMenu } from './UserMenu'
 
 interface NavItem {
-  // The name of the text in src/locales/
   title: ParseKeys
   to: NonNullable<LinkProps['to']>
   icon: LucideIcon
-  // The right you need to see this item
   permission: Permission
 }
 
@@ -47,7 +45,6 @@ export function AppSidebar({ user, onOpenSettings }: { user: User; onOpenSetting
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem className="flex items-center gap-1">
-            {/* Hidden when collapsed, so only the button to open the menu again is left */}
             <div className="flex h-12 flex-1 items-center gap-2 px-2 group-data-[collapsible=icon]:hidden">
               <BarDashLogo className="size-8 shrink-0" />
               <span className="font-semibold">BarDash</span>
@@ -75,7 +72,6 @@ function NavGroup({ label, items, user }: { label: string; items: NavItem[]; use
   const { isMobile, setOpenMobile } = useSidebar()
   const allowedItems = items.filter((item) => can(user.role, item.permission))
 
-  // Nothing in this group for you? Then no empty group with only a label either
   if (allowedItems.length === 0) return null
 
   return (
@@ -85,8 +81,7 @@ function NavGroup({ label, items, user }: { label: string; items: NavItem[]; use
         <SidebarMenu>
           {allowedItems.map((item) => (
             <SidebarMenuItem key={item.title}>
-              {/* render: the menu button is drawn as a router Link. On a phone the menu covers the page,
-                  so close it after you pick something */}
+              {/* render: the button is a router Link. Closes the menu on a phone */}
               <SidebarMenuButton
                 render={<Link to={item.to} onClick={() => isMobile && setOpenMobile(false)} />}
                 isActive={pathname.startsWith(item.to)}

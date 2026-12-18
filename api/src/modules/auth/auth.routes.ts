@@ -20,16 +20,13 @@ import { findLinkOwner, loginWithPassword, setPasswordWithLink } from './passwor
 
 export const authRoutes = Router()
 
-// Step 1: the login button links here, and we send the browser on to Google or Microsoft
 authRoutes.get('/google', passport.authenticate('google', { scope: ['profile', 'email'], prompt: 'select_account' }))
 authRoutes.get('/microsoft', passport.authenticate('microsoft', { prompt: 'select_account' }))
 
-// Step 2: Google or Microsoft sends the browser back here
 authRoutes.get('/google/callback', finishLogin('google'))
 authRoutes.get('/microsoft/callback', finishLogin('microsoft'))
 
-// At most 10 failed attempts per 15 minutes per IP address, so nobody can try thousands of passwords.
-// The count lives in memory: fine for one server. With more servers it needs a shared store
+// Counts in memory: only works with one server
 const passwordLoginLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -45,7 +42,6 @@ authRoutes.post('/password/login', passwordLoginLimit, async (req, res) => {
   res.json(toUserResponse(user))
 })
 
-// The "choose your password" page asks who the link is for, and shows the email
 authRoutes.post('/password/check-link', async (req, res) => {
   const { token } = passwordTokenSchema.parse(req.body)
   const user = await findLinkOwner(token)
@@ -55,7 +51,6 @@ authRoutes.post('/password/check-link', async (req, res) => {
 authRoutes.post('/password/set', async (req, res) => {
   const { token, password } = setPasswordSchema.parse(req.body)
   const user = await setPasswordWithLink(token, password)
-  // Choosing a password logs you in straight away
   await logIn(req, user.id)
   res.json(toUserResponse(user))
 })
@@ -65,13 +60,11 @@ authRoutes.get('/me', requireAuth, (req, res) => {
   res.json(me)
 })
 
-// Everyone may change their own settings, so this needs no permission
 authRoutes.patch('/me', requireAuth, async (req, res) => {
   const user = await updateMe(req.user!.id, updateMeSchema.parse(req.body))
   res.json(toUserResponse(user))
 })
 
-// Log in as someone else. We only add who to the session, so the developer can go back without logging in again
 authRoutes.post('/impersonate', requirePermission('impersonate'), async (req, res) => {
   const { userId } = impersonateSchema.parse(req.body)
   const user = await getActiveUser(userId)
@@ -85,7 +78,7 @@ authRoutes.post('/impersonate', requirePermission('impersonate'), async (req, re
   res.status(204).end()
 })
 
-// Back to yourself. No permission needed: at this moment you only have the rights of the other person
+// No permission check: you have the other person's rights now
 authRoutes.delete('/impersonate', requireAuth, (req, res) => {
   if (req.session.impersonatedUserId) {
     logger.info(
@@ -112,7 +105,7 @@ function finishLogin(provider: AuthProvider): RequestHandler {
       if (err) return next(err)
 
       if (!user) {
-        // `?error=` from Google/Microsoft means the login itself failed (e.g. cancelled). Otherwise: not invited
+        // ?error= from the provider: login failed. Otherwise: not invited
         return res.redirect(req.query.error ? '/login?error=failed' : '/login?error=no-access')
       }
 

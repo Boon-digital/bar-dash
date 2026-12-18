@@ -5,7 +5,6 @@ import { planCopy } from '@/features/roster/toolbar/copy-week'
 import { toRosterShifts, type Roster, type RosterPerson } from '@/features/roster/roster'
 import { bar, everyDay, floor, lisa, testException, testShift, tom } from '../roster-data'
 
-// Last week is the week of `friday` (4 December). We copy to the week after it, and it is Tuesday 8 December now
 const nextFriday = '2026-12-11'
 const always: HoursSource = { week: everyDay, exceptions: [] }
 const lisaCan = (availability: HoursSource): RosterPerson => ({ ...lisa, availability, hasLeft: false })
@@ -76,7 +75,6 @@ describe('planCopy', () => {
     expect(reasons([testShift()], roster({ shifts: [planned] }))).toEqual([
       { kind: 'overlap', other: expect.objectContaining({ id: 'planned' }) },
     ])
-    // The first one is copied, the one after it is in its way
     expect(planCopy([testShift(), late], roster())).toMatchObject({
       copies: [{ startTime: '17:00' }],
       skipped: [{ reason: { kind: 'overlap', other: { id: 'copy-shift-id' } } }],

@@ -8,6 +8,7 @@ import {
   availabilityExceptionInputSchema,
   openingExceptionInputSchema,
   staffReasons,
+  type Hours,
   type HoursException,
   type HoursOwner,
 } from '@bardash/shared'
@@ -28,13 +29,12 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ApiError, errorMessage } from '@/lib/api'
 import { useSaveException } from './api'
-import { exceptionHours, isSameTime, normalHours, suggestHours, weekdayOf, type Hours, type HoursKind } from './hours'
+import { exceptionHours, isSameTime, normalHours, suggestHours, weekdayOf, type HoursKind } from './hours'
 import { formatDates, useHoursText, useReasonText } from './hours-text'
 import { HoursFields } from './HoursFields'
 import { RemoveExceptionButton } from './RemoveExceptionButton'
 
-// The same schemas as the API uses, so the form shows the same errors before anything is sent.
-// And whose exception it is: the API has that in the address
+// Whose exception it is: the API has that in the URL
 const ownerSchema = z.object({ ownerId: z.string().min(1) })
 const formSchemas = {
   openingHours: openingExceptionInputSchema.and(ownerSchema),
@@ -44,18 +44,14 @@ type FormValues = z.infer<typeof formSchemas.availability>
 
 interface FormProps {
   kind: HoursKind
-  // Who you can pick. With only one there is nothing to pick
   owners: HoursOwner[]
-  // The exception you change. Without it, you add a new one
   exception?: HoursException
-  // The date of today at the bar
   today: string
 }
 
 interface Props extends FormProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  // The button that opens the dialog. Not there when you open it with a row of the table
   trigger?: ReactElement
 }
 
@@ -71,14 +67,13 @@ export function ExceptionDialog({ open, onOpenChange, trigger, ...formProps }: P
           <DialogTitle>{formProps.exception ? t('exceptions.edit') : t('exceptions.add.title')}</DialogTitle>
           {onlyOwner && <DialogDescription>{onlyOwner.name}</DialogDescription>}
         </DialogHeader>
-        {/* Only exists while the dialog is open, so it always starts with the right values */}
+        {/* Mounted only while open, so it starts with the right values */}
         <ExceptionForm {...formProps} onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )
 }
 
-// onDone: after saving or removing
 function ExceptionForm({ kind, owners, exception, today, onDone }: FormProps & { onDone: () => void }) {
   const { t } = useTranslation()
   const hoursText = useHoursText(kind)
@@ -88,22 +83,20 @@ function ExceptionForm({ kind, owners, exception, today, onDone }: FormProps & {
     resolver: zodResolver(formSchemas[kind]),
     defaultValues: {
       ownerId: owners.length === 1 ? owners[0]!.id : '',
-      // A new one starts as closed today
       ...(exception ?? { startDate: today, endDate: today, startTime: null, endTime: null, reason: '' }),
     },
   })
   const values = useWatch({ control: form.control }) as FormValues
   const { startDate, endDate, reason } = values
   const owner = owners.find((other) => other.id === values.ownerId)
-  // The normal week, to show which hours it replaces
   const week = owner?.week ?? []
   const hours = exceptionHours(values)
   const weekday = weekdayOf(startDate)
-  // One that has started already may keep its start
+  // One that has started may keep its start
   const firstDay = exception && exception.startDate < today ? exception.startDate : today
 
   function changeStart(day: string) {
-    // Until moves along as long as it is one day, and it can never be before From
+    // Until follows From while it is one day, and never goes before it
     if (endDate === startDate || endDate < day) form.setValue('endDate', day)
 
     form.setValue('startDate', day)
@@ -124,7 +117,6 @@ function ExceptionForm({ kind, owners, exception, today, onDone }: FormProps & {
     }
   }
 
-  // With a clash, the API also sends the exception that is in the way
   function saveError(error: unknown) {
     if (!(error instanceof ApiError) || error.code !== 'EXCEPTION_CLASH') return errorMessage(error)
 
@@ -137,7 +129,6 @@ function ExceptionForm({ kind, owners, exception, today, onDone }: FormProps & {
   }
 
   return (
-    // noValidate: let our own checks show the errors, not the browser's popups
     <form noValidate onSubmit={form.handleSubmit(save)} className="flex flex-col gap-6">
       <FieldGroup>
         {owners.length > 1 && (
@@ -191,7 +182,6 @@ function ExceptionForm({ kind, owners, exception, today, onDone }: FormProps & {
             suggestion={suggestHours(kind, week, weekday)}
             onChange={changeHours}
           />
-          {/* With more days there is not one answer */}
           {owner && startDate === endDate && (
             <FieldDescription>
               {t('exceptions.normally', { hours: hoursText(normalHours(week, weekday)) })}
@@ -209,7 +199,6 @@ function ExceptionForm({ kind, owners, exception, today, onDone }: FormProps & {
               placeholder={t('exceptions.reasonExample')}
             />
           ) : (
-            // A list, so nobody types what is wrong with someone: that is private
             <Select value={reason} onValueChange={(next) => form.setValue('reason', next ?? '')}>
               <SelectTrigger id="exception-reason" className="w-full">
                 <SelectValue>{reasonText(reason) || t('exceptions.noReason')}</SelectValue>

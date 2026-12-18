@@ -1,5 +1,4 @@
-// Prints a one-time link where someone chooses a password. For when nobody can make one in the app,
-// e.g. the very first developer, or the only admin forgot their password:
+// Prints a one-time link to set a password:
 //   npm run user:password-link -- --email ruben@example.com
 import { parseArgs } from 'node:util'
 import { and, eq } from 'drizzle-orm'

@@ -15,7 +15,6 @@ describe('can', () => {
     expect(permissions.filter((permission) => can('user', permission))).toEqual(['roster.view'])
   })
 
-  // The start page is the roster (web/src/routes/_app/index.tsx). Without this right you have no page to land on
   it('gives every role a start page', () => {
     for (const role of userRoles) expect(can(role, 'roster.view')).toBe(true)
   })

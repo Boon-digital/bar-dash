@@ -30,7 +30,6 @@ export function InviteUserDialog({ currentUser }: { currentUser: User }) {
   const roleOptions = useRoleOptions(currentUser)
   const [open, setOpen] = useState(false)
   const inviteUser = useInviteUser()
-  // The same schema as the API uses, so the form shows the same errors before anything is sent
   const form = useForm({ resolver: zodResolver(inviteUserSchema), defaultValues: emptyForm })
 
   function handleOpenChange(next: boolean) {
@@ -45,7 +44,7 @@ export function InviteUserDialog({ currentUser }: { currentUser: User }) {
       toast.success(t('users.invite.done', { name: user.name }))
       handleOpenChange(false)
     } catch (error) {
-      // 409 = this email is already on the list: show that at the email
+      // 409 = email already in use
       const field = error instanceof ApiError && error.status === 409 ? 'email' : 'root'
       form.setError(field, { message: errorMessage(error) })
     }
@@ -58,7 +57,6 @@ export function InviteUserDialog({ currentUser }: { currentUser: User }) {
         {t('users.invite.button')}
       </DialogTrigger>
       <DialogContent>
-        {/* noValidate: let our own checks show the errors, not the browser's popups */}
         <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
           <DialogHeader>
             <DialogTitle>{t('users.invite.title')}</DialogTitle>
@@ -100,7 +98,7 @@ export function InviteUserDialog({ currentUser }: { currentUser: User }) {
               render={({ field }) => (
                 <Field>
                   <FieldLabel htmlFor="invite-role">{t('users.role')}</FieldLabel>
-                  {/* items: so the closed select shows "User", not the raw value "user" */}
+                  {/* items: the closed select shows the label, not the raw value */}
                   <Select name={field.name} items={roleOptions} value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger id="invite-role">
                       <SelectValue />

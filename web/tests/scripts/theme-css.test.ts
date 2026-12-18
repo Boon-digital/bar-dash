@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { themeLabel, themeToCss, tweakcnThemeSchema, webFonts, type TweakcnTheme } from '../../scripts/theme-css.ts'
 
-// A small version of what tweakcn sends
 const theme: TweakcnTheme = {
   name: 'ocean',
   cssVars: {

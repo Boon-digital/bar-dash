@@ -8,11 +8,9 @@ import { Positions } from '@/features/positions/Positions'
 const bar: Position = { id: 'bar-id', name: 'Bar', color: 'blue' }
 const kitchen: Position = { id: 'kitchen-id', name: 'Kitchen', color: 'violet' }
 
-// What the API has, and what we sent to it
 let saved: Position[]
 let sent: { method: string; path: string; body?: PositionInput }[]
 
-// A tiny version of the API
 async function fakeApi(path: string, init?: RequestInit) {
   const method = init?.method ?? 'GET'
 
@@ -44,7 +42,6 @@ describe('Positions', () => {
     renderWithQueryClient(<Positions />)
     await userEvent.click(await screen.findByRole('button', { name: 'Add position' }))
 
-    // Blue is already the color of Bar
     expect(screen.getByRole('radio', { name: 'Green' })).toBeChecked()
 
     await userEvent.type(screen.getByLabelText('Name'), 'Dishes')

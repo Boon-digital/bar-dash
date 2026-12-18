@@ -6,7 +6,6 @@ import { testShift } from '../roster-data'
 
 const hours = (startTime: string, endTime: string) => ({ startTime, endTime })
 const at = (hour: number, minutes = 0) => hour * 60 + minutes
-// 12:00 until 04:00 at night
 const range = { start: at(12), end: at(28) }
 
 describe('dayRange', () => {
@@ -100,7 +99,6 @@ describe('drawHours', () => {
 })
 
 describe('scrollStep', () => {
-  // The hours are between 200 and 1000 on the screen, and you press in the middle
   const step = (x: number, pressedX = 600) => scrollStep(x, pressedX, 200, 1000)
 
   it('only scrolls near a side, and faster when you are closer', () => {

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { weekEmail, type EmailLine, type WeekEmailInput } from '../../../src/modules/shifts/week-email.ts'
 
-// The text of the one roster email (decision 177). The routes test who gets it, this tests what is in it
-
 const line = (change: Partial<EmailLine> = {}): EmailLine => ({
   date: '2099-12-04',
   startTime: '18:00',
@@ -53,7 +51,6 @@ describe('the roster email', () => {
     expect(marked({ startTime: '19:00' })).toContain('Changed (was 18:00–23:00)')
     expect(marked({ position: 'Kitchen' })).toContain('Changed (was Bar)')
     expect(marked({ date: '2099-12-03', endTime: '01:00' })).toContain('Changed (was Fri 4 Dec, 18:00–23:00)')
-    // Only the note: there is nothing to say it was
     expect(marked({ notes: 'Bring your black shirt' })).toContain('Bar · Changed\n   Note: Bring your black shirt')
   })
 
@@ -72,7 +69,6 @@ describe('the roster email', () => {
   it('crosses out a cancelled shift, and says when nothing is left', () => {
     const { text, html } = email({ lines: [line({ notes: 'Open the bar', mark: { kind: 'cancelled' } })] })
 
-    // The note of a shift that is gone does not matter any more
     expect(text).toContain('Fri 4 Dec · 18:00–23:00 · Bar · Cancelled\n\nYou have no shifts this week.')
     expect(text).not.toContain('Open the bar')
     expect(html).toContain('text-decoration: line-through')

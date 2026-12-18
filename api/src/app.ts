@@ -21,7 +21,7 @@ import { usersRoutes } from './modules/users/users.routes.ts'
 export function createApp() {
   const app = express()
 
-  // On Railway a proxy sits in front of the app. Trust it, so secure cookies work
+  // Railway has a proxy in front: trust it, or secure cookies fail
   if (env.NODE_ENV === 'production') app.set('trust proxy', 1)
 
   // HELPERS MIDDLEWARE
@@ -32,7 +32,7 @@ export function createApp() {
   app.use(express.json())
   // Before the session: Railway calls the health check often and it needs no login ensure proper transition
   app.use('/api/health', healthRoutes)
-  //passport library to log in trough microsoft or google
+  // passport library to log in through microsoft or google
   configurePassport()
   app.use('/api', sessionMiddleware, passport.initialize(), loadUser)
 
@@ -47,10 +47,10 @@ export function createApp() {
   app.use('/api', notFoundHandler)
 
   if (env.NODE_ENV === 'production') {
-    // One service for everything: Express also serves the built web app (same origin, so no CORS)
+    // Express also serves the built web app, so there is no CORS
     const webDist = path.resolve(import.meta.dirname, '../../web/dist')
     app.use(express.static(webDist))
-    // Every other URL gets index.html, so the router in the browser can show the right page
+    // Every other URL gets index.html: the router in the browser handles it
     app.get('/{*path}', (_req, res) => res.sendFile(path.join(webDist, 'index.html')))
   }
 

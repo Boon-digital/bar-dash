@@ -3,8 +3,6 @@ import { readStoredSidebarOpen } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-// Grey blocks in the shape of the app, shown while we check who is logged in.
-// The menu is as wide as it will be (open or collapsed), so nothing jumps when the app appears
 export function AppShellSkeleton() {
   const { t } = useTranslation()
   const open = readStoredSidebarOpen() ?? true

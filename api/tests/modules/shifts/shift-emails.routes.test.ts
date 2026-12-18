@@ -7,8 +7,7 @@ import { createApp } from '../../../src/app.ts'
 import { db } from '../../../src/db/index.ts'
 import { MailError, mailer, type Mail } from '../../../src/lib/mailer.ts'
 
-// Publishing a week, and the emails about the roster (decisions 172-185). No email leaves your computer:
-// mailer.send is replaced, and remembers what it was asked to send
+// mailer.send is replaced, so no email leaves your computer
 const app = createApp()
 
 let admin: { id: string }
@@ -54,7 +53,6 @@ function createPosition(name: string) {
   )
 }
 
-// Week 49 of 2099: Monday 30 November to Sunday 6 December. Far away, so it is never in the past
 const monday = '2099-11-30'
 const friday = '2099-12-04'
 const sunday = '2099-12-06'
@@ -74,7 +72,6 @@ const input = (change: object = {}) => ({
 const url = '/api/shifts'
 const add = async (change?: object) =>
   (await request(app).post(url).set('Cookie', adminCookie).send(input(change))).body as { id: string }
-// Most shifts here are published, and a published shift can't become a draft again
 const change = (id: string, changes: object, emailTo: string[] = []) =>
   request(app)
     .put(`${url}/${id}`)
@@ -121,9 +118,7 @@ describe('publishing a week', () => {
 
     await publish(true)
 
-    // Tom's shift was already published: nothing new for him
     expect(sent.map((mail) => mail.to).sort()).toEqual(['lisa@test.local', 'mark@test.local'])
-    // Nothing chosen in Settings: Dutch. Only the first name
     expect(mailTo('lisa@test.local')).toMatchObject({
       subject: 'Je rooster voor week 49',
       text: expect.stringContaining('Hoi Lisa,'),
@@ -215,7 +210,6 @@ describe('changing a published shift', () => {
   it('never emails someone whose week did not change', async () => {
     const shift = await add({ status: 'published' })
 
-    // Nothing changed, and Tom has nothing to do with this shift
     await change(shift.id, {}, [lisa.id, tom.id])
 
     expect(sent).toEqual([])

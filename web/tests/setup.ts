@@ -4,14 +4,14 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { mockMatchMedia } from './utils'
 import { applyLanguage } from '@/lib/i18n'
 
-// jsdom has no ResizeObserver, and some UI parts (e.g. popups that measure themselves) need one. This one does nothing
+// jsdom has no ResizeObserver
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
   disconnect() {}
 }
 
-// jsdom has no matchMedia. Pretend the computer is in light mode with a big screen
+// jsdom has no matchMedia: light mode, big screen
 beforeEach(() => {
   mockMatchMedia(false)
 })

@@ -3,7 +3,6 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { cn } from '@/lib/utils'
 
 interface Props<T extends string | number> {
-  // What you pick, for a screen reader. The buttons themselves only say the options
   'aria-label': string
   value: T
   options: { value: T; label: string }[]
@@ -11,9 +10,6 @@ interface Props<T extends string | number> {
   className?: string
 }
 
-// A few options next to each other, and one of them is on. You always see all of them, so you also see what the
-// other choice is. It looks like the Week and Day buttons of the roster, but you pick a value and not another page.
-// E.g. the zoom of the Day view, or Draft or Published
 export function Segmented<T extends string | number>({
   'aria-label': label,
   value,

@@ -46,7 +46,6 @@ describe('UsersPage', () => {
     mockFetch(200, { data: [anna, me] })
     renderWithQueryClient(<UsersPage currentUser={me} onOpen={onOpen} />)
 
-    // Only for Anna: you cannot log in as a developer
     const eye = await screen.findByRole('button', { name: /^Log in as/ })
     expect(eye).toHaveAccessibleName('Log in as Anna de Vries')
 

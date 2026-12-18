@@ -1,7 +1,6 @@
 import { company, type Company } from '@bardash/shared'
 import { db } from '../../db/index.ts'
 
-// Only these fields go to the browser
 const details = {
   name: company.name,
   legalName: company.legalName,
@@ -9,7 +8,7 @@ const details = {
   timezone: company.timezone,
 }
 
-// No `where` in this file: the table always has exactly one row (see shared/src/db/company.ts)
+// No `where`: the table always has one row
 export async function getCompany(): Promise<Company> {
   const [row] = await db
     .select(details)

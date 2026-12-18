@@ -1,11 +1,10 @@
 import { pgTableCreator, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { v7 as uuidv7 } from 'uuid'
 
-// Use this instead of Drizzle's own pgTable: names in code are camelCase (firstName),
-// in the database they become snake_case (first_name) automatically
+// Instead of Drizzle's pgTable: camelCase in code, snake_case in the database
 export const pgTable = pgTableCreator((name) => name, 'snake_case')
 
-// The columns that come back in every table. A UUID v7 starts with the time, so new rows sort last
+// UUID v7 starts with the time, so new rows sort last
 export const id = () =>
   uuid()
     .primaryKey()

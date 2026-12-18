@@ -8,12 +8,10 @@ export const positionsRoutes = Router()
 
 const idSchema = z.uuid()
 
-// Everyone who is logged in may read them: the roster shows every shift in the color of its position
 positionsRoutes.get('/', requireAuth, async (_req, res) => {
   res.json({ data: await listPositions() })
 })
 
-// Everything below is only for people who may change the company
 positionsRoutes.use(requirePermission('company'))
 
 positionsRoutes.post('/', async (req, res) => {

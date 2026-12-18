@@ -16,8 +16,7 @@ export function TimeSelect(props: Props) {
   return <TimeField {...props} options={times.map((time) => ({ value: time, label: time }))} />
 }
 
-// Starts with the times after the start, and then those of the next day. Only the list says "next day":
-// the field itself stays one line, so the fields next to it stay in line
+// Times after the start, then those of the next day. Only the list says "next day"
 export function EndTimeSelect({ startTime, ...props }: Props & { startTime: string }) {
   const { t } = useTranslation()
   const options = closingTimes(startTime).map((time) => ({
@@ -42,7 +41,6 @@ function TimeField({ label, value, options, invalid = false, onChange }: TimeFie
         <SelectTrigger id={id} className="w-full" aria-invalid={invalid}>
           <SelectValue>{value || '–'}</SelectValue>
         </SelectTrigger>
-        {/* Below the field and not too high: it is a long list */}
         <SelectContent alignItemWithTrigger={false} className="max-h-64 w-auto">
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>

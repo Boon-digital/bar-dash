@@ -10,15 +10,11 @@ import { WeekSection } from './WeekSection'
 
 interface Props {
   kind: HoursKind
-  // One row for each of them: only the bar, or everyone who works there. Empty while it is loading
   owners?: HoursOwner[]
-  // The date of today at the bar
   today?: string
-  // What the page loads, to show it when something goes wrong
   queries: UseQueryResult[]
 }
 
-// The normal week and the exceptions. For the opening hours and for the availability, so they look and work the same
 export function HoursSections({ kind, owners, today, queries }: Props) {
   const { t } = useTranslation()
   const failed = queries.find((query) => query.isError)
@@ -42,7 +38,6 @@ export function HoursSections({ kind, owners, today, queries }: Props) {
   }
 
   return (
-    // One group: they belong together, because an exception replaces the hours of the normal week
     <div className="flex flex-col gap-6">
       <WeekSection kind={kind} owners={owners} />
       <ExceptionsSection kind={kind} owners={owners} today={today} />

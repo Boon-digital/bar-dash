@@ -1,10 +1,6 @@
 import { weekNumber, weekOf, type Language } from '@bardash/shared'
 import { escapeHtml } from '../../lib/mailer.ts'
 
-// The one email about the roster (decision 177): the whole week of one person, with marks on what is different.
-// Only text in, text out: loading and sending is in shift-emails.ts
-
-// One shift in the email
 export interface EmailLine {
   date: string
   startTime: string
@@ -14,7 +10,6 @@ export interface EmailLine {
   mark?: Mark
 }
 
-// What is different about a shift. A changed one knows what it was before
 export type Mark =
   | { kind: 'new' }
   | { kind: 'changed'; before: Pick<EmailLine, 'date' | 'startTime' | 'endTime' | 'position'> }
@@ -24,12 +19,10 @@ export interface WeekEmailInput {
   language: Language
   name: string
   company: string
-  // publish: "Your schedule for week 51". change: the subject says what changed
   reason: 'publish' | 'change'
   // Any day of the week
   day: string
   lines: EmailLine[]
-  // Opens this week in the app
   link: string
 }
 
@@ -70,14 +63,13 @@ const texts = {
   },
 }
 
-// The colour of each mark in the HTML version
 const markColors = { new: '#15803d', changed: '#b45309', cancelled: '#b91c1c' }
 
 export function weekEmail(input: WeekEmailInput) {
   const text = texts[input.language]
   const days = weekOf(input.day)
   const week = weekNumber(input.day)
-  // UTC everywhere: a day like "2026-12-24" is midnight in UTC, so it never moves to another day
+  // UTC: a day like "2026-12-24" never moves to another day
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(text.locale, { ...options, timeZone: 'UTC' })
   const dayText = (day: string) => format({ weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(day))
@@ -97,7 +89,7 @@ export function weekEmail(input: WeekEmailInput) {
     return text.subject[line!.mark!.kind](week, weekday)
   }
 
-  // "Changed (was Thu 18 Dec, 18:00–23:00)": only what is different. Only the note changed? Then just "Changed"
+  // "Changed (was Thu 18 Dec, 18:00–23:00)". Only the note changed: just "Changed"
   function markText(line: EmailLine) {
     const { mark } = line
 
@@ -116,7 +108,6 @@ export function weekEmail(input: WeekEmailInput) {
   }
 
   const first = input.name.split(' ')[0] ?? input.name
-  // Only cancelled shifts left, or none at all? Then the email says so, below the list
   const hasWork = lines.some((line) => line.mark?.kind !== 'cancelled')
   const plain = [
     text.hello(first),

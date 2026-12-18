@@ -3,12 +3,10 @@ import type { HoursDay, HoursException, HoursExceptionInput } from '@bardash/sha
 import { apiFetch } from '@/lib/api'
 import type { HoursKind } from './hours'
 
-// The API has the same addresses for the bar and for a person, only the first part is different
 function baseUrl(kind: HoursKind, ownerId: string) {
   return kind === 'openingHours' ? '/api/opening-hours' : `/api/availability/${ownerId}`
 }
 
-// All queries that start with this key are loaded again after a change
 export const queryKeys: Record<HoursKind, string> = {
   openingHours: 'opening-hours',
   availability: 'availability',
@@ -20,7 +18,6 @@ function useRefresh(kind: HoursKind) {
   return () => queryClient.invalidateQueries({ queryKey: [queryKeys[kind]] })
 }
 
-// Always the whole week
 export function useSaveWeek(kind: HoursKind) {
   const onSuccess = useRefresh(kind)
 
@@ -31,7 +28,6 @@ export function useSaveWeek(kind: HoursKind) {
   })
 }
 
-// Without an id it is a new one
 export function useSaveException(kind: HoursKind) {
   const onSuccess = useRefresh(kind)
 

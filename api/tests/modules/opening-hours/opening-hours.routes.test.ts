@@ -12,13 +12,11 @@ let admin: { id: string }
 let adminCookie: string
 
 beforeEach(async () => {
-  // Also empties the two tables with hours, because they point to users
   await resetDatabase()
   admin = await createUser({ role: 'admin' })
   adminCookie = await loginCookie(admin)
 })
 
-// A date like "2026-12-24", this many days from today. So these tests also work next year
 function day(days: number) {
   const date = new Date(`${todayIn('Europe/Amsterdam')}T12:00:00Z`)
   date.setUTCDate(date.getUTCDate() + days)
@@ -87,7 +85,6 @@ describe('/api/opening-hours', () => {
         .select()
         .from(scheduleHours),
     ).toHaveLength(2)
-    // The bar can be closed on a day that someone is sick
     expect((await add(closedOn(day(1)))).status).toBe(201)
     expect((await change(sick.id, closedOn(day(5)))).status).toBe(404)
     expect((await remove(sick.id)).status).toBe(404)
@@ -172,7 +169,6 @@ describe('/api/opening-hours/exceptions', () => {
 
     expect(res.status).toBe(400)
     expect(res.body.error.code).toBe('EXCEPTION_IN_PAST')
-    // It may have started already
     expect((await add(closedOn(day(-3), day(0)))).status).toBe(201)
   })
 
@@ -232,7 +228,6 @@ describe('/api/opening-hours/exceptions', () => {
         .where(eq(scheduleExceptions.id, id)),
     )
     expect(saved.deletedAt).not.toBeNull()
-    // It is not in the way of a new one, and you can't change or remove it again
     expect((await add(closedOn(day(1)))).status).toBe(201)
     expect((await change(id, closedOn(day(8)))).status).toBe(404)
     expect((await remove(id)).status).toBe(404)

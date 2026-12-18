@@ -1,12 +1,12 @@
 import { useState } from 'react'
 
-// Small things we remember in this browser, e.g. the theme. A browser can block this, so it must never break the app
+// A browser can block storage, so it must never break the app
 
 export function store(key: string, value: string) {
   try {
     localStorage.setItem(key, value)
   } catch {
-    // Not remembered, but it still works for this visit
+    // Blocked storage: not remembered, it still works for this visit
   }
 }
 
@@ -18,8 +18,7 @@ export function read(key: string) {
   }
 }
 
-// Like useState, but this browser remembers the value, as JSON. What is stored can be old or wrong, so `parse` checks
-// it: it gives undefined when you can't use it, and then you get `initial`
+// `parse` checks old or wrong values: undefined = use `initial`
 export function useStoredState<T>(key: string, initial: T, parse: (stored: unknown) => T | undefined) {
   const [value, setValue] = useState(() => parse(readJson(key)) ?? initial)
 
@@ -35,7 +34,6 @@ function readJson(key: string): unknown {
   try {
     return JSON.parse(read(key) ?? 'null')
   } catch {
-    // Something else is in there
     return undefined
   }
 }

@@ -26,8 +26,7 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
 
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
   return (
-    // forceRender: Base UI leaves out the backdrop when this dialog opens inside another one (like a sheet).
-    // We want it anyway, so the open sheet is darkened too and only the dialog stands out
+    // forceRender: Base UI leaves out the backdrop of a nested dialog
     <DialogPrimitive.Backdrop
       forceRender
       data-slot="dialog-overlay"

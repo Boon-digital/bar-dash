@@ -26,7 +26,6 @@ interface Props {
   onRemoved: () => void
 }
 
-// In the dialog of an exception. Asks first
 export function RemoveExceptionButton({ kind, ownerId, exception, onRemoved }: Props) {
   const { t } = useTranslation()
   const removeException = useRemoveException(kind)
@@ -44,12 +43,7 @@ export function RemoveExceptionButton({ kind, ownerId, exception, onRemoved }: P
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger
-        render={
-          // mr-auto: all the way to the left, away from Save
-          <Button variant="destructive" className="sm:mr-auto" />
-        }
-      >
+      <AlertDialogTrigger render={<Button variant="destructive" className="sm:mr-auto" />}>
         <Trash2 />
         {t('exceptions.remove.button')}
       </AlertDialogTrigger>

@@ -26,7 +26,7 @@ export function CompanyDetailsDialog({ company }: { company: Company }) {
           <DialogTitle>{t('company.details.edit')}</DialogTitle>
           <DialogDescription>{t('company.details.description')}</DialogDescription>
         </DialogHeader>
-        {/* Only exists while the dialog is open, so it always starts with the saved values */}
+        {/* Mounted only while open, so it starts with the saved values */}
         <CompanyDetailsForm company={company} onSaved={() => setOpen(false)} />
       </DialogContent>
     </Dialog>

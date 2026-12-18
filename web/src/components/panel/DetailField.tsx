@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 
-// View mode of a panel: one line per value, the name on the left and the value on the right.
-// min-h-12: as tall as a line with an input (components/form/fields.tsx), so nothing jumps when you click Edit
+// min-h-12: as tall as a row with an input, so nothing jumps on Edit
 export function DetailItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-12 items-center justify-between gap-4 py-2">
@@ -13,7 +12,6 @@ export function DetailItem({ label, children }: { label: string; children: React
   )
 }
 
-// A text you can click to copy, e.g. an email address
 export function DetailField({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation()
 

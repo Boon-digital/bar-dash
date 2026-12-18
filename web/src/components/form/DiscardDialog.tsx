@@ -17,14 +17,13 @@ interface Props {
   onDiscard: () => void
 }
 
-// "Discard changes?": asked when you close a form that you did not save
 export function DiscardDialog({ open, onKeepEditing, onDiscard }: Props) {
   const { t } = useTranslation()
   const keepEditing = useRef<HTMLButtonElement>(null)
 
   return (
     <AlertDialog open={open} onOpenChange={(open) => !open && onKeepEditing()}>
-      {/* Keep editing is the main button and has the focus: pressing Enter too fast does not lose your work */}
+      {/* Keep editing has the focus, so a fast Enter does not lose your work */}
       <AlertDialogContent initialFocus={keepEditing}>
         <AlertDialogHeader>
           <AlertDialogTitle>{t('discard.title')}</AlertDialogTitle>

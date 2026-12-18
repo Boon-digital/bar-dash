@@ -2,14 +2,10 @@ import { and, eq, gte, lt, sql } from 'drizzle-orm'
 import { company, positions, shifts, users } from '@bardash/shared'
 import type { Db } from '../../db/index.ts'
 
-// Reading shifts, as the browser and the emails see them. Used by shifts.service.ts and shift-emails.ts
-
-// The database has exact moments, people use the clock of the bar. Postgres translates between the two,
-// because it knows when summer time starts and ends
+// Postgres converts to the bar's clock: it knows summer time
 const startOnClock = sql`${shifts.startsAt} at time zone ${company.timezone}`
 const endOnClock = sql`${shifts.endsAt} at time zone ${company.timezone}`
 
-// Only these fields go to the browser
 const fields = {
   id: shifts.id,
   person: { id: users.id, name: users.name },
@@ -21,8 +17,8 @@ const fields = {
   notes: shifts.notes,
 }
 
-// No notDeleted for the person and the position: an old shift still shows who worked, also when they left.
-// The company has exactly one row, so the cross join only adds its timezone
+// No notDeleted: an old shift still shows who worked.
+// The company has one row, so the cross join only adds its timezone
 export function selectShifts(from: Db) {
   return from
     .select(fields)
@@ -32,8 +28,7 @@ export function selectShifts(from: Db) {
     .crossJoin(company)
 }
 
-// The shifts that start on these days, on the clock of the bar. Both days count. Only in selectShifts: it needs
-// the timezone of the company
+// Only inside selectShifts: it needs the company timezone
 export function startsBetween(from: string, to: string) {
   return and(
     gte(shifts.startsAt, sql`${from}::timestamp at time zone ${company.timezone}`),

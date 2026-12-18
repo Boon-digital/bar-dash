@@ -2,7 +2,6 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Inbox } from 'lucide-react'
 
-// When there is nothing to show, e.g. "No shifts yet" with a button to make one
 export function EmptyState({
   title,
   description,

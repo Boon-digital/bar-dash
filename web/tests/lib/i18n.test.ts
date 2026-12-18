@@ -6,7 +6,6 @@ import { applyLanguage, i18n } from '@/lib/i18n'
 import en from '@/locales/en.json'
 import nl from '@/locales/nl.json'
 
-// { users: { name: 'Name' } } → { 'users.name': 'Name' }
 function flatten(texts: object, prefix = ''): Record<string, string> {
   return Object.fromEntries(
     Object.entries(texts).flatMap(([key, value]) =>
@@ -18,7 +17,7 @@ function flatten(texts: object, prefix = ''): Record<string, string> {
 const placeholders = (text: string) => (text.match(/{{\w+}}/g) ?? []).sort()
 
 describe('the texts', () => {
-  // TypeScript already finds a text that is missing in nl.json, but not one too many or a typo in {{name}}
+  // TypeScript finds missing texts, not extra ones or a typo in {{name}}
   it('are the same in every language, with the same {{placeholders}}', () => {
     const english = flatten(en)
     const dutch = flatten(nl)

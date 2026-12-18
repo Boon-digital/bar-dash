@@ -7,7 +7,6 @@ import { db } from '../../../src/db/index.ts'
 
 const app = createApp()
 
-// What the migration puts in the table
 const newBar = { name: 'My bar', legalName: '', address: '', timezone: 'Europe/Amsterdam' }
 const goudenBal = {
   name: 'De Gouden Bal',
@@ -22,7 +21,7 @@ async function cookieOf(role: UserRole) {
 
 beforeEach(async () => {
   await resetDatabase()
-  // resetDatabase leaves the one row of this table alone, so put the first values back
+  // resetDatabase keeps this table's one row, so put the first values back
   await db
     .update(company)
     .set(newBar)
@@ -66,7 +65,6 @@ describe('/api/company', () => {
     expect(res.status).toBe(200)
     expect(res.body).toEqual(goudenBal)
     expect((await request(app).get('/api/company').set('Cookie', cookie)).body).toEqual(goudenBal)
-    // Changed, not added
     expect(await db.$count(company)).toBe(1)
   })
 

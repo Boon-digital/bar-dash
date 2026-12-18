@@ -19,8 +19,6 @@ import { usePublishShifts } from '../api'
 import { EmailCheckbox, useWarnNotSent } from '../EmailCheckbox'
 import type { Roster } from '../roster'
 
-// Publishes all drafts of the week you see, also from the Day view (decisions 174-176). The number says how many
-// are left. Nothing left: grey, and you can't click it
 export function PublishButton({ roster }: { roster: Roster }) {
   const { t } = useTranslation()
   const publishShifts = usePublishShifts()

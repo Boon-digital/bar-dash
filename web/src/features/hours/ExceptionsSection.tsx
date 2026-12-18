@@ -18,11 +18,9 @@ interface Props {
   today: string
 }
 
-// The dates with other hours than in the normal week. Click a row to change or remove one
 export function ExceptionsSection({ kind, owners, today }: Props) {
   const { t } = useTranslation()
   const [adding, setAdding] = useState(false)
-  // Everyone together, the first date on top
   const rows = owners
     .flatMap((owner) => owner.exceptions.map((exception) => ({ owner, exception })))
     .sort((a, b) => a.exception.startDate.localeCompare(b.exception.startDate))
@@ -50,11 +48,10 @@ export function ExceptionsSection({ kind, owners, today }: Props) {
         <p className="py-4 text-muted-foreground">{t(`${kind}.noExceptions`)}</p>
       ) : (
         <DataTable
-          // On a phone there is no room for columns
           headerClassName="@max-xl:hidden"
           header={
             <>
-              {/* As wide as the names in WeekSection and in the roster, so they are in line */}
+              {/* As wide as the names in WeekSection and the roster, so they line up */}
               {hasNames(kind) && <TableHead className="w-48">{t(`${kind}.owner`)}</TableHead>}
               <TableHead className="w-50">{t('exceptions.date')}</TableHead>
               <TableHead className="w-33">{t('exceptions.hours')}</TableHead>
@@ -78,7 +75,6 @@ interface RowProps {
   today: string
 }
 
-// Long texts go on to the next line
 const cell = 'wrap-anywhere whitespace-normal @max-xl:py-0'
 
 function ExceptionRow({ kind, owner, exception, today }: RowProps) {
@@ -89,14 +85,13 @@ function ExceptionRow({ kind, owner, exception, today }: RowProps) {
 
   return (
     <>
-      {/* On a phone: the name, the date and the reason below each other, with the hours on the right */}
       <DataTableRow
         onOpen={() => setOpen(true)}
         className="@max-xl:grid @max-xl:h-auto @max-xl:grid-cols-[minmax(0,1fr)_auto] @max-xl:items-center @max-xl:py-2"
       >
         {withNames && (
           <TableCell className={cell}>
-            {/* max-w: otherwise a table cell gets wider for a long name, instead of ending it with "…" */}
+            {/* max-w: a long name ends with "…" instead of widening the cell */}
             <PersonName name={owner.name} className="max-w-44" />
           </TableCell>
         )}
@@ -108,7 +103,7 @@ function ExceptionRow({ kind, owner, exception, today }: RowProps) {
         </TableCell>
         <TableCell className={cn(cell, 'col-span-full')}>{reasonText(exception.reason)}</TableCell>
       </DataTableRow>
-      {/* Next to the row and not in it, because then a click in the dialog would also be a click on the row */}
+      {/* Next to the row, not in it: a click in the dialog would also click the row */}
       <ExceptionDialog
         kind={kind}
         owners={[owner]}

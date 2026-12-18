@@ -1,11 +1,10 @@
 import { apiErrorResponseSchema, type ErrorCode } from '@bardash/shared'
 import { i18n } from './i18n'
 
-// UNKNOWN_ERROR: an answer that is not from our API. NETWORK_ERROR: no answer at all, e.g. no internet
+// UNKNOWN_ERROR: not from our API. NETWORK_ERROR: no answer at all
 type ClientErrorCode = ErrorCode | 'UNKNOWN_ERROR' | 'NETWORK_ERROR'
 
-// Thrown by apiFetch, with the code from the API (e.g. NOT_FOUND or EMAIL_IN_USE), so screens can react to it.
-// The message is for developers. Show people errorMessage(error) instead, below
+// Show people errorMessage(error), not this message
 export class ApiError extends Error {
   readonly status: number
   readonly code: ClientErrorCode
@@ -19,7 +18,6 @@ export class ApiError extends Error {
   }
 }
 
-// What went wrong, in the language of the user: the text that belongs to the code (`errors` in src/locales/)
 export function errorMessage(error: unknown) {
   return i18n.t(`errors.${error instanceof ApiError ? error.code : 'UNKNOWN_ERROR'}`)
 }
@@ -41,7 +39,6 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   throw toApiError(res.status, await res.json().catch(() => null))
 }
 
-// Errors from our API always have the shape { error: { code, message, details } }
 function toApiError(status: number, body: unknown) {
   const parsed = apiErrorResponseSchema.safeParse(body)
 

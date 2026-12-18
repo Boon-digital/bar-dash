@@ -11,7 +11,6 @@ const app = createApp()
 
 beforeEach(resetDatabase)
 
-// The token is the part after the # in the link
 async function newLinkToken(userId: string) {
   const { url } = await createPasswordLink(userId)
 

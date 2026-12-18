@@ -5,7 +5,7 @@ import { render } from '@testing-library/react'
 import { vi } from 'vitest'
 import type { User } from '@bardash/shared'
 
-// matches = true means: the computer is in dark mode / the screen is phone-sized
+// matches = true: dark mode / phone-sized
 export function mockMatchMedia(matches: boolean) {
   vi.stubGlobal(
     'matchMedia',
@@ -13,15 +13,14 @@ export function mockMatchMedia(matches: boolean) {
   )
 }
 
-// A fresh cache per test, without retries, so a failing request fails straight away
+// No retries, so a failing request fails at once
 export function renderWithQueryClient(ui: ReactNode) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
   return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
 }
 
-// For a screen with links (e.g. to a booking): links need a router. The router scrolls to the top on every page,
-// which jsdom cannot do
+// Links need a router. jsdom can't scroll
 export function renderWithRouter(ui: ReactNode, path = '/') {
   vi.stubGlobal('scrollTo', vi.fn())
   const router = createRouter({

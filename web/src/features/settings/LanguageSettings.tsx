@@ -8,10 +8,8 @@ import { errorMessage } from '@/lib/api'
 import { useUpdateMe } from './api'
 import { SectionTitle } from './SectionTitle'
 
-// Each in its own language and not translated, so you can always find yours
 const languageNames: Record<Language, string> = { en: 'English', nl: 'Nederlands' }
 
-// Saved with your user, so it is the same on every device. Applies straight away, so there is no save button
 export function LanguageSettings() {
   const { t, i18n } = useTranslation()
   const updateMe = useUpdateMe()
@@ -33,7 +31,7 @@ export function LanguageSettings() {
           <Radio.Root
             key={language}
             value={language}
-            // So a screen reader pronounces the name in its own language
+            // lang: a screen reader pronounces it right
             lang={language}
             className="flex h-11 items-center justify-between rounded-lg border px-3 text-sm outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 data-checked:border-primary data-checked:bg-accent"
           >

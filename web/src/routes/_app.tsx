@@ -9,20 +9,18 @@ import { ApiError } from '@/lib/api'
 import { currentUserQuery } from '@/lib/auth'
 import { applyLanguage } from '@/lib/i18n'
 
-// ?settings=appearance opens Settings on every page, so you can link to it and it stays open after reloading
+// ?settings=appearance opens Settings on any page
 const searchSchema = z.object({
   settings: z.enum(settingsSections).optional().catch(undefined),
 })
 
-// Every page inside routes/_app/ requires a login. The "_" means: no extra part in the URL
+// The "_" means: no extra part in the URL
 export const Route = createFileRoute('/_app')({
   validateSearch: searchSchema,
   beforeLoad: async ({ context }) => {
     try {
-      // Pages below can read the user with Route.useRouteContext()
-      // ensureQueryData uses the tanstack query to see if we have the data but we basicly just call currentUserQuery
+      // ensureQueryData uses the tanstack query to see if we have the data but we basically just call currentUserQuery
       const user = await context.queryClient.ensureQueryData(currentUserQuery)
-      // Before the page is drawn, so you never see a flash of the wrong language
       await applyLanguage(user.language)
 
       return { user }
@@ -32,7 +30,6 @@ export const Route = createFileRoute('/_app')({
       throw error
     }
   },
-  // Show the skeleton straight away while we check the login, instead of an empty page
   pendingMs: 0,
   pendingComponent: AppShellSkeleton,
   component: AppRoute,
@@ -40,21 +37,19 @@ export const Route = createFileRoute('/_app')({
 
 function AppRoute() {
   const { user } = Route.useRouteContext()
-  // Asks again who you are when you come back to this tab
   const me = useQuery({ ...currentUserQuery, refetchOnWindowFocus: 'always' })
   const currentUser = me.data ?? user
   const isSomeoneElse = currentUser.id !== user.id
   const { settings } = Route.useSearch()
-  // Not Route.useNavigate(): that one starts from "/" (this layout has no path of its own), not from this page
+  // Not Route.useNavigate(): that one starts from "/"
   const navigate = useNavigate()
 
-  // All tabs share one login. Logged in as someone else in another tab? Then this page still shows the old user,
-  // so load it again
+  // All tabs share one login: impersonating in another tab reloads this one
   useEffect(() => {
     if (isSomeoneElse) window.location.reload()
   }, [isSomeoneElse])
 
-  // Opening adds a step to the history (Back closes it again); closing or switching parts does not
+  // Opening adds a history step, closing does not
   function changeSettings(section: SettingsSection | undefined) {
     void navigate({
       to: '.',

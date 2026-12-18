@@ -71,7 +71,6 @@ describe('findProblems', () => {
 
     expect(problems({}, { shifts: [testShift(), late] })).toEqual([{ kind: 'overlap', other: late }])
     expect(problems(early, { shifts: [late], open })).toEqual([{ kind: 'overlap', other: late }])
-    // Right after each other is fine, and so is someone else
     expect(problems({ startTime: '16:00', endTime: '18:00' }, { shifts: [late] })).toEqual([])
     expect(problems({}, { shifts: [{ ...late, person: tom }] })).toEqual([])
   })
@@ -103,9 +102,7 @@ describe('warningsOf', () => {
 
   it('only warns when there is still something to decide', () => {
     expect(warningsOf(place, context)).toEqual([{ kind: 'left' }])
-    // It is over
     expect(warningsOf(place, context, { id: 'shift-id', isOver: true })).toEqual([])
-    // They are sick then
     const sick = { ...left, availability: { week: everyDay, exceptions: [testException({ reason: 'sick' })] } }
     expect(warningsOf(place, { ...context, people: [sick] })).toEqual([])
   })
@@ -149,7 +146,6 @@ describe('isSick', () => {
     expect(isSick(place, person({ reason: 'sick' }))).toBe(true)
     expect(isSick({ ...place, date: saturday }, person({ reason: 'sick' }))).toBe(false)
     expect(isSick(place, person({ reason: 'holiday' }))).toBe(false)
-    // The staff do not get the availability, so they never see it
     expect(isSick(place, [{ ...lisa, hasLeft: false }])).toBe(false)
   })
 })
@@ -191,7 +187,6 @@ describe('positions', () => {
   it('starts with the last one of that person', () => {
     expect(lastPosition(lisa.id, { shifts, positions: [bar, floor] })).toBe(bar.id)
     expect(lastPosition('someone-new', { shifts, positions: [bar, floor] })).toBe('')
-    // Removed in the meantime
     expect(lastPosition(lisa.id, { shifts, positions: [floor] })).toBe('')
   })
 

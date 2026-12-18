@@ -4,7 +4,7 @@ import { Strategy as MicrosoftStrategy } from 'passport-microsoft'
 import { env } from '../../lib/env.ts'
 import { findInvitedUser } from './auth.service.ts'
 
-// Passport only does the "talk to Google/Microsoft" part. The session is ours (see auth.routes.ts).
+// Passport only talks to Google/Microsoft. The session is ours
 export function configurePassport() {
   passport.use(
     new GoogleStrategy(
@@ -12,7 +12,6 @@ export function configurePassport() {
         clientID: env.GOOGLE_CLIENT_ID,
         clientSecret: env.GOOGLE_CLIENT_SECRET,
         callbackURL: `${env.APP_URL}/api/auth/google/callback`,
-        // `state` protects against someone else finishing a login in your browser (CSRF)
         state: true,
       },
       (_accessToken, _refreshToken, profile, done) => {
@@ -33,8 +32,7 @@ export function configurePassport() {
         state: true,
       },
       (_accessToken, _refreshToken, profile, done) => {
-        // Not `mail`: in any Microsoft tenant an admin can fill that in freely, so someone could pretend to be
-        // a colleague. A userPrincipalName on your own domain has to be verified by Microsoft first.
+        // Not `mail`: a tenant admin can set it to anything. userPrincipalName is verified by Microsoft
         findInvitedUser(profile.userPrincipalName, 'microsoft').then((user) => done(null, user ?? false), done)
       },
     ),

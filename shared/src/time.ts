@@ -1,10 +1,6 @@
-import { isAllDay } from '@bardash/shared'
-import type { Hours } from './hours'
+import { isAllDay, type Hours } from './hours.ts'
 
-// Times as minutes, so you can calculate with them: how long, what overlaps, what is outside
-
-// In minutes since midnight of the day it starts. So a time after midnight is later than one before:
-// 18:00-02:00 is 1080-1560
+// Minutes since midnight of the start day: after midnight goes past 1440, so 18:00-02:00 is 1080-1560
 export interface Span {
   start: number
   end: number
@@ -32,7 +28,7 @@ export function toSpan({ startTime, endTime }: Hours): Span {
   return { start, end: end <= start ? end + DAY : end }
 }
 
-// Minutes since midnight of `date`, also for hours on another day: Friday until 02:00 can overlap with Saturday 01:00
+// Relative to midnight of `date`, so hours of other days can be compared
 export function spanFrom(date: string, hours: Hours & { date: string }): Span {
   const { start, end } = toSpan(hours)
   const days = (Date.parse(hours.date) - Date.parse(date)) / (DAY * 60 * 1000)
@@ -44,12 +40,11 @@ export function overlap(a: Span, b: Span) {
   return a.start < b.end && b.start < a.end
 }
 
-// The parts of `within` that are outside these hours
 export function gaps(hours: Hours[], within: Span): Span[] {
   const result: Span[] = []
   let start = within.start
   const spans = hours
-    // Available all day also means after midnight: the shift of that evening just goes on
+    // All day also covers after midnight, so an evening shift can run on
     .map((item) => (isAllDay(item) ? { start: 0, end: 2 * DAY } : toSpan(item)))
     .sort((a, b) => a.start - b.start)
 

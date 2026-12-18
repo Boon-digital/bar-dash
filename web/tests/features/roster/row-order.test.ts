@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { inOrder, moveRow } from '@/features/roster/row-order'
 
-// Already A–Z, like the roster gives them
 const people = ['apu', 'bart', 'homer', 'lisa'].map((id) => ({ id }))
 const ids = (list: { id: string }[]) => list.map((person) => person.id)
 

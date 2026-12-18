@@ -1,7 +1,6 @@
-// Adds a theme from tweakcn.com, or updates it when it already exists:
+// Adds or updates a tweakcn theme:
 //   npm run theme:add -- https://tweakcn.com/r/themes/claude.json
-//
-// Not `npx shadcn add <link>`: that overwrites the colours in index.css, and then there is only one theme.
+// Not `npx shadcn add`: that overwrites index.css
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -33,7 +32,6 @@ try {
   const cssFile = path.join(themesDir, `${theme.name}.css`)
   writeFileSync(cssFile, themeToCss(theme, fonts))
 
-  // The list the Settings dialog shows. An existing theme keeps its label, in case you changed it
   const list: { name: string; label: string }[] = JSON.parse(readFileSync(listFile, 'utf8'))
   const isNew = !list.some((t) => t.name === theme.name)
 
@@ -53,7 +51,6 @@ try {
   process.exitCode = 1
 }
 
-// Fontsource has almost every Google font as an npm package. We prefer the variable version (all weights in one file)
 async function findFontPackage(family: string): Promise<FontPackage> {
   const slug = family.toLowerCase().replace(/\s+/g, '-')
   for (const [packageName, cssFamily] of [

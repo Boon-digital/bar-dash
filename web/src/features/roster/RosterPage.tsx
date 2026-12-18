@@ -31,7 +31,6 @@ interface Props {
   onNavigate: (next: { view: RosterView; date?: string }) => void
 }
 
-// Managers can plan here, the staff only see what is published
 export function RosterPage(props: Props) {
   const { t } = useTranslation()
   // Tanstack, we need it for the timezone for the rosterpage
@@ -55,7 +54,7 @@ function LoadedRosterPage({ currentUser, view, date, onNavigate, timezone }: Pro
   const { t } = useTranslation()
   const text = useRosterText()
   const { roster, error, retry, moveRow } = useRoster(currentUser, timezone, date)
-  // Stays the same while the dialog closes, so it does not become empty for a moment
+  // Stays the same while the dialog closes, so it does not go blank
   const [change, setChange] = useState<Change | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [zoom, setZoom] = useZoom()
@@ -70,7 +69,6 @@ function LoadedRosterPage({ currentUser, view, date, onNavigate, timezone }: Pro
 
     const firstDay =
       view === 'day' ? (date ?? roster.today) : roster.days.includes(roster.today) ? roster.today : roster.days[0]!
-    // You can't plan in the past
     const day = firstDay < roster.today ? roster.today : firstDay
     openDialog({ place: { userId: '', date: day, startTime: '', endTime: '' }, isDragged: false })
   }
@@ -109,11 +107,8 @@ function LoadedRosterPage({ currentUser, view, date, onNavigate, timezone }: Pro
             />
           )}
           {roster?.canManage && (
-            // ml-auto pushes them to the far right of the row
             <div className="ml-auto flex items-center gap-2">
-              {/* One block: both make shifts. Publish stays apart, because it emails the staff */}
               <ButtonGroup>
-                {/* Also in a week with shifts, but not in one that is over: you can't plan in the past */}
                 {view === 'week' && roster.days[6]! >= roster.today && <CopyWeekButton roster={roster} />}
                 <Button variant="outline" onClick={addShift}>
                   <Plus />

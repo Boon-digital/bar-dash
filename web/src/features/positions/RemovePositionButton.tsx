@@ -23,7 +23,6 @@ interface Props {
   onRemoved: () => void
 }
 
-// In the dialog of a position. Asks first
 export function RemovePositionButton({ position, disabled, onRemoved }: Props) {
   const { t } = useTranslation()
   const removePosition = useRemovePosition()
@@ -41,12 +40,7 @@ export function RemovePositionButton({ position, disabled, onRemoved }: Props) {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger
-        render={
-          // mr-auto: all the way to the left, away from Save
-          <Button variant="destructive" disabled={disabled} className="sm:mr-auto" />
-        }
-      >
+      <AlertDialogTrigger render={<Button variant="destructive" disabled={disabled} className="sm:mr-auto" />}>
         <Trash2 />
         {t('positions.remove.button')}
       </AlertDialogTrigger>

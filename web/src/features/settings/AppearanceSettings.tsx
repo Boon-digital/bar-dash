@@ -8,7 +8,6 @@ import { SectionTitle } from './SectionTitle'
 
 const modeIcons: Record<Mode, LucideIcon> = { light: Sun, dark: Moon, system: Monitor }
 
-// Changes apply straight away, so there is no save button
 export function AppearanceSettings() {
   const { t } = useTranslation()
   const { theme, setTheme, mode, setMode } = useTheme()
@@ -58,7 +57,6 @@ export function AppearanceSettings() {
               value={t.name}
               className="group flex flex-col gap-2 rounded-xl text-left outline-none"
             >
-              {/* The ring is outside the preview, so it has the colour of the current theme */}
               <div className="rounded-xl p-0.5 ring-border group-hover:ring-1 group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50 group-data-checked:ring-2 group-data-checked:ring-primary">
                 <ThemePreview name={t.name} />
               </div>
@@ -76,7 +74,7 @@ export function AppearanceSettings() {
   )
 }
 
-// A tiny version of the app. data-theme makes everything inside use that theme's own colours and font
+// data-theme: everything inside uses that theme
 function ThemePreview({ name }: { name: string }) {
   return (
     <div

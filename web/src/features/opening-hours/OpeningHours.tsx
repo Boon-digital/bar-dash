@@ -4,7 +4,6 @@ import { companyQuery } from '@/features/company/api'
 import { HoursSections } from '@/features/hours/HoursSections'
 import { exceptionsQuery, weekQuery } from './api'
 
-// When the bar is open, on the Company page. The same parts as on the Availability page, with one row: the bar
 export function OpeningHours() {
   const company = useQuery(companyQuery)
   const week = useQuery(weekQuery)

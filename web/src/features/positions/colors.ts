@@ -1,7 +1,7 @@
 import type { PositionColor } from '@bardash/shared'
 
-// How each color looks: a darker version on a light page, and a lighter one in dark mode.
-// A new color: add it to positionColorEnum in shared/src/db/positions.ts, and TypeScript asks for it here
+// Darker on a light page, lighter in dark mode.
+// Add a color to positionColorEnum and TypeScript asks for it here
 export const dotColors: Record<PositionColor, string> = {
   blue: 'bg-sky-700 dark:bg-sky-400',
   green: 'bg-emerald-700 dark:bg-emerald-400',
@@ -12,7 +12,6 @@ export const dotColors: Record<PositionColor, string> = {
   dark: 'bg-stone-800 dark:bg-stone-300',
 }
 
-// A shift in the roster. The border and the text, and apart from that the background: a draft does not have one
 export const shiftColors: Record<PositionColor, string> = {
   blue: 'border-sky-700 text-sky-800 dark:border-sky-400 dark:text-sky-200',
   green: 'border-emerald-700 text-emerald-800 dark:border-emerald-400 dark:text-emerald-200',

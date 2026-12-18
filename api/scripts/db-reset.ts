@@ -1,6 +1,4 @@
-// Empties your local database and runs all migrations again. Afterwards, invite yourself again
-// with `npm run user:add`.
-//   npm run db:reset
+// Empties the local database and runs all migrations again
 import { recreateDatabase } from '../src/db/migrate.ts'
 import { env } from '../src/lib/env.ts'
 import { onlyLocal } from './only-local.ts'

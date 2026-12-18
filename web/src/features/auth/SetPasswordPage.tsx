@@ -15,11 +15,10 @@ import { i18n } from '@/lib/i18n'
 import { checkPasswordLink, setPassword } from './api'
 import { AuthCard } from './AuthCard'
 
-// Typing it twice catches a typo you would otherwise only notice at your next login
 const formSchema = z
   .object({ password: passwordSchema, confirm: z.string() })
   .refine((values) => values.password === values.confirm, {
-    // A function, so the text is in the language you have at that moment
+    // A function, so the text is in the current language
     error: () => i18n.t('validation.passwordsDoNotMatch'),
     path: ['confirm'],
   })
@@ -76,7 +75,7 @@ function SetPasswordForm({
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <FieldGroup>
-        {/* Shown so you know which account this is, and so password managers save it with the right email */}
+        {/* Shown so password managers save the right email */}
         <Field>
           <FieldLabel htmlFor="set-password-email">{t('setPassword.email')}</FieldLabel>
           <Input id="set-password-email" type="email" autoComplete="username" value={owner.email} readOnly />

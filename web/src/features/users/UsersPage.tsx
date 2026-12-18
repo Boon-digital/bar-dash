@@ -14,7 +14,6 @@ import { RoleBadge } from './RoleBadge'
 
 interface Props {
   currentUser: User
-  // Opens the panel of this user (UserPanel), where you can edit them
   onOpen: (id: string) => void
 }
 
@@ -84,8 +83,8 @@ function UsersTable({ users, currentUser, onOpen }: Props & { users: User[] }) {
             )}
           </TableCell>
           <TableCell>{formatDate(user.createdAt)}</TableCell>
-          {/* stopPropagation: a click or Enter on the eye does not open the row too.
-              py-0: the button is taller than the text, and would make only these rows higher */}
+          {/* stopPropagation: a click on the eye does not open the row.
+             py-0: the button would make these rows taller */}
           <TableCell
             className="py-0"
             onClick={(event) => event.stopPropagation()}

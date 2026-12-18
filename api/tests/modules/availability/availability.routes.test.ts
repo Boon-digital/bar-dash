@@ -19,7 +19,6 @@ beforeEach(async () => {
   adminCookie = await loginCookie(admin)
 })
 
-// The rules for dates and hours are tested in opening-hours.routes.test.ts: it is the same code
 function day(days: number) {
   const date = new Date(`${todayIn('Europe/Amsterdam')}T12:00:00Z`)
   date.setUTCDate(date.getUTCDate() + days)

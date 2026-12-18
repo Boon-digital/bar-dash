@@ -10,11 +10,9 @@ import { positionsQuery } from './api'
 import { dotColors } from './colors'
 import { PositionDialog } from './PositionDialog'
 
-// The positions, in the card on the Company page. Click one to change or remove it
 export function Positions() {
   const { t } = useTranslation()
   const positions = useQuery(positionsQuery)
-  // A new position starts with a color that nobody has yet, so you only have to type a name
   const freeColor = positionColors.find((color) => !positions.data?.some((position) => position.color === color))
 
   return (
@@ -42,13 +40,12 @@ export function Positions() {
           onRetry={() => void positions.refetch()}
         />
       ) : (
-        // Below each other, or next to each other when the card is as wide as the page
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2">
           {positions.data.map((position) => (
             <li key={position.id} className="min-w-0">
               <PositionDialog
                 position={position}
-                // Every shift needs a position, so the last one has to stay
+                // Every shift needs a position, so the last one stays
                 isLast={positions.data.length === 1}
                 trigger={
                   <Button

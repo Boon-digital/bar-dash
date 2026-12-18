@@ -15,9 +15,9 @@ export default defineConfig({
   },
   server: {
     port: 5180,
-    // Stop with an error when the port is taken, instead of quietly moving to another one (the login needs this address)
+    // strictPort: the login needs this exact address
     strictPort: true,
-    // Forward /api to the Express API. The browser sees one origin (no CORS), just like on Railway
+    // /api goes to Express: one origin, like on Railway
     proxy: { '/api': 'http://localhost:3100' },
   },
   test: {

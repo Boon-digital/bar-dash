@@ -1,9 +1,6 @@
 import { z } from 'zod'
 
-// Every API error has this shape: { error: { code, message, details } }.
-// The API builds it, the web app reads it. Both use this one schema.
-// The message is for developers. People see the text that belongs to the code, in their own language
-// (`errors` in web/src/locales/), so an error that needs its own text needs its own code
+// Shape of every API error. The message is for developers: people see the text of the code
 export const errorCodes = [
   'VALIDATION_ERROR',
   'UNAUTHORIZED',

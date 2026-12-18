@@ -8,8 +8,7 @@ export const usersQuery = queryOptions({
   queryFn: async () => (await apiFetch<{ data: User[] }>('/api/users')).data,
 })
 
-// After every change we reload the list, so the table always shows what is in the database.
-// And who you are yourself: if you changed your own name, the menu shows the new one
+// Also reloads who you are: the menu shows your name
 function useRefreshUsers() {
   const queryClient = useQueryClient()
 
@@ -44,7 +43,7 @@ export function useDeleteUser() {
 
   return useMutation({
     mutationFn: (id: string) => apiFetch<void>(`/api/users/${id}`, { method: 'DELETE' }),
-    // void: don't wait for the new list. Then the panel closes first, instead of saying "User not found" for a moment
+    // void: don't wait, so the panel closes before "User not found" shows
     onSuccess: () => void refreshUsers(),
   })
 }

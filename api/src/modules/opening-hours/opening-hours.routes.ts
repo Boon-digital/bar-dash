@@ -14,21 +14,18 @@ import {
 export const openingHoursRoutes = Router()
 
 const idSchema = z.uuid()
-// null = the hours of the bar, and not of a person (see hours.service.ts)
+// null = the bar
 const bar = null
 
-// Everyone who is logged in may read them: the roster shows when the bar is open
 openingHoursRoutes.get('/week', requireAuth, async (_req, res) => {
   res.json({ data: await getWeek(bar) })
 })
 
-// Today and later, or from another date: /api/opening-hours/exceptions?from=2026-11-30
 openingHoursRoutes.get('/exceptions', requireAuth, async (req, res) => {
   const { from } = hoursFromSchema.parse(req.query)
   res.json({ data: await listExceptions(bar, from) })
 })
 
-// Everything below is only for people who may change the company
 openingHoursRoutes.use(requirePermission('company'))
 
 openingHoursRoutes.put('/week', async (req, res) => {

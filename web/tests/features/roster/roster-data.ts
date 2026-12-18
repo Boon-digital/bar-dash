@@ -1,10 +1,10 @@
 import { allDay, type HoursDay, type HoursException, type Position, type Shift } from '@bardash/shared'
 
-// Used by all tests of the roster. 2026-12-04 is a Friday
+// 2026-12-04 is a Friday
 export const friday = '2026-12-04'
 export const saturday = '2026-12-05'
 
-// Real ids, because the form checks them
+// Real ids: the form checks them
 export const bar: Position = { id: '01a241d0-8e31-7077-8176-000000000001', name: 'Bar', color: 'blue' }
 export const floor: Position = { id: '01a241d0-8e31-7077-8176-000000000002', name: 'Floor', color: 'green' }
 

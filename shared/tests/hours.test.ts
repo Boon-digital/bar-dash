@@ -84,7 +84,6 @@ describe('todayIn', () => {
     vi.useFakeTimers({ now: new Date('2026-12-24T23:30:00Z') })
 
     expect(todayIn('UTC')).toBe('2026-12-24')
-    // In Amsterdam it is already half past twelve at night
     expect(todayIn('Europe/Amsterdam')).toBe('2026-12-25')
   })
 })

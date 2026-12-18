@@ -9,14 +9,10 @@ import { selectShifts, startsBetween } from './shift-query.ts'
 import { lineOf, type WeekNews } from './shift-news.ts'
 import { weekEmail, type EmailLine } from './week-email.ts'
 
-// Sends everyone with news the email with their week, and writes each email in the email log (182), also when
-// sending failed. Call it after the shifts are saved, so the email always shows what is really in the database.
-// Gives back the names of the people whose email could not be sent: the shifts are saved anyway, so the manager
-// only has to tell them another way
+// Call after saving, so the email matches the database. Returns the names whose email failed
 export async function emailWeeks(news: WeekNews[], reason: 'publish' | 'change', sentBy: string) {
   if (news.length === 0) return []
 
-  // Someone who left does not get email any more
   const userIds = news.map((item) => item.userId)
   const people = await db
     .select({ id: users.id, name: users.name, email: users.email, language: users.language })
@@ -39,7 +35,6 @@ export async function emailWeeks(news: WeekNews[], reason: 'publish' | 'change',
       ...item.cancelled.map((line) => ({ ...line, mark: { kind: 'cancelled' as const } })),
     ]
     const content = weekEmail({
-      // Nothing chosen in Settings: Dutch (185)
       language: person.language ?? 'nl',
       name: person.name,
       company: bar?.name ?? '',
@@ -82,7 +77,6 @@ export async function emailWeeks(news: WeekNews[], reason: 'publish' | 'change',
   return error ? emails.map(({ person }) => person.name) : []
 }
 
-// Everything this person works that week, as the staff see it
 function publishedWeek(userId: string, weekStart: string) {
   return selectShifts(db).where(
     and(eq(shifts.userId, userId), eq(shifts.status, 'published'), startsBetween(weekStart, addDays(weekStart, 6))),

@@ -1,23 +1,20 @@
 import { useTranslation } from 'react-i18next'
-import { allDay } from '@bardash/shared'
+import { allDay, type Hours } from '@bardash/shared'
 import { Checkbox } from '@/components/ui/checkbox'
 import { FieldError } from '@/components/ui/field'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { firstTimes, isSameTime, isWholeDay, type Hours, type HoursKind } from './hours'
+import { firstTimes, isSameTime, isWholeDay, type HoursKind } from './hours'
 import { EndTimeSelect, TimeSelect } from './TimeSelect'
 
 interface Props {
   kind: HoursKind
   // null = closed
   value: Hours | null
-  // The hours to start with when you switch from closed to open
   suggestion: Hours
   onChange: (hours: Hours | null) => void
 }
 
-// Open or closed, and the times. A day of the normal week and an exception both use it, so they work the same.
-// A person can also be available all day. Then there are no times to pick
 export function HoursFields({ kind, value, suggestion, onChange }: Props) {
   const { t } = useTranslation()
   const wholeDay = isWholeDay(kind, value)

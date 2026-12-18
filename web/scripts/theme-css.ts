@@ -1,8 +1,6 @@
-// Turns a tweakcn theme (JSON) into our own CSS file. Used by theme-add.ts; kept separate so it is easy to test.
 import { z } from 'zod'
 
 export const tweakcnThemeSchema = z.object({
-  // The name becomes a file name and the value of data-theme, so "Light Green" → "light-green"
   name: z
     .string()
     .transform((name) =>
@@ -19,9 +17,7 @@ export const tweakcnThemeSchema = z.object({
 })
 export type TweakcnTheme = z.infer<typeof tweakcnThemeSchema>
 
-// These variables we do not copy from the theme:
-// - spacing: the same for every theme, otherwise the layout shifts when you switch
-// - letter-spacing and shadow-*: only the inputs tweakcn used to calculate tracking-normal and the shadows
+// Not copied: spacing (the layout would shift between themes), letter-spacing and shadow-* (only inputs)
 const skipped = new Set([
   'spacing',
   'letter-spacing',
@@ -33,7 +29,6 @@ const skipped = new Set([
   'shadow-offset-y',
 ])
 
-// Fonts every computer already has, so there is nothing to download
 const systemFonts = new Set(
   [
     'ui-sans-serif',
@@ -65,12 +60,10 @@ const systemFonts = new Set(
 
 const fontVars = ['font-sans', 'font-serif', 'font-mono']
 
-// "Geist Mono, ui-monospace, monospace" → "Geist Mono"
 function firstFamily(value: string) {
   return (value.split(',')[0] ?? '').trim().replace(/^['"]|['"]$/g, '')
 }
 
-// The fonts of a theme that have to be downloaded, e.g. ["Outfit"]
 export function webFonts(theme: TweakcnTheme) {
   const families = fontVars.flatMap((name) => {
     const value = theme.cssVars.light[name]
@@ -81,7 +74,6 @@ export function webFonts(theme: TweakcnTheme) {
   return [...new Set(families)].filter((family) => !systemFonts.has(family.toLowerCase()))
 }
 
-// A font from Fontsource. Variable fonts get their own name, e.g. "Outfit Variable"
 export interface FontPackage {
   family: string
   packageName: string
@@ -92,7 +84,6 @@ export function themeToCss(theme: TweakcnTheme, fonts: FontPackage[]) {
   const { name } = theme
   const light = { 'tracking-normal': '0em', ...theme.cssVars.light }
 
-  // Put the Fontsource name in front, and keep the original as a fallback
   function fontValue(value: string) {
     const font = fonts.find((f) => f.family === firstFamily(value))
 
@@ -121,7 +112,6 @@ ${declarations(theme.cssVars.dark)}
 `
 }
 
-// "darkmatter" → "Darkmatter"
 export function themeLabel(name: string) {
   return name
     .split('-')

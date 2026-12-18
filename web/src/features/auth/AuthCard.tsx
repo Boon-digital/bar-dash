@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-// The card in the middle of the screen, for pages you see before you are logged in
 export function AuthCard({
   title,
   description,

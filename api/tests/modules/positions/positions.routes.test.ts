@@ -31,7 +31,6 @@ const change = (id: string, body: object) =>
   request(app).put(`/api/positions/${id}`).set('Cookie', adminCookie).send(body)
 const remove = (id: string) => request(app).delete(`/api/positions/${id}`).set('Cookie', adminCookie)
 
-// The id of a position, also when it is removed
 async function idOf(name: string) {
   const position = await first(
     db
@@ -131,7 +130,6 @@ describe('/api/positions', () => {
 
     expect((await list()).map((position) => position.name)).toEqual(['Bar'])
     expect(await idOf('Kitchen')).toBe(id)
-    // It is gone for the app, so you can't change or remove it again
     expect((await change(id, { name: 'Kitchen', color: 'pink' })).status).toBe(404)
     expect((await remove(id)).status).toBe(404)
   })

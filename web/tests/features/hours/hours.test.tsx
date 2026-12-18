@@ -8,7 +8,7 @@ import { OpeningHours } from '@/features/opening-hours/OpeningHours'
 
 const tuesday: HoursDay = { dayOfWeek: 1, startTime: '16:00', endTime: '01:00' }
 const friday: HoursDay = { dayOfWeek: 4, startTime: '16:00', endTime: '02:00' }
-// Far away, so this is never in the past. 24 December 2099 is a Thursday
+// 24 December 2099 is a Thursday
 const christmas: HoursException = {
   id: 'christmas-id',
   startDate: '2099-12-24',
@@ -20,13 +20,11 @@ const christmas: HoursException = {
 
 const weekdays = [0, 1, 2, 3, 4, 5, 6]
 
-// What the API has, and what we sent to it
 let week: HoursDay[]
 let exceptions: HoursException[]
 let people: HoursOwner[]
 let sent: { method: string; path: string; body?: unknown }[]
 
-// A tiny version of the API
 async function fakeApi(path: string, init?: RequestInit) {
   const method = init?.method ?? 'GET'
 
@@ -69,7 +67,6 @@ beforeEach(() => {
 })
 
 const button = (name: string | RegExp) => screen.findByRole('button', { name })
-// An exception: you click the whole row
 const row = (name: string | RegExp) => screen.findByRole('row', { name })
 
 async function pick(field: RegExp, option: string) {
@@ -213,7 +210,6 @@ describe('the availability of the staff', () => {
     renderWithQueryClient(<AvailabilityPage />)
     const rows = (name: string) => screen.queryAllByRole('button', { name: new RegExp(`^${name}, `) })
 
-    // The list stays open, so you can pick more people
     await userEvent.click(await button('Filter people: Everyone'))
     await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Lisa' }))
     await waitFor(() => expect(screen.queryByText('Bart', { selector: 'li > span' })).not.toBeInTheDocument())
@@ -226,7 +222,6 @@ describe('the availability of the staff', () => {
     expect(rows('Lisa')).toHaveLength(0)
     expect(screen.queryByRole('row', { name: /^Lisa / })).not.toBeInTheDocument()
 
-    // Everyone again
     await userEvent.click(screen.getByRole('button', { name: 'Filter people: Bart' }))
     await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Everyone' }))
     await userEvent.keyboard('{Escape}')

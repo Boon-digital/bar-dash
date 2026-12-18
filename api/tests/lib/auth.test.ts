@@ -9,7 +9,6 @@ import { loadUser, requireAuth, requirePermission } from '../../src/lib/auth.ts'
 import { errorHandler } from '../../src/lib/errors.ts'
 import { sessionMiddleware } from '../../src/lib/session.ts'
 
-// A tiny app with one route per middleware
 const app = express()
 app.use(sessionMiddleware, loadUser)
 app.get('/logged-in', requireAuth, (_req, res) => res.json({ ok: true }))

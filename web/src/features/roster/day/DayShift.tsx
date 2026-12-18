@@ -6,7 +6,7 @@ import { useRosterText } from '../roster-text'
 
 interface Props {
   shift: RosterShift
-  // Where it is on the row: `top` in pixels, `left` and `width` in percent (see leftAndWidth)
+  // top in pixels, left and width in percent
   style: { top: number; left: string; width: string }
   canManage: boolean
   isFaded: boolean
@@ -15,8 +15,6 @@ interface Props {
   onStartResizing: (event: ReactPointerEvent, shift: RosterShift, side: 'start' | 'end') => void
 }
 
-// One shift in the Day view. A manager drags it to move it, and pulls its sides to make it longer or shorter.
-// A shift that is over can't be dragged
 export function DayShift({ shift, style, canManage, isFaded, onOpen, onStartMoving, onStartResizing }: Props) {
   const text = useRosterText()
   const look = lookOf(shift)
@@ -32,7 +30,6 @@ export function DayShift({ shift, style, canManage, isFaded, onOpen, onStartMovi
       className={cn('absolute', canDrag && 'cursor-grab')}
       style={style}
       onClick={canManage ? onOpen : undefined}
-      // Also when it is over: then the mouse shows that it can't move
       onPointerDown={canManage ? (event) => onStartMoving(event, shift) : undefined}
     >
       {canDrag && (

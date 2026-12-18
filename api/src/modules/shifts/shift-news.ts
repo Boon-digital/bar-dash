@@ -1,20 +1,13 @@
 import { weekOf, type Shift } from '@bardash/shared'
 import type { EmailLine, Mark } from './week-email.ts'
 
-// Who has news about their week, and what it is. The input for the emails in shift-emails.ts.
-// Only data in, data out, so the rules (decisions 177-179) are easy to test
-
 export interface WeekNews {
   userId: string
-  // The Monday of the week
   weekStart: string
-  // Shifts the person has, by id, with what is different about them
   marks: Map<string, Mark>
-  // Shifts the person had, but not any more: they show crossed out
   cancelled: EmailLine[]
 }
 
-// Everyone with a shift that was just published gets their week, with those shifts marked New
 export function newsAboutPublish(published: Shift[]): WeekNews[] {
   const news = new Map<string, WeekNews>()
 
@@ -29,8 +22,7 @@ export function newsAboutPublish(published: Shift[]): WeekNews[] {
   return [...news.values()]
 }
 
-// One shift changed. `before` and `after` are what the staff saw and see: null when it was a draft, is a draft
-// or is deleted. Lisa → Tom: Lisa lost it, and Tom has a new one (179)
+// `before`/`after`: what the staff saw and see. null = draft or deleted
 export function newsAboutChange(before: Shift | null, after: Shift | null): WeekNews[] {
   if (before && after && before.person.id === after.person.id) {
     if (isSame(before, after)) return []
@@ -54,7 +46,6 @@ export function newsAboutChange(before: Shift | null, after: Shift | null): Week
   return news
 }
 
-// A shift as one line in the email
 export function lineOf(shift: Shift): EmailLine {
   return {
     date: shift.date,

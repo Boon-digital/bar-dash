@@ -15,7 +15,6 @@ import {
 
 export const usersRoutes = Router()
 
-// Everything below is only for people who may manage users
 usersRoutes.use(requirePermission('users'))
 
 const idSchema = z.uuid()
@@ -42,7 +41,6 @@ usersRoutes.delete('/:id', async (req, res) => {
   res.status(204).end()
 })
 
-// A one-time link where this user chooses a password. The admin sends it on themselves
 usersRoutes.post('/:id/password-link', async (req, res) => {
   const user = await getVisibleUser(idSchema.parse(req.params.id), req.user!)
   const { url, expiresAt } = await createPasswordLink(user.id)

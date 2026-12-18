@@ -20,7 +20,6 @@ import { useRemoveShift } from '../api'
 import { EmailCheckbox, useWarnNotSent } from '../EmailCheckbox'
 import { timesText } from '../roster-text'
 
-// The bin in the dialog of a shift. Asks first. When the staff could see it, the person can get an email (85)
 export function RemoveShiftButton({ shift, onRemoved }: { shift: Shift; onRemoved: () => void }) {
   const { t } = useTranslation()
   const removeShift = useRemoveShift()

@@ -9,7 +9,7 @@ const server = createApp().listen(env.PORT, (error) => {
   logger.info(`API running on http://localhost:${env.PORT}`)
 })
 
-// Railway sends SIGTERM before it stops the old version: finish open requests, then close the database
+// On SIGTERM (Railway deploy): finish open requests, then close the database
 process.on('SIGTERM', () => {
   logger.info('SIGTERM received, shutting down')
   server.close(() => void pool.end())

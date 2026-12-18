@@ -11,11 +11,9 @@ import { errorMessage } from '@/lib/api'
 import { useUpdateCompany } from './api'
 import { TimezoneSelect } from './TimezoneSelect'
 
-// The form in the dialog of the details
 export function CompanyDetailsForm({ company, onSaved }: { company: Company; onSaved: () => void }) {
   const { t } = useTranslation()
   const updateCompany = useUpdateCompany()
-  // The same schema as the API uses, so the form shows the same errors before anything is sent
   const form = useForm({ resolver: zodResolver(companySchema), defaultValues: company })
   const { isSubmitting, errors } = form.formState
 
@@ -30,10 +28,8 @@ export function CompanyDetailsForm({ company, onSaved }: { company: Company; onS
   }
 
   return (
-    // noValidate: let our own checks show the errors, not the browser's popups
     <form noValidate onSubmit={form.handleSubmit(save)} className="flex flex-col gap-6">
       <FieldGroup>
-        {/* Next to each other, and below each other on a phone */}
         <div className="grid gap-5 sm:grid-cols-2">
           <DetailsField
             control={form.control}
@@ -82,7 +78,6 @@ interface DetailsFieldProps {
   description?: string
 }
 
-// One text field with its label above it
 function DetailsField({ control, name, label, description }: DetailsFieldProps) {
   const id = `company-${name}`
 

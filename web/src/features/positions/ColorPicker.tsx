@@ -6,13 +6,11 @@ import { cn } from '@/lib/utils'
 import { dotColors } from './colors'
 
 interface Props {
-  // The id of the label above it
   labelId: string
   value: PositionColor
   onChange: (color: PositionColor) => void
 }
 
-// A row of round buttons. The one you picked has a ring around it
 export function ColorPicker({ labelId, value, onChange }: Props) {
   const { t } = useTranslation()
 
@@ -27,7 +25,6 @@ export function ColorPicker({ labelId, value, onChange }: Props) {
         <Radio.Root
           key={color}
           value={color}
-          // You only see a color, so say which one it is
           aria-label={t(`positions.colors.${color}`)}
           title={t(`positions.colors.${color}`)}
           className={cn(

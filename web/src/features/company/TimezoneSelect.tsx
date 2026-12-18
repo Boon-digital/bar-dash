@@ -12,7 +12,6 @@ import {
   ComboboxValue,
 } from '@/components/ui/combobox'
 
-// Every timezone the browser knows, e.g. "Europe/Amsterdam". More than 400, so you can search in the list
 const timezones = Intl.supportedValuesOf('timeZone')
 
 interface Props {
@@ -22,12 +21,11 @@ interface Props {
   invalid: boolean
 }
 
-// Looks like a normal select, with a search field inside the list. So you always see which one is chosen
 export function TimezoneSelect({ id, value, onChange, invalid }: Props) {
   const { t } = useTranslation()
 
   return (
-    // autoHighlight: Enter picks the first one that fits
+    // autoHighlight: Enter picks the first match
     <Combobox items={timezones} value={value} onValueChange={onChange} autoHighlight>
       <ComboboxTrigger
         id={id}

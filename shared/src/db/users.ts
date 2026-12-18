@@ -3,26 +3,23 @@ import { createdAt, deletedAt, id, pgTable, updatedAt } from './columns.ts'
 
 export const userRoleEnum = pgEnum('user_role', ['developer', 'admin', 'user'])
 export const authProviderEnum = pgEnum('auth_provider', ['google', 'microsoft', 'password'])
-// Each language has a file with all texts: web/src/locales/
 export const languageEnum = pgEnum('language', ['en', 'nl'])
 
-// Only invited users can log in: we recognise someone by email, not by provider
 export const users = pgTable('users', {
   id: id(),
   email: text().notNull().unique(),
   name: text().notNull(),
   role: userRoleEnum().notNull().default('user'),
   lastProvider: authProviderEnum(),
-  // Empty until you choose one in Settings. The app then follows the language of your browser
+  // Empty = follow the browser language
   language: languageEnum(),
-  // Optional: only for people who log in with a password instead of Google or Microsoft
   passwordHash: text(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
   deletedAt: deletedAt(),
 })
 
-// One-time links to choose a password. Like passwords, we only store a hash of the token
+// Only a hash of the token, like passwords
 export const passwordTokens = pgTable(
   'password_tokens',
   {
@@ -37,7 +34,7 @@ export const passwordTokens = pgTable(
   (table) => [index('password_tokens_user_id_idx').on(table.userId)],
 )
 
-// Login sessions, written by connect-pg-simple (express-session). The columns are fixed by that package
+// Written by connect-pg-simple, which fixes the columns
 export const session = pgTable(
   'session',
   {

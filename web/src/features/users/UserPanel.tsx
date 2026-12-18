@@ -22,10 +22,9 @@ interface Props {
   onClose: () => void
 }
 
-// The panel on /users/<id>: view a user, edit them, or do something with them (password link, remove)
 export function UserPanel({ id, currentUser, onClose }: Props) {
   const { t } = useTranslation()
-  // The list already has everything about a user, so we look them up in there instead of asking the API again
+  // Taken from the list, not fetched again
   const users = useQuery(usersQuery)
   const user = users.data?.find((user) => user.id === id)
   const [editing, setEditing] = useState(false)
@@ -67,7 +66,6 @@ export function UserPanel({ id, currentUser, onClose }: Props) {
 
   if (editing) {
     return (
-      // The name stays the title, so you see who you are changing
       <RecordPanel
         icon={UserRound}
         kind={t('users.panel.kindEditing')}
@@ -100,7 +98,6 @@ export function UserPanel({ id, currentUser, onClose }: Props) {
       panel={panel}
     >
       <div className="flex flex-col gap-8 p-4">
-        {/* Name, email and role in the same order as in UserForm, so nothing jumps when you click Edit */}
         <dl className="divide-y">
           <DetailField label={t('users.name')} value={user.name} />
           <DetailField label={t('users.email')} value={user.email} />

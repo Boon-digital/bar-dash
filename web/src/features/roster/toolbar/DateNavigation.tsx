@@ -10,11 +10,9 @@ import type { RosterView } from '../RosterPage'
 interface Props {
   view: RosterView
   day: string
-  // Without a day it is today, just like the date in the address
   onChange: (day?: string) => void
 }
 
-// One week or one day back and forward, pick a date, or jump back to today
 export function DateNavigation({ view, day, onChange }: Props) {
   const { t } = useTranslation()
   const step = view === 'week' ? 7 : 1

@@ -1,6 +1,5 @@
 import { env } from '../src/lib/env.ts'
 
-// Stops a script on staging and production, because it would damage the real data there
 export function onlyLocal(command: string) {
   const host = new URL(env.DATABASE_URL).hostname
 

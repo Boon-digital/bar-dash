@@ -22,8 +22,7 @@ export function LoginPage({ error, onLoggedIn }: { error?: LoginError; onLoggedI
         </Alert>
       )}
       <div className="flex flex-col gap-3">
-        {/* Normal links, not fetch: the browser has to go to Google or Microsoft and come back.
-            A plain <a> that only looks like a button, so screen readers still call it a link */}
+        {/* Normal links, not fetch: the browser has to go to Google or Microsoft and back */}
         <a href="/api/auth/google" className={buttonVariants({ variant: 'outline' })}>
           {t('login.google')}
         </a>

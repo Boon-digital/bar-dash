@@ -7,14 +7,12 @@ export const positionsQuery = queryOptions({
   queryFn: async () => (await apiFetch<{ data: Position[] }>('/api/positions')).data,
 })
 
-// After every change we reload the list, so it always shows what is in the database, in the right order
 function useRefreshPositions() {
   const queryClient = useQueryClient()
 
   return () => queryClient.invalidateQueries({ queryKey: positionsQuery.queryKey })
 }
 
-// Without an id it is a new one
 export function useSavePosition() {
   const onSuccess = useRefreshPositions()
 

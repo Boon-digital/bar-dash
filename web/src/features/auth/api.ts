@@ -1,8 +1,7 @@
 import type { PasswordLinkOwner, PasswordLogin, SetPassword, User } from '@bardash/shared'
 import { apiFetch } from '@/lib/api'
 
-// Plain functions and no useMutation: a 401 here means "wrong password", not "your session expired",
-// so it must not go through the session check in main.tsx
+// No useMutation: a 401 here means a wrong password, not an expired session
 
 export function loginWithPassword(input: PasswordLogin) {
   return apiFetch<User>('/api/auth/password/login', { method: 'POST', body: JSON.stringify(input) })

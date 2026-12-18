@@ -5,7 +5,6 @@ import { z } from 'zod'
 import { createApp } from '../../src/app.ts'
 import { AppError, errorHandler } from '../../src/lib/errors.ts'
 
-// A tiny app with one route that throws the given error
 function appThatThrows(error: unknown) {
   const app = express()
   app.get('/boom', () => {

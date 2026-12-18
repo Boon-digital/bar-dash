@@ -4,10 +4,6 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
-// The fields of a form in a panel. They work with react-hook-form: pass `control` from useForm and the field `name`.
-// Each one is a line like in view mode (DetailItem): the label on the left, the input on the right, and the error
-// under the input. Put them in a <div className="divide-y">
-
 const fieldRow =
   'grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-2 *:col-start-2 *:data-[slot=field-label]:col-start-1 *:data-[slot=field-label]:row-start-1'
 const labelClass = 'text-xs font-normal text-muted-foreground group-data-[invalid=true]/field:text-destructive'
@@ -44,7 +40,6 @@ export function TextField<T extends FieldValues, O>({
   )
 }
 
-// Pick one value from a fixed list, e.g. the role. description: a short explanation under it
 export function SelectField<T extends FieldValues, O>({
   control,
   name,
@@ -68,7 +63,7 @@ export function SelectField<T extends FieldValues, O>({
           <FieldLabel htmlFor={id} className={labelClass}>
             {label}
           </FieldLabel>
-          {/* items: so the closed select shows the label ("Admin"), not the raw value ("admin") */}
+          {/* items: the closed select shows the label, not the raw value */}
           <Select items={options} value={field.value} onValueChange={field.onChange} disabled={disabled}>
             <SelectTrigger id={id} className="w-full" aria-invalid={fieldState.invalid} onBlur={field.onBlur}>
               <SelectValue />

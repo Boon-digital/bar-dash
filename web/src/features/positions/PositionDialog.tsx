@@ -23,13 +23,9 @@ import { ColorPicker } from './ColorPicker'
 import { RemovePositionButton } from './RemovePositionButton'
 
 interface Props {
-  // The position you change. Without it, you add a new one
   position?: Position
-  // The color a new position starts with
   newColor?: PositionColor
-  // True: there is no other one, so you can't remove it
   isLast?: boolean
-  // The button that opens the dialog
   trigger: ReactElement
 }
 
@@ -45,7 +41,7 @@ export function PositionDialog({ position, newColor = 'blue', isLast = false, tr
           <DialogTitle>{position ? t('positions.edit.title') : t('positions.add.title')}</DialogTitle>
           <DialogDescription>{t('positions.explanation')}</DialogDescription>
         </DialogHeader>
-        {/* Only exists while the dialog is open, so it always starts with the right values */}
+        {/* Mounted only while open, so it starts with the right values */}
         <PositionForm position={position} newColor={newColor} isLast={isLast} onDone={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
@@ -56,14 +52,12 @@ interface FormProps {
   position?: Position
   newColor: PositionColor
   isLast: boolean
-  // After saving or removing
   onDone: () => void
 }
 
 function PositionForm({ position, newColor, isLast, onDone }: FormProps) {
   const { t } = useTranslation()
   const savePosition = useSavePosition()
-  // The same schema as the API uses, so the form shows the same errors before anything is sent
   const form = useForm({
     resolver: zodResolver(positionInputSchema),
     defaultValues: { name: position?.name ?? '', color: position?.color ?? newColor },
@@ -75,14 +69,13 @@ function PositionForm({ position, newColor, isLast, onDone }: FormProps) {
       toast.success(position ? t('positions.edit.done', { name }) : t('positions.add.done', { name }))
       onDone()
     } catch (error) {
-      // 409 = there is already a position with this name: show that at the name
+      // 409 = name already in use
       const field = error instanceof ApiError && error.status === 409 ? 'name' : 'root'
       form.setError(field, { message: errorMessage(error) })
     }
   }
 
   return (
-    // noValidate: let our own checks show the errors, not the browser's popups
     <form noValidate onSubmit={form.handleSubmit(save)} className="flex flex-col gap-6">
       <FieldGroup>
         <Controller

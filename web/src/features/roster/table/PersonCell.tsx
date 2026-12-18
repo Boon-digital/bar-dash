@@ -11,11 +11,9 @@ interface Props {
   person: RosterPerson
   roster: Roster
   isYou: boolean
-  // Only for managers: the whole cell is what you grab to give the row another place
   onStartDrag?: (event: ReactPointerEvent) => void
 }
 
-// The start of a row: who it is, and how many hours they work this week
 export function PersonCell({ person, roster, isYou, onStartDrag }: Props) {
   const { t } = useTranslation()
   const text = useRosterText()
@@ -24,7 +22,6 @@ export function PersonCell({ person, roster, isYou, onStartDrag }: Props) {
 
   return (
     <th scope="row" className={cn(nameColumn, 'py-1', onStartDrag && 'cursor-grab pl-5')} onPointerDown={onStartDrag}>
-      {/* In the space left of the avatar (pl-5 makes it wider), when you point at the row (the row has group/row) */}
       {onStartDrag && (
         <GripVertical
           aria-hidden

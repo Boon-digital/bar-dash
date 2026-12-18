@@ -23,13 +23,10 @@ import type { Roster } from '../roster'
 import { timesText, useRosterText } from '../roster-text'
 import { planCopy, type CopyPlan, type SkipReason } from './copy-week'
 
-// Copies the shifts of the week before to the week you see, as drafts (decisions 186-191). The dialog first says
-// how many will be copied, and which ones won't and why, so you can plan those yourself
 export function CopyWeekButton({ roster }: { roster: Roster }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const lastMonday = addDays(roster.days[0]!, -7)
-  // Only loaded when you open the dialog
   const lastWeek = useQuery({ ...shiftsQuery(lastMonday, addDays(lastMonday, 6)), enabled: open })
   const addDrafts = useAddDrafts()
   const [from, to] = [weekNumber(lastMonday), weekNumber(roster.days[0]!)]
@@ -92,7 +89,6 @@ export function CopyWeekButton({ roster }: { roster: Roster }) {
   )
 }
 
-// "Lisa · Fri 11 Dec · 17:00–23:00", and below it why it is not copied
 function SkippedList({ skipped }: Pick<CopyPlan, 'skipped'>) {
   const { t } = useTranslation()
   const text = useRosterText()
@@ -111,7 +107,6 @@ function SkippedList({ skipped }: Pick<CopyPlan, 'skipped'>) {
   return (
     <div className="grid gap-2 text-sm">
       <p>{t('roster.copyWeek.skipped', { count: skipped.length })}</p>
-      {/* A long list scrolls, so the buttons stay in view */}
       <ul className="grid max-h-64 gap-2 overflow-y-auto">
         {skipped.map(({ shift, reason }) => (
           <li key={shift.id}>

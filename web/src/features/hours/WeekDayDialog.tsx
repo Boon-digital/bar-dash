@@ -23,12 +23,10 @@ import { HoursFields } from './HoursFields'
 
 interface Props {
   kind: HoursKind
-  // The bar, or the person
   owner: HoursOwner
   dayOfWeek: number
 }
 
-// The hours of one day of the normal week. Click them to change them
 export function WeekDayDialog({ kind, owner, dayOfWeek }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -44,7 +42,7 @@ export function WeekDayDialog({ kind, owner, dayOfWeek }: Props) {
           <DialogTitle>{day}</DialogTitle>
           <DialogDescription>{t('hours.everyWeek', { name: owner.name })}</DialogDescription>
         </DialogHeader>
-        {/* Only exists while the dialog is open, so it always starts with the saved hours */}
+        {/* Mounted only while open, so it starts with the saved hours */}
         <WeekDayForm kind={kind} owner={owner} dayOfWeek={dayOfWeek} onSaved={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
@@ -58,10 +56,8 @@ function WeekDayForm({ kind, owner, dayOfWeek, onSaved }: Props & { onSaved: () 
   const [hours, setHours] = useState(() => normalHours(week, dayOfWeek))
 
   async function save(event: SubmitEvent) {
-    // Otherwise the browser loads the page again
     event.preventDefault()
     const others = week.filter((day) => day.dayOfWeek !== dayOfWeek)
-    // A closed day is not in the list
     const newWeek = hours ? [...others, { dayOfWeek, ...hours }] : others
 
     try {

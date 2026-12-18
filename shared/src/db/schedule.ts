@@ -3,10 +3,8 @@ import { check, date, index, smallint, text, time, uuid } from 'drizzle-orm/pg-c
 import { createdAt, deletedAt, id, pgTable, updatedAt } from './columns.ts'
 import { users } from './users.ts'
 
-// Both tables are for the bar and for the staff: the rules are the same, so we write them once.
-// - userId empty = the opening hours of the bar
-// - userId filled = when this person can work
-// Reasons of staff are private, so a query for the bar must always ask for an empty userId
+// For the bar and the staff: userId null = the bar.
+// Staff reasons are private, so a bar query must ask for userId null
 
 // The normal week. No row for a day = closed. Two rows for a day = a break in between
 export const scheduleHours = pgTable(
@@ -14,7 +12,7 @@ export const scheduleHours = pgTable(
   {
     id: id(),
     userId: uuid().references(() => users.id, { onDelete: 'cascade', onUpdate: 'cascade' }),
-    // 0 = Monday ... 6 = Sunday. It is the day you open: Friday 16:00-02:00 belongs to Friday
+    // 0 = Monday. Friday 16:00-02:00 belongs to Friday
     dayOfWeek: smallint().notNull(),
     startTime: time().notNull(),
     // Earlier than startTime = the next day
@@ -28,13 +26,12 @@ export const scheduleHours = pgTable(
   ],
 )
 
-// Other hours on certain dates, e.g. Christmas. An exception replaces the whole day, so the normal week does not count
+// Replaces the whole day of the normal week
 export const scheduleExceptions = pgTable(
   'schedule_exceptions',
   {
     id: id(),
     userId: uuid().references(() => users.id, { onDelete: 'cascade', onUpdate: 'cascade' }),
-    // Dates without a time, e.g. "2026-12-24". For one day they are the same
     startDate: date().notNull(),
     endDate: date().notNull(),
     // Both empty = closed all day
@@ -51,7 +48,6 @@ export const scheduleExceptions = pgTable(
   (table) => [
     index('schedule_exceptions_user_id_idx').on(table.userId, table.endDate),
     check('schedule_exceptions_dates_check', sql`${table.endDate} >= ${table.startDate}`),
-    // Only one of the two filled would mean nothing
     check('schedule_exceptions_times_check', sql`(${table.startTime} is null) = (${table.endTime} is null)`),
   ],
 )

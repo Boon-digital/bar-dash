@@ -14,7 +14,6 @@ import { AppError } from '../../lib/errors.ts'
 import { notDeleted } from '../../lib/soft-delete.ts'
 import { addFirstWeek } from '../hours/hours.service.ts'
 
-// Only these fields go to the browser
 export function toUserResponse(user: DbUser): User {
   return {
     id: user.id,
@@ -23,13 +22,13 @@ export function toUserResponse(user: DbUser): User {
     role: user.role,
     lastProvider: user.lastProvider,
     language: user.language,
-    // Never the hash itself: the browser only needs to know whether there is one
+    // Never the hash itself, only whether there is one
     hasPassword: user.passwordHash !== null,
     createdAt: user.createdAt.toISOString(),
   }
 }
 
-// Without the people you may not see (developers, unless you are one yourself)
+// Hides developers, unless you are one
 export function listUsers(currentUser: DbUser) {
   return db
     .select()
@@ -38,7 +37,7 @@ export function listUsers(currentUser: DbUser) {
     .orderBy(asc(users.name))
 }
 
-// Invite = add to the users table. A user that was deleted before is restored.
+// Restores a user that was deleted before
 export async function inviteUser(input: InviteUser) {
   const [existing] = await db
     .select()
@@ -91,7 +90,6 @@ export async function updateUser(id: string, input: UpdateUser, currentUser: DbU
   return updated!
 }
 
-// What someone changes about themselves in Settings
 export async function updateMe(id: string, input: UpdateMe) {
   const [updated] = await db
     .update(users)
@@ -110,7 +108,6 @@ async function checkEmailIsFree(email: string) {
 
   if (!existing) return
 
-  // Someone who was removed is not in the list any more, but still has their email
   if (existing.deletedAt) throw new AppError('EMAIL_OF_REMOVED_USER', 'This email belongs to a removed user')
 
   throw new AppError('EMAIL_IN_USE', 'A user with this email already exists')
@@ -120,7 +117,6 @@ export async function deleteUser(id: string, currentUser: DbUser) {
   if (id === currentUser.id) throw new AppError('FORBIDDEN', 'You cannot delete yourself')
 
   await getVisibleUser(id, currentUser)
-  // Removing access also removes the password and any open password link
   await db.transaction(async (tx) => {
     await tx
       .update(users)
@@ -139,8 +135,7 @@ export function checkMayGiveRole(role: UserRole, currentUser: DbUser) {
   }
 }
 
-// Use this one for everything you do with someone else. Someone you may not see gives the same error as someone
-// who does not exist, so you cannot find out that they are there
+// Hidden users also give NOT_FOUND, so you can't tell they exist
 export async function getVisibleUser(id: string, currentUser: DbUser) {
   const user = await getActiveUser(id)
 

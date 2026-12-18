@@ -40,20 +40,17 @@ import { RemoveShiftButton } from './RemoveShiftButton'
 interface Props {
   open: boolean
   onClose: () => void
-  // What to start with: the shift you clicked or dragged, or the empty place for a new one
   change: Change | null
   roster: Roster
 }
 
-// The yellow block for a warning, and for someone you mark sick
 const notice = 'rounded-lg bg-amber-100 px-3 py-2 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
 
-// To add, change and delete a shift. Also opens after dragging: nothing is saved until you click Save
 export function ShiftDialog({ open, onClose, change, roster }: Props) {
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent showCloseButton={false} className="sm:max-w-md">
-        {/* Only exists while the dialog is open, so it always starts with the right values */}
+        {/* Mounted only while open, so it starts with the right values */}
         {change && <ShiftForm change={change} roster={roster} onClose={onClose} />}
       </DialogContent>
     </Dialog>
@@ -63,11 +60,9 @@ export function ShiftDialog({ open, onClose, change, roster }: Props) {
 interface FormProps {
   change: Change
   roster: Roster
-  // After saving or deleting
   onClose: () => void
 }
 
-// The header is part of the form too: Draft | Published is in it
 function ShiftForm({ change, roster, onClose }: FormProps) {
   const { t } = useTranslation()
   const text = useRosterText()
@@ -75,9 +70,7 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
   const saveException = useSaveException('availability')
   const warnNotSent = useWarnNotSent()
   const { shift, place } = change
-  // The shift is over: only the note can change
   const isLocked = shift?.isOver ?? false
-  // The same schema as the API uses, so the form shows the same errors before anything is sent
   const form = useForm<ShiftInput>({
     resolver: zodResolver(shiftInputSchema),
     defaultValues: {
@@ -90,33 +83,30 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
   const { errors, isSubmitting, isSubmitted } = form.formState
   const values = useWatch({ control: form.control }) as ShiftInput
 
-  // A shift keeps its position when that is removed, so it is still in the list
+  // A shift keeps its removed position, so it stays in the list
   const positions =
     shift && !roster.positions.some((position) => position.id === shift.position.id)
       ? [...roster.positions, shift.position]
       : roster.positions
-  // The same for someone who left
   const people = roster.people.filter((person) => !person.hasLeft || person.id === shift?.person.id)
   const nameOf = (userId: string) => roster.people.find((person) => person.id === userId)?.name ?? ''
 
-  // You can pick a date in another week. Then the shifts of that week count for the warnings
+  // Another week: its shifts count for the warnings
   const week = weekOf(values.date)
   const { data: shifts = [] } = useQuery(shiftsQuery(week[0]!, week[6]!))
   const problems = warningsOf(values, { ...roster, shifts }, shift)
-  // First the people who can work then, below them the others. Both in the order of the rows
   const canWork = people.filter((person) =>
     isAvailable({ ...values, userId: person.id }, { ...roster, shifts }, shift?.id),
   )
   const cannotWork = people.filter((person) => !canWork.includes(person))
-  // Only counts when you save. Not when they are already sick that day: change that on the Availability page
   const [markSick, setMarkSick] = useState(false)
   const canMarkSick = shift !== undefined && !isLocked && !shift.isSick
-  // Who gets an email when you save, and if the box starts ticked. Once you click the box, your choice counts
+  // Once you click the box, your choice counts
   const email = emailPlan(shift, values, markSick)
   const [emailChoice, setEmailChoice] = useState<boolean | null>(null)
   const sendsEmail = !isLocked && email.to.length > 0 && (emailChoice ?? email.byDefault)
 
-  // Checks again after every change, but only when you already tried to save
+  // Checks after every change, but only after a first save
   function setField<K extends keyof ShiftInput>(field: K, value: ShiftInput[K]) {
     form.setValue(field, value as never, { shouldValidate: isSubmitted })
   }
@@ -127,7 +117,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
     if (values.positionId === '') setField('positionId', lastPosition(userId, roster))
   }
 
-  // Empty is the most common mistake, and it has a clearer text
   function errorOf(field: 'userId' | 'positionId' | 'startTime' | 'endTime') {
     if (!errors[field]) return undefined
 
@@ -140,7 +129,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
     try {
       const saved = await saveShift.mutateAsync({ ...input, id: shift?.id, emailTo: sendsEmail ? email.to : [] })
 
-      // An exception for that one day, like on the Availability page. Sick for more days: add it there
       if (markSick && shift) {
         await saveException.mutateAsync({
           ownerId: shift.person.id,
@@ -165,13 +153,10 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
   }
 
   return (
-    // noValidate: let our own checks show the errors, not the browser's popups
     <form noValidate onSubmit={form.handleSubmit(save)} className="flex flex-col gap-4">
-      {/* A band in the color of the sidebar, a bit darker than the dialog, from edge to edge (-m: over the padding
-          of the dialog). So the top with the choices and icons stands apart from the fields */}
+      {/* -m: over the dialog padding, from edge to edge */}
       <DialogHeader className="-mx-4 -mt-4 min-h-7 flex-row items-center gap-3 rounded-t-xl border-b bg-sidebar px-4 py-3">
         <DialogTitle className="flex-1">{shift ? t('roster.edit.title') : t('roster.add.title')}</DialogTitle>
-        {/* Both words, so you see what the other choice is. Once the staff can see it, it stays that way */}
         {shift?.status !== 'published' && (
           <Segmented<ShiftInput['status']>
             aria-label={t('roster.status')}
@@ -183,7 +168,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
             onChange={(status) => setField('status', status)}
           />
         )}
-        {/* Only icons: you seldom need them, and their name shows when you point at them */}
         {shift && !isLocked && (
           <div className="flex items-center">
             {canMarkSick && (
@@ -203,7 +187,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
         {markSick && shift && (
           <p className={cn(notice, 'flex gap-2')}>
             <Thermometer aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {/* Picked someone else already? Then the shift goes to them */}
             {t(values.userId === shift.person.id ? 'roster.markSick.staysWith' : 'roster.markSick.will', {
               name: shift.person.name,
               day: formatDay(shift.date),
@@ -211,7 +194,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
           </p>
         )}
 
-        {/* At the top: you see it first, before you save. E.g. the bar is closed, or two shifts overlap */}
         {problems.length > 0 && (
           <ul aria-label={t('roster.warning')} className={cn(notice, 'flex flex-col gap-1')}>
             {problems.map((problem) => (
@@ -327,7 +309,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
           />
         </Field>
 
-        {/* Only when the staff can see it. A shift that is over gets no email */}
         {!isLocked && email.to.length > 0 && (
           <EmailCheckbox
             id="shift-email"
@@ -340,7 +321,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
         {errors.root && <FieldError>{errors.root.message}</FieldError>}
       </FieldGroup>
 
-      {/* mt-2: a bit more room above the buttons than below the header */}
       <DialogFooter className="mt-2">
         <DialogClose render={<Button type="button" variant="outline" />}>{t('common.cancel')}</DialogClose>
         <Button type="submit" disabled={isSubmitting}>
@@ -351,7 +331,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
   )
 }
 
-// One person in the Person list. The dot says if they can work then: green yes, red no. The group says the same
 function PersonOption({ person, canWork }: { person: RosterPerson; canWork: boolean }) {
   return (
     <SelectItem value={person.id} className={cn(!canWork && 'text-muted-foreground')}>

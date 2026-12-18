@@ -4,7 +4,7 @@ import { createUser, resetDatabase } from '../../helpers.ts'
 import { createApp } from '../../../src/app.ts'
 import { hashPassword } from '../../../src/modules/auth/password.service.ts'
 
-// A separate file, because the limit remembers attempts for 15 minutes and would get in the way of other tests
+// Own file: the limit remembers attempts for 15 minutes
 const app = createApp()
 
 beforeEach(resetDatabase)

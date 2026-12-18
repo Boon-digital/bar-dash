@@ -25,14 +25,13 @@ interface Props {
   onRemoved: () => void
 }
 
-// What you can do with a user, at the bottom of their panel
 export function UserActions({ user, currentUser, onRemoved }: Props) {
   const { t } = useTranslation()
   const deleteUser = useDeleteUser()
   const createPasswordLink = useCreatePasswordLink()
   const [showLink, setShowLink] = useState(false)
 
-  // Created on click, not when the dialog opens: then there is exactly one link per click
+  // Created on click, not on open: one link per click
   function openPasswordLink() {
     setShowLink(true)
     createPasswordLink.mutate(user.id)
@@ -64,7 +63,6 @@ export function UserActions({ user, currentUser, onRemoved }: Props) {
           </Button>
         </ActionRow>
 
-        {/* You cannot remove yourself, so nobody locks themselves out by accident */}
         {user.id !== currentUser.id && (
           <ActionRow title={t('users.remove.label')} description={t('users.remove.explanation')}>
             <AlertDialog>
@@ -101,7 +99,6 @@ export function UserActions({ user, currentUser, onRemoved }: Props) {
   )
 }
 
-// What the button does on the left, the button itself on the right
 function ActionRow({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3">

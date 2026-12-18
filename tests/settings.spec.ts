@@ -14,7 +14,6 @@ test('remembers the theme and mode after reloading', async ({ page }) => {
   await settings.getByRole('radio', { name: 'Dark', exact: true }).click()
   await page.reload()
 
-  // Set before React starts (public/theme-init.js), and Settings is still open because it is in the URL
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'supabase')
   await expect(page.locator('html')).toHaveClass(/dark/)
   await expect(settings.getByRole('radio', { name: 'Kiwi' })).toBeChecked()

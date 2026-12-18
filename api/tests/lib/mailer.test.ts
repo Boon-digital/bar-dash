@@ -14,7 +14,6 @@ describe('the safety net', () => {
   })
 
   it('sends nothing when email is not set up, and says so', async () => {
-    // The test settings have no Resend key
     await expect(mailer.send([mail])).rejects.toThrow(MailError)
   })
 })

@@ -29,7 +29,6 @@ function RosterRoute() {
       onNavigate={(next) =>
         void navigate({
           search: (previous) => ({ ...previous, date: next.date, view: next.view === 'day' ? 'day' : undefined }),
-          // Stay where you scrolled to
           resetScroll: false,
         })
       }

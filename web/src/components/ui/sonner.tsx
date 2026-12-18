@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useTheme } from '@/lib/theme'
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  // Our own theme hook instead of next-themes (see lib/theme.tsx)
+  // Our own theme hook instead of next-themes
   const { resolvedMode } = useTheme()
   const { t } = useTranslation()
 
@@ -12,7 +12,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={resolvedMode}
       containerAriaLabel={t('common.notifications')}
-      // Colour each toast by its type: green for toast.success, red for toast.error
       richColors
       className="toaster group"
       icons={{

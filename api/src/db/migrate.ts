@@ -3,11 +3,10 @@ import { drizzle } from 'drizzle-orm/node-postgres'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
 import pg from 'pg'
 
-// The migrations that `npm run db:generate` writes. From src/db/ and from dist/db/ this is the same folder: api/drizzle/
+// Resolves to api/drizzle/ from both src/db/ and dist/db/
 const migrationsFolder = path.join(import.meta.dirname, '../../drizzle')
 
-// Runs the migrations the database does not have yet. Drizzle keeps track of them in drizzle.__drizzle_migrations.
-// Gets its own connection, so it also works in the test setup and before the app starts
+// Own connection, so it also works before the app starts
 export async function runMigrations(connectionString: string) {
   const pool = new pg.Pool({ connectionString })
   try {
@@ -17,7 +16,7 @@ export async function runMigrations(connectionString: string) {
   }
 }
 
-// Throws away all tables and data, then runs all migrations again. Only for your own database and the test database
+// Drops all tables and runs all migrations again. Only for local and test databases
 export async function recreateDatabase(connectionString: string) {
   const pool = new pg.Pool({ connectionString })
   try {

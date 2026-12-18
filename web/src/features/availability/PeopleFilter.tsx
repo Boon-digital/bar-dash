@@ -11,14 +11,12 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 interface Props {
-  // Empty while it is loading
   people?: HoursOwner[]
-  // The ids of the people you want to see. Empty = everyone
+  // Empty = everyone
   picked: string[]
   onChange: (picked: string[]) => void
 }
 
-// A list with checkmarks. It stays open after a click, so you can pick more than one person
 export function PeopleFilter({ people = [], picked, onChange }: Props) {
   const { t } = useTranslation()
   const names = people.filter((person) => picked.includes(person.id)).map((person) => person.name)

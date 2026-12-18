@@ -13,7 +13,7 @@ export function UserMenu({ user, onOpenSettings }: { user: User; onOpenSettings:
   const { isMobile, setOpenMobile } = useSidebar()
 
   function openSettings() {
-    // On a phone the menu covers the page; close it so you see Settings
+    // Close the menu on a phone, it covers the page
     if (isMobile) setOpenMobile(false)
 
     onOpenSettings()
@@ -32,7 +32,7 @@ export function UserMenu({ user, onOpenSettings }: { user: User; onOpenSettings:
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
-            {/* Sidebar colours, not muted: in some themes (e.g. MX Brutalist) the sidebar is dark and the page light */}
+            {/* Sidebar colours: in some themes the sidebar is dark */}
             <Avatar className="size-8 rounded-lg after:rounded-lg after:border-sidebar-border">
               <AvatarFallback className="rounded-lg bg-sidebar-accent text-sidebar-accent-foreground">
                 {initials(user.name)}

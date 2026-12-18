@@ -5,11 +5,10 @@ import { read, store } from './storage'
 export const modes = ['light', 'dark', 'system'] as const
 export type Mode = (typeof modes)[number]
 
-// Also used in public/theme-init.js, which sets the theme and mode before React starts
+// Also used in public/theme-init.js
 const MODE_KEY = 'bardash:mode'
 const THEME_KEY = 'bardash:theme'
 
-// Two separate choices: the theme (colours, font, radius) and the mode (light or dark)
 interface ThemeContextValue {
   theme: string
   setTheme: (theme: string) => void
@@ -26,7 +25,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemIsDark = useSystemIsDark()
   const resolvedMode = mode === 'system' ? (systemIsDark ? 'dark' : 'light') : mode
 
-  // The theme files in src/themes/ match on this attribute: [data-theme='claude']
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
@@ -67,14 +65,12 @@ function readStoredMode(): Mode {
   return modes.find((m) => m === stored) ?? 'system'
 }
 
-// A theme that no longer exists (e.g. removed) falls back to the default theme
 function readStoredTheme() {
   const stored = read(THEME_KEY)
 
   return themes.find((t) => t.name === stored)?.name ?? defaultTheme
 }
 
-// Follows the light/dark setting of the computer, also when it changes while the app is open
 const darkQuery = '(prefers-color-scheme: dark)'
 function useSystemIsDark() {
   return useSyncExternalStore(

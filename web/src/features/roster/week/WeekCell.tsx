@@ -12,19 +12,16 @@ interface Props {
   person: RosterPerson
   day: string
   roster: Roster
-  // The change that the roster already shows
   shown: Change | null
   onChange: (change: Change) => void
   onStartMoving: (event: ReactPointerEvent, shift: RosterShift) => void
 }
 
-// One person on one day: their shifts below each other, or else whether they can work
 export function WeekCell({ person, day, roster, shown, onChange, onStartMoving }: Props) {
   const { t } = useTranslation()
   const text = useRosterText()
   const { today, canManage } = roster
   const shifts = roster.shifts.filter((shift) => shift.person.id === person.id && shift.date === day)
-  // The shift that you are dragging to this cell
   const moved =
     shown?.isDragged && shown.place.userId === person.id && shown.place.date === day ? shown.shift : undefined
   const availability = person.availability && hoursOn(person.availability, day)
@@ -67,7 +64,6 @@ export function WeekCell({ person, day, roster, shown, onChange, onStartMoving }
             aria-label={text.shift(look, person.name, shift.isSick)}
             className={cn(canManage && !shift.isOver && 'cursor-grab')}
             onClick={canManage ? () => onChange({ shift, place: placeOf(shift), isDragged: false }) : undefined}
-            // Also when it is over: then the mouse shows that it can't move
             onPointerDown={canManage ? (event) => onStartMoving(event, shift) : undefined}
           />
         )

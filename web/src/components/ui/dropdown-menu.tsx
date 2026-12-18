@@ -89,7 +89,6 @@ function DropdownMenuItem({
   )
 }
 
-// An item that is a real link (<a href>), e.g. to download a file. It looks the same as DropdownMenuItem
 function DropdownMenuLinkItem({ className, ...props }: MenuPrimitive.LinkItem.Props) {
   return (
     <MenuPrimitive.LinkItem

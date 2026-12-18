@@ -24,8 +24,6 @@ const statusByCode: Record<ErrorCode, number> = {
   SERVICE_UNAVAILABLE: 503,
 }
 
-// Throw this anywhere in a service, e.g. `throw new AppError('NOT_FOUND', 'User not found')`.
-// The error handler below turns it into the right HTTP response.
 export class AppError extends Error {
   readonly code: ErrorCode
   readonly details?: unknown
@@ -45,7 +43,7 @@ export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next(new AppError('NOT_FOUND', `Route ${req.method} ${req.originalUrl} not found`))
 }
 
-// Express recognises an error handler by its four parameters, so `_next` has to stay
+// Express needs all four parameters to see an error handler
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   const appError = toAppError(err)
 
@@ -66,14 +64,14 @@ function toAppError(err: unknown): AppError {
 
   if (isJsonParseError(err)) return new AppError('VALIDATION_ERROR', 'Request body is not valid JSON')
 
-  // Two people adding the same thing at the same moment: the unique index in the database stops the second one
+  // Unique index: two people adding the same thing at once
   if (isUniqueViolation(err)) return new AppError('CONFLICT', 'This already exists', undefined, { cause: err })
 
-  // Never send the real message to the browser: it can contain internal details
+  // Never send the real message: it can leak internals
   return new AppError('INTERNAL_ERROR', 'Something went wrong', undefined, { cause: err })
 }
 
-// Drizzle wraps the database error: the Postgres error code is in `cause` (23505 = unique_violation).
+// Drizzle wraps the Postgres error in `cause`. 23505 = unique_violation
 function isUniqueViolation(err: unknown): boolean {
   if (!(err instanceof Error) || typeof err.cause !== 'object' || err.cause === null) return false
 

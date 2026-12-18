@@ -7,16 +7,13 @@ import { env } from '../../lib/env.ts'
 import { AppError } from '../../lib/errors.ts'
 import { notDeleted } from '../../lib/soft-delete.ts'
 
-const LINK_VALID_FOR = 3 * 24 * 60 * 60 * 1000 // 3 days
+const LINK_VALID_FOR = 3 * 24 * 60 * 60 * 1000
 
-// argon2id with the default settings, which are what OWASP recommends.
-// It is slow on purpose: guessing millions of passwords from a stolen hash then takes years
 export function hashPassword(password: string) {
   return hash(password)
 }
 
-// For an email that does not exist we still check a password, so that answer takes just as long.
-// Otherwise you could find out which emails have an account by timing the response
+// Unknown email: still check a password, so the timing does not reveal which emails exist
 let dummyHash: Promise<string> | undefined
 
 export async function loginWithPassword(email: string, password: string) {
@@ -27,7 +24,6 @@ export async function loginWithPassword(email: string, password: string) {
   dummyHash ??= hashPassword('not-a-real-password')
   const valid = await verify(user?.passwordHash ?? (await dummyHash), password)
 
-  // The same message for every case: unknown email, no password set, or wrong password
   if (!user?.passwordHash || !valid) throw new AppError('LOGIN_INCORRECT', 'Email or password is incorrect')
 
   const [loggedIn] = await db
@@ -39,7 +35,7 @@ export async function loginWithPassword(email: string, password: string) {
   return loggedIn!
 }
 
-// The token is long and random, so a fast hash (SHA-256) is enough here, unlike for passwords
+// Long random token, so a fast hash is enough
 function hashToken(token: string) {
   return createHash('sha256').update(token).digest('hex')
 }
@@ -58,7 +54,7 @@ export async function createPasswordLink(userId: string) {
       .values({ userId, tokenHash: hashToken(token), expiresAt })
   })
 
-  // The token goes after the #. Browsers never send that part to a server, so it stays out of every log
+  // After the #: browsers never send it to a server, so it stays out of logs
   return { url: `${env.APP_URL}/set-password#${token}`, expiresAt }
 }
 
@@ -81,7 +77,7 @@ export async function setPasswordWithLink(token: string, password: string) {
   const passwordHash = await hashPassword(password)
 
   return db.transaction(async (tx) => {
-    // Deleting the link first means it works only once, even when it is used twice at the same moment
+    // Delete first, so the link works only once, also when used twice at once
     const deleted = await tx
       .delete(passwordTokens)
       .where(eq(passwordTokens.tokenHash, hashToken(token)))
@@ -89,7 +85,7 @@ export async function setPasswordWithLink(token: string, password: string) {
 
     if (deleted.length === 0) throw linkExpired()
 
-    // A new password logs out everyone who was logged in as this user (in case someone else was)
+    // Logs out every session of this user
     await tx
       .delete(session)
       .where(sql`${session.sess}->>'userId' = ${user.id}`)

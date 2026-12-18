@@ -10,17 +10,14 @@ import { useRoleOptions } from './use-role-options'
 interface Props {
   user: User
   currentUser: User
-  // Throws an ApiError when saving fails; the form shows it
   onSubmit: (values: InviteUser) => Promise<void>
   onCancel: () => void
   onDirtyChange: (dirty: boolean) => void
 }
 
-// The edit mode of UserPanel. The same fields and the same checks as when you invite someone
 export function UserForm({ user, currentUser, onSubmit, ...props }: Props) {
   const { t } = useTranslation()
   const roleOptions = useRoleOptions(currentUser)
-  // You can change your own name and email, but not your own role
   const isYou = user.id === currentUser.id
   const form = useForm({
     resolver: zodResolver(inviteUserSchema),
@@ -31,7 +28,7 @@ export function UserForm({ user, currentUser, onSubmit, ...props }: Props) {
     try {
       await onSubmit(values)
     } catch (error) {
-      // 409 = someone else already has this email. Anything else shows next to the buttons
+      // 409 = email already in use
       if (!(error instanceof ApiError) || error.status !== 409) throw error
 
       form.setError('email', { message: errorMessage(error) })
