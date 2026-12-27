@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { DAY, gaps, toSpan, toTime, type Span } from '@bardash/shared'
+import { BLOCK_HEIGHT } from '@/features/hours/block-styles'
 import { hoursOn } from '@/features/hours/hours'
 import { cn } from '@/lib/utils'
-import { BLOCK_HEIGHT, PlusTile, ShiftBlock, UnavailableBlock } from '../blocks'
+import { PlusTile, ShiftBlock, UnavailableBlock } from '../blocks'
 import { dragTo, type Change, type ViewProps } from '../change'
 import {
   countPeople,

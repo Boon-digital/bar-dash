@@ -69,7 +69,7 @@ beforeEach(() => {
 const button = (name: string | RegExp) => screen.findByRole('button', { name })
 const row = (name: string | RegExp) => screen.findByRole('row', { name })
 
-async function pick(field: RegExp, option: string) {
+async function pick(field: string | RegExp, option: string) {
   await userEvent.click(screen.getByRole('combobox', { name: field }))
   await userEvent.click(await screen.findByRole('option', { name: option }))
 }
@@ -87,7 +87,7 @@ describe('the week of the bar', () => {
     renderWithQueryClient(<OpeningHours />)
     await userEvent.click(await button('My bar, Friday 16:00–02:00'))
 
-    await pick(/^Close/, '03:00 (next day)')
+    await pick('Friday, Close', '03:00 (next day)')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await button('My bar, Friday 16:00–03:00')).toBeInTheDocument()
@@ -100,7 +100,7 @@ describe('the week of the bar', () => {
     renderWithQueryClient(<OpeningHours />)
     await userEvent.click(await button('My bar, Monday Closed'))
 
-    await userEvent.click(screen.getByRole('switch'))
+    await pick('Monday', 'Open')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await button('My bar, Monday 16:00–01:00')).toBeInTheDocument()
@@ -110,18 +110,31 @@ describe('the week of the bar', () => {
     renderWithQueryClient(<OpeningHours />)
     await userEvent.click(await button('My bar, Friday 16:00–02:00'))
 
-    await userEvent.click(screen.getByRole('switch'))
+    await pick('Friday', 'Closed')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await button('My bar, Friday Closed')).toBeInTheDocument()
     expect(sent[0]!.body).toEqual([tuesday])
   })
 
+  it('shows the whole week, starts at the day you clicked, and saves all changes at once', async () => {
+    renderWithQueryClient(<OpeningHours />)
+    await userEvent.click(await button('My bar, Friday 16:00–02:00'))
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Friday' })).toHaveFocus())
+    await pick('Tuesday', 'Closed')
+    await pick('Sunday', 'Open')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]!.body).toEqual([friday, { ...friday, dayOfWeek: 6 }])
+  })
+
   it('does not save the same time twice', async () => {
     renderWithQueryClient(<OpeningHours />)
     await userEvent.click(await button('My bar, Friday 16:00–02:00'))
 
-    await pick(/^Open/, '02:00')
+    await pick('Friday, Open', '02:00')
 
     expect(screen.getByText('Pick two different times')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
@@ -134,7 +147,7 @@ describe('the exceptions of the bar', () => {
     expect(await screen.findByText(/^No exceptions yet/)).toBeInTheDocument()
     await userEvent.click(await button('Add exception'))
 
-    expect(screen.getByRole('switch', { name: 'Closed' })).not.toBeChecked()
+    expect(screen.getByRole('combobox', { name: 'Hours' })).toHaveTextContent('Closed')
     await userEvent.type(screen.getByLabelText('Reason'), 'Party')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -156,8 +169,8 @@ describe('the exceptions of the bar', () => {
     await userEvent.click(screen.getByText('Christmas'))
 
     expect(await screen.findByText('Normally: Closed')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('switch'))
-    await pick(/^Close/, '23:00')
+    await pick('Hours', 'Open')
+    await pick('Hours, Close', '23:00')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => expect(sent).toHaveLength(1))
@@ -206,6 +219,13 @@ describe('the availability of the staff', () => {
     expect(await row(/^Lisa Thu 24 Dec.* Unavailable Holiday$/)).toBeInTheDocument()
   })
 
+  it('shows the opening hours of the bar below the days', async () => {
+    renderWithQueryClient(<AvailabilityPage />)
+
+    expect(await screen.findByText('16:00–01:00')).toBeInTheDocument()
+    expect(screen.getAllByText('Closed')).toHaveLength(5)
+  })
+
   it('only shows the people you pick in the filter', async () => {
     renderWithQueryClient(<AvailabilityPage />)
     const rows = (name: string) => screen.queryAllByRole('button', { name: new RegExp(`^${name}, `) })
@@ -236,8 +256,8 @@ describe('the availability of the staff', () => {
     renderWithQueryClient(<AvailabilityPage />)
     await userEvent.click(await button('Bart, Monday All day'))
 
-    await userEvent.click(screen.getByRole('checkbox', { name: 'All day' }))
-    await pick(/^Until/, '23:00')
+    await pick('Monday', 'Set hours')
+    await pick('Monday, Until', '23:00')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => expect(sent).toHaveLength(1))

@@ -1,7 +1,6 @@
 import { canBePlanned, type HoursOwner } from '@bardash/shared'
-import type { DbUser } from '../../db/index.ts'
 import { getHoursOfPeople } from '../hours/hours.service.ts'
-import { listUsers } from '../users/users.service.ts'
+import { listUsers, type DbUser } from '../users/users.service.ts'
 
 export async function listAvailability(currentUser: DbUser): Promise<HoursOwner[]> {
   return addHours(await listUsers(currentUser))

@@ -15,6 +15,15 @@ The dashboard for a bar: reservations, staff planner, stock and tabs. The plan i
 
 The Vitest tests live in a `tests/` folder per package: `web/tests/`, `api/tests/` and `shared/tests/`.
 
+## Web: calling the API
+
+Each feature in `web/src/features/` has one `api.ts` that holds all of its API calls. Components never call `apiFetch` themselves.
+
+- **Reading** goes through a TanStack Query `queryOptions` object, which keeps the key and the fetch together: `useQuery(usersQuery)`.
+- **Changing** goes through a `useXxx()` hook with `useMutation`. On success, it uses the query client to refresh or update the queries it affects.
+
+The logged-in user (`currentUserQuery`) lives in `web/src/lib/auth.ts`, because the whole app uses it.
+
 ## The first time
 
 You need Node 24 (`nvm use`) and Docker Desktop.

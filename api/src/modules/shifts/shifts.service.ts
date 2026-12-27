@@ -13,9 +13,10 @@ import {
   type ShiftInput,
   type ShiftPeriod,
 } from '@bardash/shared'
-import { db, type DbUser, type Tx } from '../../db/index.ts'
+import { db, type Tx } from '../../db/index.ts'
 import { AppError } from '../../lib/errors.ts'
 import { notDeleted } from '../../lib/soft-delete.ts'
+import type { DbUser } from '../users/users.service.ts'
 import { emailWeeks } from './shift-emails.ts'
 import { newsAboutChange, newsAboutPublish } from './shift-news.ts'
 import { selectShifts, startsBetween } from './shift-query.ts'

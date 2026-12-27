@@ -175,9 +175,12 @@ function ExceptionForm({ kind, owners, exception, today, onDone }: FormProps & {
           </Field>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <Field>
+          <FieldLabel htmlFor="exception-hours">{t('exceptions.hours')}</FieldLabel>
           <HoursFields
             kind={kind}
+            id="exception-hours"
+            label={t('exceptions.hours')}
             value={hours}
             suggestion={suggestHours(kind, week, weekday)}
             onChange={changeHours}
@@ -187,7 +190,7 @@ function ExceptionForm({ kind, owners, exception, today, onDone }: FormProps & {
               {t('exceptions.normally', { hours: hoursText(normalHours(week, weekday)) })}
             </FieldDescription>
           )}
-        </div>
+        </Field>
 
         <Field>
           <FieldLabel htmlFor="exception-reason">{t('exceptions.reason')}</FieldLabel>

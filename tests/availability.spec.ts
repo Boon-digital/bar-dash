@@ -20,11 +20,12 @@ test('shows when everyone can work, and cancelling changes nothing', async ({ pa
 
   const friday = page.getByRole('button', { name: /^E2E Admin, Friday/ })
   const hours = await friday.textContent()
-  const day = page.getByRole('dialog', { name: 'Friday' })
+  const week = page.getByRole('dialog', { name: 'E2E Admin' })
   await friday.click()
-  await day.getByRole('switch').click()
-  await day.getByRole('button', { name: 'Cancel' }).click()
-  await expect(day).toBeHidden()
+  await week.getByRole('combobox', { name: 'Friday', exact: true }).click()
+  await page.getByRole('option', { name: 'Unavailable' }).click()
+  await week.getByRole('button', { name: 'Cancel' }).click()
+  await expect(week).toBeHidden()
   await expect(friday).toHaveText(hours!)
 
   const exception = page.getByRole('dialog', { name: 'Add exception' })

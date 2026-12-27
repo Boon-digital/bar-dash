@@ -1,5 +1,4 @@
 import {
-  allDay,
   isAllDay,
   weekdayOf,
   type Hours,
@@ -45,6 +44,19 @@ export function isWholeDay(kind: HoursKind, hours: Hours | null) {
   return kind === 'availability' && hours !== null && isAllDay(hours)
 }
 
+// "closed" is also: can't work
+export type HoursChoice = 'allDay' | 'setHours' | 'closed'
+
+export function choicesOf(kind: HoursKind): HoursChoice[] {
+  return kind === 'availability' ? ['allDay', 'setHours', 'closed'] : ['setHours', 'closed']
+}
+
+export function choiceOf(kind: HoursKind, hours: Hours | null): HoursChoice {
+  if (!hours) return 'closed'
+
+  return isWholeDay(kind, hours) ? 'allDay' : 'setHours'
+}
+
 // Can't be picked, but happens when you change the first time
 export function isSameTime(kind: HoursKind, hours: Hours | null) {
   return hours !== null && hours.startTime === hours.endTime && !isWholeDay(kind, hours)
@@ -54,6 +66,13 @@ export function normalHours(week: HoursDay[], dayOfWeek: number): Hours | null {
   const day = week.find((other) => other.dayOfWeek === dayOfWeek)
 
   return day ? { startTime: day.startTime, endTime: day.endTime } : null
+}
+
+// null = closed on that day
+export function changeDay(week: HoursDay[], dayOfWeek: number, hours: Hours | null): HoursDay[] {
+  const others = week.filter((day) => day.dayOfWeek !== dayOfWeek)
+
+  return hours ? [...others, { dayOfWeek, ...hours }].sort((a, b) => a.dayOfWeek - b.dayOfWeek) : others
 }
 
 export function exceptionHours({ startTime, endTime }: HoursExceptionInput): Hours | null {
@@ -93,8 +112,9 @@ export function isSickReason(exception: HoursException) {
   return exception.reason === 'sick'
 }
 
+// Real times, never all day: first those of the day itself, then of another day
 export function suggestHours(kind: HoursKind, week: HoursDay[], dayOfWeek: number): Hours {
-  const otherDay = week[0]?.dayOfWeek ?? dayOfWeek
+  const days = [dayOfWeek, ...weekdays].map((day) => normalHours(week, day))
 
-  return normalHours(week, dayOfWeek) ?? normalHours(week, otherDay) ?? (kind === 'availability' ? allDay : firstTimes)
+  return days.find((hours) => hours !== null && !isWholeDay(kind, hours)) ?? firstTimes
 }

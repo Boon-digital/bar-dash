@@ -9,10 +9,13 @@ import {
   type User,
   type UserRole,
 } from '@bardash/shared'
-import { db, type DbUser } from '../../db/index.ts'
+import { db } from '../../db/index.ts'
 import { AppError } from '../../lib/errors.ts'
 import { notDeleted } from '../../lib/soft-delete.ts'
 import { addFirstWeek } from '../hours/hours.service.ts'
+
+// Database row. The API sends `User` from shared/ instead
+export type DbUser = typeof users.$inferSelect
 
 export function toUserResponse(user: DbUser): User {
   return {

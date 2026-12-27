@@ -160,7 +160,7 @@
       "amount": "{{amount}} medewerkers"
     },
     "owner": "Medewerker",
-    "isOpen": "Beschikbaar",
+    "setHours": "Vaste tijden",
     "closed": "Kan niet",
     "start": "Van",
     "end": "Tot",
@@ -192,7 +192,7 @@
     }
   },
   "hours": {
-    "everyWeek": "{{name}} · elke week",
+    "everyWeek": "Elke week",
     "allDay": "Hele dag",
     "nextDay": "volgende dag",
     "sameTime": "Kies twee verschillende tijden"
@@ -202,7 +202,7 @@
     "loading": "Openingstijden laden",
     "loadFailed": "De openingstijden konden niet worden geladen",
     "owner": "Bedrijf",
-    "isOpen": "Open",
+    "setHours": "Open",
     "closed": "Gesloten",
     "start": "Open",
     "end": "Dicht",

@@ -1,64 +1,89 @@
 import { useTranslation } from 'react-i18next'
 import { allDay, type Hours } from '@bardash/shared'
-import { Checkbox } from '@/components/ui/checkbox'
 import { FieldError } from '@/components/ui/field'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { firstTimes, isSameTime, isWholeDay, type HoursKind } from './hours'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { choiceOf, choicesOf, isSameTime, type HoursChoice, type HoursKind } from './hours'
 import { EndTimeSelect, TimeSelect } from './TimeSelect'
 
 interface Props {
   kind: HoursKind
+  // Of the choice: give it a label with this htmlFor
+  id: string
+  // What the hours are for, e.g. "Friday". Only a screen reader gets it, with the times
+  label: string
   // null = closed
   value: Hours | null
+  // The times to start with when you pick set hours
   suggestion: Hours
   onChange: (hours: Hours | null) => void
 }
 
-export function HoursFields({ kind, value, suggestion, onChange }: Props) {
+// One choice, and the times only when they matter. Next to each other when there is room
+export function HoursFields({ kind, id, label, value, suggestion, onChange }: Props) {
   const { t } = useTranslation()
-  const wholeDay = isWholeDay(kind, value)
+  const choice = choiceOf(kind, value)
+  const texts: Record<HoursChoice, string> = {
+    allDay: t('hours.allDay'),
+    setHours: t(`${kind}.setHours`),
+    closed: t(`${kind}.closed`),
+  }
+
+  function choose(next: HoursChoice) {
+    if (next === choice) return
+
+    const hours: Record<HoursChoice, Hours | null> = { allDay, setHours: suggestion, closed: null }
+
+    onChange(hours[next])
+  }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Label className="cursor-pointer">
-          <Switch checked={value !== null} onCheckedChange={(isOpen) => onChange(isOpen ? suggestion : null)} />
-          {value ? t(`${kind}.isOpen`) : t(`${kind}.closed`)}
-        </Label>
-        {value && kind === 'availability' && (
-          <Label className="cursor-pointer font-normal">
-            <Checkbox checked={wholeDay} onCheckedChange={(checked) => onChange(checked ? allDay : firstTimes)} />
-            {t('hours.allDay')}
-          </Label>
-        )}
+    <div className="@container">
+      <div className="grid gap-2 @min-[22.5rem]:grid-cols-[8.5rem_minmax(0,1fr)]">
+        <Select value={choice} onValueChange={(next) => next && choose(next)}>
+          <SelectTrigger id={id} className="w-full">
+            <SelectValue>{texts[choice]}</SelectValue>
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false}>
+            {choicesOf(kind).map((other) => (
+              <SelectItem key={other} value={other}>
+                {texts[other]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {value && choice === 'setHours' && <TimeFields kind={kind} label={label} value={value} onChange={onChange} />}
       </div>
-      {value && !wholeDay && <TimeFields kind={kind} value={value} onChange={onChange} />}
     </div>
   )
 }
 
 interface TimeFieldsProps {
   kind: HoursKind
+  label: string
   value: Hours
   onChange: (hours: Hours) => void
 }
 
-function TimeFields({ kind, value, onChange }: TimeFieldsProps) {
+function TimeFields({ kind, label, value, onChange }: TimeFieldsProps) {
   const { t } = useTranslation()
   const { startTime, endTime } = value
   const isSame = isSameTime(kind, value)
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex items-center gap-2">
         <TimeSelect
-          label={t(`${kind}.start`)}
+          label={`${label}, ${t(`${kind}.start`)}`}
+          hideLabel
           value={startTime}
           onChange={(time) => onChange({ startTime: time, endTime })}
         />
+        <span aria-hidden className="text-muted-foreground">
+          –
+        </span>
         <EndTimeSelect
-          label={t(`${kind}.end`)}
+          label={`${label}, ${t(`${kind}.end`)}`}
+          hideLabel
           value={endTime}
           startTime={startTime}
           invalid={isSame}

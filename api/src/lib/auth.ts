@@ -1,7 +1,8 @@
 import { and, eq } from 'drizzle-orm'
 import type { Request, RequestHandler } from 'express'
 import { can, canImpersonate, users, type Permission } from '@bardash/shared'
-import { db, type DbUser } from '../db/index.ts'
+import { db } from '../db/index.ts'
+import type { DbUser } from '../modules/users/users.service.ts'
 import { AppError } from './errors.ts'
 import { notDeleted } from './soft-delete.ts'
 

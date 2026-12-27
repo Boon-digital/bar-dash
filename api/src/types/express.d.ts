@@ -1,4 +1,4 @@
-import type { DbUser } from '../db/index.ts'
+import type { DbUser } from '../modules/users/users.service.ts'
 
 // `req.user`: whose rights and data you get. Use this for almost everything
 // `req.realUser`: who is really there. Differs while impersonating

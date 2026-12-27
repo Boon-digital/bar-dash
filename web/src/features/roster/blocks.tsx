@@ -1,20 +1,12 @@
 import type { ComponentProps, CSSProperties } from 'react'
 import { Ban, Plus, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { BLOCK_HEIGHT, blockLook, hatched } from '@/features/hours/block-styles'
 import type { DayHours } from '@/features/hours/hours'
 import { shiftBackgrounds, shiftColors } from '@/features/positions/colors'
 import { cn } from '@/lib/utils'
 import type { ShiftLook } from './roster'
 import { timesText, useRosterText } from './roster-text'
-
-// In pixels. Every block is this high
-export const BLOCK_HEIGHT = 44
-
-// clip, not hidden: hidden breaks the sticky parts inside
-const blockLook = '@container flex overflow-clip rounded-md px-2 text-left text-xs leading-tight'
-
-const hatched =
-  'bg-muted bg-[repeating-linear-gradient(135deg,transparent_0_5px,color-mix(in_oklch,currentColor_12%,transparent)_5px_6px)] text-muted-foreground'
 
 // ---------- A shift ----------
 
