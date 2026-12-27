@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import request from 'supertest'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { company, positions, scheduleExceptions, shifts, users } from '@bardash/shared'
+import { company, positions, publishedWeeks, scheduleExceptions, shifts, users } from '@bardash/shared'
 import { createUser, first, loginCookie, resetDatabase } from '../../helpers.ts'
 import { createApp } from '../../../src/app.ts'
 import { db } from '../../../src/db/index.ts'
@@ -19,6 +19,7 @@ let lisaCookie: string
 beforeEach(async () => {
   await resetDatabase()
   await db.delete(positions)
+  await db.delete(publishedWeeks)
   await db
     .update(company)
     .set({ timezone: 'Europe/Amsterdam' })
@@ -49,7 +50,6 @@ const input = (change: object = {}) => ({
   date: friday,
   startTime: '18:00',
   endTime: '02:00',
-  status: 'draft',
   notes: '',
   ...change,
 })
@@ -61,8 +61,10 @@ const add = (change?: object, cookie = adminCookie) => request(app).post(url).se
 const change = (id: string, changes?: object, cookie = adminCookie) =>
   request(app).put(`${url}/${id}`).set('Cookie', cookie).send(input(changes))
 const remove = (id: string, cookie = adminCookie) => request(app).delete(`${url}/${id}`).set('Cookie', cookie)
-const addDrafts = (shifts: object[], cookie = adminCookie) =>
-  request(app).post(`${url}/drafts`).set('Cookie', cookie).send({ shifts })
+const addMany = (shifts: object[], cookie = adminCookie) =>
+  request(app).post(`${url}/batch`).set('Cookie', cookie).send({ shifts })
+const publish = (day = friday, cookie = adminCookie) =>
+  request(app).post(`${url}/publish`).set('Cookie', cookie).send({ day })
 
 const rowOf = (id: string) =>
   first(
@@ -82,13 +84,12 @@ function createOldShift() {
         positionId: bar.id,
         startsAt: new Date('2020-01-01T17:00:00Z'),
         endsAt: new Date('2020-01-01T22:00:00Z'),
-        status: 'published',
         createdBy: admin.id,
       })
       .returning(),
   )
 }
-const oldTimes = { date: '2020-01-01', startTime: '18:00', endTime: '23:00', status: 'published' }
+const oldTimes = { date: '2020-01-01', startTime: '18:00', endTime: '23:00' }
 
 describe('who may do what', () => {
   it('needs a login', async () => {
@@ -103,18 +104,69 @@ describe('who may do what', () => {
     expect((await add({ userId: tom.id }, lisaCookie)).status).toBe(403)
     expect((await change(id, {}, lisaCookie)).status).toBe(403)
     expect((await remove(id, lisaCookie)).status).toBe(403)
-    expect((await addDrafts([input()], lisaCookie)).status).toBe(403)
+    expect((await publish(friday, lisaCookie)).status).toBe(403)
+    expect((await addMany([input()], lisaCookie)).status).toBe(403)
+  })
+})
+
+describe('publishing a week', () => {
+  const sunday = '2099-12-06'
+  const nextMonday = '2099-12-07'
+  const seenBy = async (cookie: string) =>
+    (await list('2099-11-30', '2099-12-13', cookie)).body.data.map(
+      ({ date, status }: { date: string; status: string }) => [date, status],
+    )
+
+  it('shows the staff the whole week, from Monday until Sunday night, and no other week', async () => {
+    await add({ date: '2099-11-30', startTime: '00:00' })
+    await add({ date: sunday, startTime: '23:45' })
+    await add({ date: nextMonday, startTime: '00:00' })
+
+    expect(await seenBy(lisaCookie)).toEqual([])
+
+    expect((await publish()).status).toBe(204)
+
+    expect(await seenBy(lisaCookie)).toEqual([
+      ['2099-11-30', 'published'],
+      [sunday, 'published'],
+    ])
+    expect(await seenBy(adminCookie)).toEqual([
+      ['2099-11-30', 'published'],
+      [sunday, 'published'],
+      [nextMonday, 'draft'],
+    ])
   })
 
-  it('shows the staff the published shifts of the whole team, but no drafts', async () => {
-    await add({ status: 'draft' })
-    await add({ userId: tom.id, status: 'published' })
+  it('also shows what you add afterwards', async () => {
+    await publish()
 
-    const forStaff = (await list(friday, friday, lisaCookie)).body.data
-    const forAdmin = (await list()).body.data
+    expect((await add()).body.status).toBe('published')
+    await addMany([input({ date: saturday })])
 
-    expect(forStaff.map((shift: { person: { name: string } }) => shift.person.name)).toEqual(['Tom'])
-    expect(forAdmin).toHaveLength(2)
+    expect(await seenBy(lisaCookie)).toHaveLength(2)
+  })
+
+  it('can be done twice, and remembers the first time', async () => {
+    await publish()
+    const [before] = await db
+      .select()
+      .from(publishedWeeks)
+
+    expect((await publish(saturday)).status).toBe(204)
+    expect(
+      await db
+        .select()
+        .from(publishedWeeks),
+    ).toEqual([before])
+    expect(before).toMatchObject({ weekStart: '2099-11-30', publishedBy: admin.id })
+  })
+
+  it('hides a shift that moves to a week that is not published', async () => {
+    await publish()
+    const { id } = (await add()).body
+
+    expect((await change(id, { date: nextMonday })).body.status).toBe('draft')
+    expect(await seenBy(lisaCookie)).toEqual([])
   })
 })
 
@@ -180,7 +232,6 @@ describe('adding a shift', () => {
       endTime: '02:00',
       status: 'draft',
       notes: 'You open the bar',
-      notSentTo: [],
     })
     expect((await rowOf(res.body.id)).createdBy).toBe(admin.id)
   })
@@ -227,22 +278,20 @@ describe('two shifts of the same person', () => {
   })
 })
 
-describe('adding many drafts at once', () => {
-  const nameAndStatus = (shift: { person: { name: string }; status: string }) => [shift.person.name, shift.status]
-
-  it('saves them all as drafts, also when you ask for published', async () => {
-    const res = await addDrafts([input(), input({ userId: tom.id, date: saturday, status: 'published' })])
+describe('adding many shifts at once', () => {
+  it('saves them all', async () => {
+    const res = await addMany([input(), input({ userId: tom.id, date: saturday })])
 
     expect(res.status).toBe(201)
     expect(res.body).toEqual({ added: 2 })
-    expect((await list(friday, saturday)).body.data.map(nameAndStatus)).toEqual([
-      ['Lisa', 'draft'],
-      ['Tom', 'draft'],
+    expect((await list(friday, saturday)).body.data).toMatchObject([
+      { person: { name: 'Lisa' } },
+      { person: { name: 'Tom' } },
     ])
   })
 
   it('saves none of them when one is wrong', async () => {
-    const res = await addDrafts([input(), input(oldTimes)])
+    const res = await addMany([input(), input(oldTimes)])
 
     expect(res.status).toBe(400)
     expect(res.body.error.code).toBe('SHIFT_IN_PAST')
@@ -250,7 +299,7 @@ describe('adding many drafts at once', () => {
   })
 
   it('adds nothing for an empty list', async () => {
-    expect((await addDrafts([])).body).toEqual({ added: 0 })
+    expect((await addMany([])).body).toEqual({ added: 0 })
   })
 })
 
@@ -264,7 +313,6 @@ describe('changing a shift', () => {
       date: saturday,
       startTime: '12:00',
       endTime: '17:30',
-      status: 'published',
     })
 
     expect(res.status).toBe(200)
@@ -275,16 +323,7 @@ describe('changing a shift', () => {
       date: saturday,
       startTime: '12:00',
       endTime: '17:30',
-      status: 'published',
     })
-  })
-
-  it('can be published, but not become a draft again', async () => {
-    const { id } = (await add()).body
-
-    expect((await change(id, { status: 'published' })).body.status).toBe('published')
-    expect((await change(id, { status: 'draft' })).status).toBe(400)
-    expect((await rowOf(id)).status).toBe('published')
   })
 
   it('keeps a removed person and position, but you cannot pick them again', async () => {
@@ -332,7 +371,7 @@ describe('deleting a shift', () => {
   it('really deletes a draft', async () => {
     const { id } = (await add()).body
 
-    expect((await remove(id)).status).toBe(200)
+    expect((await remove(id)).status).toBe(204)
 
     expect(
       await db
@@ -342,11 +381,12 @@ describe('deleting a shift', () => {
   })
 
   it('keeps a published one as cancelled, and nobody sees it any more', async () => {
-    const { id } = (await add({ status: 'published' })).body
+    await publish()
+    const { id } = (await add()).body
 
-    expect((await remove(id)).status).toBe(200)
+    expect((await remove(id)).status).toBe(204)
 
-    expect((await rowOf(id)).status).toBe('cancelled')
+    expect((await rowOf(id)).cancelledAt).toEqual(expect.any(Date))
     expect((await list()).body.data).toHaveLength(0)
     expect((await list(friday, friday, lisaCookie)).body.data).toHaveLength(0)
     expect((await change(id)).status).toBe(404)
@@ -357,7 +397,7 @@ describe('deleting a shift', () => {
     const { id } = await createOldShift()
 
     expect((await remove(id)).body.error.code).toBe('SHIFT_IN_PAST')
-    expect((await rowOf(id)).status).toBe('published')
+    expect((await rowOf(id)).cancelledAt).toBeNull()
   })
 })
 

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { Hours } from '@bardash/shared'
+import type { Hours, ShiftChange } from '@bardash/shared'
 import type { DayHours } from '@/features/hours/hours'
 import { useHoursText, useReasonText } from '@/features/hours/hours-text'
 import { formatDay, formatNumber } from '@/lib/format'
@@ -34,7 +34,29 @@ export function useRosterText() {
     }
   }
 
+  // "Fri 4 Dec · 18:00–23:00 · Bar · Changed (was 17:00–23:00)"
+  function changeText(change: ShiftChange) {
+    const { shift } = change
+    const line = [formatDay(shift.date), timesText(shift), shift.position.name].join(' · ')
+
+    if (change.kind !== 'changed') return `${line} · ${t(`roster.updates.${change.kind}`)}`
+
+    const { before } = change
+    const was = [
+      before.date !== shift.date && formatDay(before.date),
+      timesText(before) !== timesText(shift) && timesText(before),
+      before.position.id !== shift.position.id && before.position.name,
+    ].filter(Boolean)
+
+    // Only the note is left
+    if (was.length === 0) return `${line} · ${t('roster.updates.noteChanged')}`
+
+    return `${line} · ${t('roster.updates.changed', { before: was.join(', ') })}`
+  }
+
   return {
+    change: changeText,
+
     hours: (amount: number) => t('roster.hours', { hours: formatNumber(amount) }),
 
     opening: ({ hours, exception }: DayHours) =>

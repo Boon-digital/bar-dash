@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Copy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { addDays, weekNumber, type DraftInput, type Shift } from '@bardash/shared'
+import { addDays, weekNumber, type Shift, type ShiftInput } from '@bardash/shared'
 import { ErrorState } from '@/components/states/ErrorState'
 import {
   AlertDialog,
@@ -18,7 +18,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api'
 import { formatDay } from '@/lib/format'
-import { shiftsQuery, useAddDrafts } from '../api'
+import { shiftsQuery, useAddShifts } from '../api'
 import type { Roster } from '../roster'
 import { timesText, useRosterText } from '../roster-text'
 import { planCopy, type CopyPlan, type SkipReason } from './copy-week'
@@ -28,13 +28,13 @@ export function CopyWeekButton({ roster }: { roster: Roster }) {
   const [open, setOpen] = useState(false)
   const lastMonday = addDays(roster.days[0]!, -7)
   const lastWeek = useQuery({ ...shiftsQuery(lastMonday, addDays(lastMonday, 6)), enabled: open })
-  const addDrafts = useAddDrafts()
+  const addShifts = useAddShifts()
   const [from, to] = [weekNumber(lastMonday), weekNumber(roster.days[0]!)]
   const plan = lastWeek.data && planCopy(lastWeek.data, roster)
 
-  async function copy(copies: DraftInput[]) {
+  async function copy(copies: ShiftInput[]) {
     try {
-      const { added } = await addDrafts.mutateAsync(copies)
+      const { added } = await addShifts.mutateAsync(copies)
       toast.success(t('roster.copyWeek.done', { count: added, number: to }))
       setOpen(false)
     } catch (error) {
@@ -56,7 +56,8 @@ export function CopyWeekButton({ roster }: { roster: Roster }) {
               <AlertDialogDescription>
                 {plan.copies.length + plan.skipped.length === 0
                   ? t('roster.copyWeek.empty', { number: from })
-                  : t('roster.copyWeek.willCopy', { count: plan.copies.length })}
+                  : t('roster.copyWeek.willCopy', { count: plan.copies.length })}{' '}
+                {plan.copies.length > 0 && roster.weekStatus?.isPublished && t('roster.copyWeek.published')}
               </AlertDialogDescription>
             )}
           </AlertDialogHeader>
@@ -75,7 +76,7 @@ export function CopyWeekButton({ roster }: { roster: Roster }) {
             {plan && plan.copies.length > 0 ? (
               <>
                 <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                <AlertDialogAction disabled={addDrafts.isPending} onClick={() => void copy(plan.copies)}>
+                <AlertDialogAction disabled={addShifts.isPending} onClick={() => void copy(plan.copies)}>
                   {t('roster.copyWeek.confirm', { count: plan.copies.length })}
                 </AlertDialogAction>
               </>

@@ -19,6 +19,7 @@ import { ShiftDialog } from './shift-dialog/ShiftDialog'
 import { CopyWeekButton } from './toolbar/CopyWeekButton'
 import { DateNavigation } from './toolbar/DateNavigation'
 import { PublishButton } from './toolbar/PublishButton'
+import { SendUpdatesButton } from './toolbar/SendUpdatesButton'
 import { useRoster } from './use-roster'
 import { WeekView } from './week/WeekView'
 
@@ -115,7 +116,13 @@ function LoadedRosterPage({ currentUser, view, date, onNavigate, timezone }: Pro
                   {t('roster.add.button')}
                 </Button>
               </ButtonGroup>
-              <PublishButton roster={roster} />
+              {/* Both are about the whole week, so not where you see one day */}
+              {view === 'week' && (
+                <ButtonGroup>
+                  <PublishButton roster={roster} />
+                  <SendUpdatesButton roster={roster} />
+                </ButtonGroup>
+              )}
             </div>
           )}
         </div>

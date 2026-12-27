@@ -25,13 +25,13 @@ flowchart LR
     C4 -->|already has a shift then| C5["Shift gets a warning. It never changes by itself"]:::result --> FC
 
     S4["4 · Plan and publish a week"]:::scenario
-    S4 --> D1["Plans people freely during opening hours and picks a position per shift, or copies last week (drafts)"]:::app --> D2["Moves, edits or deletes drafts"]:::app --> D3["Clicks Publish (5): a small dialog, 'Email these 3 people' is on"]:::app --> D4["Everyone with a new shift gets their whole week, the new shifts marked New"]:::mail
+    S4 --> D1["Plans people freely during opening hours and picks a position per shift, or copies last week (drafts)"]:::app --> D2["Moves, edits or deletes drafts"]:::app --> D3["Clicks Publish week: staff can see the shifts"]:::app --> D7["Clicks Send updates (3): the dialog shows who gets an email and why"]:::app --> D4["Everyone whose week is different gets their whole week, with marks"]:::mail
     D2 -->|person unavailable, or bar closed| D5["Warning only, the manager decides"]:::result --> D3
     D1 --> D6["Bottom row counts the people per position"]:::result
 
     S5["5 · Change a published shift"]:::scenario
-    S5 --> E1["Changes time or person"]:::app --> E3["Their whole week, marked Changed or Cancelled (box is on, not for only a note)"]:::mail
-    S5 --> E2["Deletes the shift, it becomes cancelled"]:::app --> E3
+    S5 --> E1["Changes time or person, live right away"]:::app --> E5["Clicks Send updates, once for all changes"]:::app --> E3["Their whole week, marked New, Changed or Cancelled"]:::mail
+    S5 --> E2["Deletes the shift, it becomes cancelled"]:::app --> E5
     S5 -->|shift is in the past| E4["Locked: only add a note"]:::result
 
     S6["6 · Someone is sick"]:::scenario

@@ -5,7 +5,6 @@ import {
   countHours,
   countPeople,
   findProblems,
-  isOver,
   isSick,
   lastPosition,
   placeOf,
@@ -21,16 +20,6 @@ import { bar, everyDay, floor, friday, lisa, saturday, testException, testShift,
 const at = (hour: number, minutes = 0) => hour * 60 + minutes
 const fridayNight: HoursDay = { dayOfWeek: 4, startTime: '16:00', endTime: '02:00' }
 const openingHours: HoursSource = { week: [fridayNight, { ...fridayNight, dayOfWeek: 5 }], exceptions: [] }
-
-describe('isOver', () => {
-  it('is over when it ends, also after midnight', () => {
-    const shift = testShift({ startTime: '18:00', endTime: '02:00' })
-
-    expect(isOver(shift, `${friday} 23:59`)).toBe(false)
-    expect(isOver(shift, `${saturday} 01:59`)).toBe(false)
-    expect(isOver(shift, `${saturday} 02:00`)).toBe(true)
-  })
-})
 
 describe('findProblems', () => {
   const lisaCan = (availability: HoursSource): RosterPerson => ({ ...lisa, availability, hasLeft: false })

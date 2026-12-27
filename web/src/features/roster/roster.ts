@@ -1,6 +1,6 @@
 import {
-  addDays,
   gaps,
+  isOver,
   overlap,
   spanFrom,
   toSpan,
@@ -9,8 +9,9 @@ import {
   type Shift,
   type ShiftStatus,
   type Span,
+  type WeekStatus,
 } from '@bardash/shared'
-import { hoursOn, isNextDay, isSickReason, type HoursSource } from '@/features/hours/hours'
+import { hoursOn, isSickReason, type HoursSource } from '@/features/hours/hours'
 
 export interface RosterPerson {
   id: string
@@ -39,6 +40,8 @@ export interface Roster {
   positions: Position[]
   openingHours: HoursSource
   canManage: boolean
+  // Empty for the staff, and while it loads
+  weekStatus?: WeekStatus
 }
 
 export interface Place extends Hours {
@@ -70,12 +73,6 @@ export function toRosterShifts(shifts: Shift[], roster: Omit<Roster, 'shifts'>):
       problems: roster.canManage ? warningsOf(place, context, { id: shift.id, isOver: over }) : [],
     }
   })
-}
-
-export function isOver(shift: Shift, now: string) {
-  const endDate = isNextDay(shift) ? addDays(shift.date, 1) : shift.date
-
-  return `${endDate} ${shift.endTime}` <= now
 }
 
 // ---------- Sick and warnings ----------

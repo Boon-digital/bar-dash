@@ -1,0 +1,162 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "eaf9a068-89c6-43d0-bd82-f471478b40b5",
+  "prevIds": [
+    "d4d7bd43-3aef-423d-af71-a477610ba612"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "told_weeks"
+      ],
+      "writes": [
+        "s|tbl|public.told_weeks",
+        "n|tbl|public.told_weeks",
+        "e|tbl|public.told_weeks",
+        "n|rel|public.told_weeks",
+        "n|type|public.told_weeks",
+        "n|rel|public.told_weeks_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "told_weeks"
+      ],
+      "writes": [
+        "s|fk|public.told_weeks.told_weeks_user_id_users_id_fkey",
+        "n|fk|public.told_weeks.told_weeks_user_id_users_id_fkey",
+        "e|fk|public.told_weeks.told_weeks_user_id_users_id_fkey",
+        "n|con|public.told_weeks.told_weeks_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.told_weeks",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.told_weeks.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "told_weeks",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "told_weeks",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "told_weeks",
+        "name": "week_start",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "told_weeks",
+        "name": "shifts",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "told_weeks",
+        "name": "told_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "told_weeks",
+        "name": "told_weeks_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "told_weeks",
+        "name": "told_weeks_pkey",
+        "columns": [
+          "user_id",
+          "week_start"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

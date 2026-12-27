@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Send } from 'lucide-react'
+import { Lock, LockOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { weekNumber } from '@bardash/shared'
@@ -15,49 +15,40 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api'
-import { usePublishShifts } from '../api'
-import { EmailCheckbox, useWarnNotSent } from '../EmailCheckbox'
-import type { Roster } from '../roster'
+import { usePublishWeek } from '../api'
+import { countPeople, type Roster } from '../roster'
+import { DoneButton } from './DoneButton'
 
 export function PublishButton({ roster }: { roster: Roster }) {
   const { t } = useTranslation()
-  const publishShifts = usePublishShifts()
-  const warnNotSent = useWarnNotSent()
+  const publishWeek = usePublishWeek()
   const [open, setOpen] = useState(false)
-  const [email, setEmail] = useState(true)
-  const drafts = roster.shifts.filter((shift) => shift.status === 'draft')
-  const people = new Set(drafts.map((shift) => shift.person.id)).size
   const week = weekNumber(roster.days[0]!)
-
-  function start() {
-    setEmail(true)
-    setOpen(true)
-  }
 
   async function publish() {
     try {
-      const result = await publishShifts.mutateAsync({ from: roster.days[0]!, to: roster.days[6]!, email })
+      await publishWeek.mutateAsync(roster.days[0]!)
       toast.success(t('roster.publish.done', { number: week }))
-      warnNotSent(result)
     } catch (error) {
       toast.error(errorMessage(error))
     }
   }
 
-  if (drafts.length === 0) {
+  if (roster.weekStatus?.isPublished) {
     return (
-      <Button variant="outline" disabled>
-        <Check />
+      <DoneButton>
+        <Lock />
         {t('roster.published')}
-      </Button>
+      </DoneButton>
     )
   }
 
   return (
     <>
-      <Button onClick={start}>
-        <Send />
-        {t('roster.publish.button', { count: drafts.length })}
+      {/* You can't undo it, so not for an empty week */}
+      <Button disabled={!roster.weekStatus || roster.shifts.length === 0} onClick={() => setOpen(true)}>
+        <LockOpen />
+        {t('roster.publish.button')}
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
@@ -65,17 +56,11 @@ export function PublishButton({ roster }: { roster: Roster }) {
             <AlertDialogTitle>{t('roster.publish.title', { number: week })}</AlertDialogTitle>
             <AlertDialogDescription>
               {t('roster.publish.summary', {
-                shifts: t('roster.publish.shifts', { count: drafts.length }),
-                people: t('roster.people', { count: people }),
+                shifts: t('roster.publish.shifts', { count: roster.shifts.length }),
+                people: t('roster.people', { count: countPeople(roster.shifts) }),
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <EmailCheckbox
-            id="publish-email"
-            label={t('roster.publish.email', { count: people })}
-            checked={email}
-            onChange={setEmail}
-          />
           <AlertDialogFooter>
             <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={() => void publish()}>{t('roster.publish.confirm')}</AlertDialogAction>

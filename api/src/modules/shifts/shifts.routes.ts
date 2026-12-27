@@ -1,17 +1,16 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import {
-  draftsInputSchema,
   hoursFromSchema,
-  publishSchema,
-  removeShiftSchema,
-  shiftEmailSchema,
   shiftInputSchema,
   shiftPeriodSchema,
+  shiftsInputSchema,
+  weekInputSchema,
 } from '@bardash/shared'
 import { requirePermission } from '../../lib/auth.ts'
 import { listPeopleToPlan } from '../availability/availability.service.ts'
-import { addDrafts, addShift, listShifts, publishShifts, removeShift, updateShift } from './shifts.service.ts'
+import { addShift, addShifts, listShifts, publishWeek, removeShift, updateShift } from './shifts.service.ts'
+import { getWeekStatus, sendUpdates } from './week-updates.ts'
 
 export const shiftsRoutes = Router()
 
@@ -29,28 +28,37 @@ shiftsRoutes.get('/people', async (req, res) => {
 })
 
 shiftsRoutes.post('/', async (req, res) => {
-  const { emailTo } = shiftEmailSchema.parse(req.body)
-  res.status(201).json(await addShift(shiftInputSchema.parse(req.body), req.realUser!.id, emailTo))
+  res.status(201).json(await addShift(shiftInputSchema.parse(req.body), req.realUser!.id))
 })
 
 // Before /:id, or Express thinks "publish" is an id
 shiftsRoutes.post('/publish', async (req, res) => {
-  res.json(await publishShifts(publishSchema.parse(req.body), req.realUser!.id))
+  const { day } = weekInputSchema.parse(req.body)
+  await publishWeek(day, req.realUser!.id)
+  res.status(204).end()
 })
 
-shiftsRoutes.post('/drafts', async (req, res) => {
-  const { shifts } = draftsInputSchema.parse(req.body)
-  res.status(201).json(await addDrafts(shifts, req.realUser!.id))
+shiftsRoutes.get('/week', async (req, res) => {
+  const { day } = weekInputSchema.parse(req.query)
+  res.json(await getWeekStatus(day))
+})
+
+// The only route that emails the roster
+shiftsRoutes.post('/updates', async (req, res) => {
+  const { day } = weekInputSchema.parse(req.body)
+  res.json(await sendUpdates(day, req.realUser!.id))
+})
+
+shiftsRoutes.post('/batch', async (req, res) => {
+  const { shifts } = shiftsInputSchema.parse(req.body)
+  res.status(201).json(await addShifts(shifts, req.realUser!.id))
 })
 
 shiftsRoutes.put('/:id', async (req, res) => {
-  const { emailTo } = shiftEmailSchema.parse(req.body)
-  res.json(
-    await updateShift(idSchema.parse(req.params.id), shiftInputSchema.parse(req.body), emailTo, req.realUser!.id),
-  )
+  res.json(await updateShift(idSchema.parse(req.params.id), shiftInputSchema.parse(req.body)))
 })
 
 shiftsRoutes.delete('/:id', async (req, res) => {
-  const { email } = removeShiftSchema.parse(req.query)
-  res.json(await removeShift(idSchema.parse(req.params.id), email, req.realUser!.id))
+  await removeShift(idSchema.parse(req.params.id))
+  res.status(204).end()
 })

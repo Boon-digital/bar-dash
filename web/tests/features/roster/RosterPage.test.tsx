@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { HoursOwner, Shift, ShiftInput, User } from '@bardash/shared'
+import type { HoursOwner, Shift, ShiftInput, User, WeekUpdate } from '@bardash/shared'
 import { renderWithQueryClient, testUser } from '../../utils'
 import { bar, everyDay, floor, friday, lisa, saturday, testException, testShift, tom } from './roster-data'
 import { RosterPage, type RosterView } from '@/features/roster/RosterPage'
 
 let shifts: Shift[]
 let people: HoursOwner[]
-let sent: { method: string; path: string; body?: ShiftInput & { emailTo?: string[] } }[]
+let sent: { method: string; path: string; body?: ShiftInput }[]
 let asked: string[]
-let notSentTo: string[]
+let updates: WeekUpdate[]
+let isPublished: boolean
 
 async function fakeApi(path: string, init?: RequestInit) {
   const method = init?.method ?? 'GET'
@@ -19,13 +20,24 @@ async function fakeApi(path: string, init?: RequestInit) {
   if (method !== 'GET') {
     sent.push({ method, path, body: init?.body ? (JSON.parse(init.body as string) as ShiftInput) : undefined })
 
-    if (path === '/api/shifts/drafts')
+    if (path === '/api/shifts/batch')
       return Response.json({ added: (JSON.parse(init!.body as string) as { shifts: [] }).shifts.length })
 
-    return Response.json({ notSentTo })
+    if (path === '/api/shifts/updates') {
+      const count = updates.length
+      updates = []
+
+      return Response.json({ sent: count })
+    }
+
+    if (path === '/api/shifts/publish') isPublished = true
+
+    return Response.json({})
   }
 
   asked.push(path)
+
+  if (path.startsWith('/api/shifts/week')) return Response.json({ isPublished, updates })
 
   if (path.startsWith('/api/shifts/people')) return Response.json({ data: people })
 
@@ -53,7 +65,8 @@ beforeEach(() => {
   people = [lisa, tom].map((person) => ({ ...person, week: everyDay, exceptions: [] }))
   sent = []
   asked = []
-  notSentTo = []
+  updates = []
+  isPublished = true
   vi.stubGlobal('fetch', vi.fn(fakeApi))
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(fakeBox)
 })
@@ -175,7 +188,9 @@ describe('the Week view', () => {
     await userEvent.click(button('Copy last week'))
     const copyDialog = within(await screen.findByRole('alertdialog', { name: 'Copy week 48 to week 49?' }))
 
-    expect(await copyDialog.findByText('1 shift will be copied as a draft.')).toBeInTheDocument()
+    expect(
+      await copyDialog.findByText('1 shift will be copied. This week is published, so staff see them right away.'),
+    ).toBeInTheDocument()
     expect(copyDialog.getByRole('list')).toHaveTextContent(
       [
         'Tom · Mon 30 Nov · 17:00–23:00',
@@ -191,7 +206,7 @@ describe('the Week view', () => {
     expect(sent).toEqual([
       {
         method: 'POST',
-        path: '/api/shifts/drafts',
+        path: '/api/shifts/batch',
         body: {
           shifts: [
             { userId: tom.id, positionId: bar.id, date: saturday, startTime: '17:00', endTime: '23:00', notes: '' },
@@ -208,7 +223,6 @@ describe('the Week view', () => {
 
     expect(field('Person')).toHaveTextContent('Lisa')
     expect(field('Position')).toHaveTextContent('Bar')
-    expect(screen.getByRole('radio', { name: 'Draft' })).toBeChecked()
 
     await userEvent.click(button('Save'))
     expect(await screen.findByRole('alert')).toHaveTextContent('Fill in this field')
@@ -228,9 +242,7 @@ describe('the Week view', () => {
           date: saturday,
           startTime: '18:00',
           endTime: '02:00',
-          status: 'draft',
           notes: 'Bring your keys',
-          emailTo: [],
         },
       },
     ])
@@ -520,23 +532,6 @@ describe('the dialog', () => {
     expect(sent).toHaveLength(1)
   })
 
-  it('can publish a draft, but a published shift never goes back', async () => {
-    shifts = [testShift({ status: 'draft' }), testShift({ id: 'other', person: tom })]
-    await renderPage()
-    await userEvent.click(button('Tom, Fri 4 Dec, 17:00–23:00, Bar'))
-    await dialog()
-
-    expect(screen.queryByRole('radiogroup', { name: 'Status' })).not.toBeInTheDocument()
-
-    await userEvent.click(button('Cancel'))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    await userEvent.click(button('Lisa, Fri 4 Dec, 17:00–23:00, Bar, Draft'))
-    await userEvent.click(await screen.findByRole('radio', { name: 'Published' }))
-    await save()
-
-    expect(sent).toMatchObject([{ method: 'PUT', body: { status: 'published' } }])
-  })
-
   it('only lets you change the note of a shift that is over', async () => {
     shifts = [testShift({ date: '2026-12-03' })]
     await renderPage()
@@ -563,12 +558,103 @@ describe('the dialog', () => {
     const question = await screen.findByRole('alertdialog')
 
     expect(question).toHaveTextContent('Lisa, Fri 4 Dec, 17:00–23:00')
-    expect(within(question).getByRole('checkbox', { name: 'Email Lisa that the shift is cancelled' })).toBeChecked()
+    expect(within(question).queryByRole('checkbox')).not.toBeInTheDocument()
     expect(sent).toEqual([])
 
     await userEvent.click(within(question).getByRole('button', { name: 'Delete' }))
 
-    await waitFor(() => expect(sent).toMatchObject([{ method: 'DELETE', path: '/api/shifts/shift-id?email=true' }]))
+    await waitFor(() => expect(sent).toMatchObject([{ method: 'DELETE', path: '/api/shifts/shift-id' }]))
+  })
+})
+
+describe('publishing and sending updates', () => {
+  const told = { id: 'shift-id', date: friday, startTime: '17:00', endTime: '23:00', position: bar, notes: '' }
+
+  const lockOf = (block: HTMLElement) => block.querySelector('.lucide-lock')
+
+  it('publishes the week without an email, and only then you can send updates', async () => {
+    shifts = [testShift({ status: 'draft' })]
+    isPublished = false
+    await renderPage()
+    await waitFor(() => expect(button('Publish week')).toBeEnabled())
+
+    expect(button('Send updates')).toBeDisabled()
+    expect(lockOf(button('Lisa, Fri 4 Dec, 17:00–23:00, Bar, Draft'))).toBeNull()
+
+    await userEvent.click(button('Publish week'))
+    const question = within(await screen.findByRole('alertdialog', { name: 'Publish week 49?' }))
+
+    expect(question.getByText(/^1 shift for 1 person\./)).toBeInTheDocument()
+
+    updates = [{ person: lisa, changes: [{ kind: 'new', shift: told }] }]
+    await userEvent.click(question.getByRole('button', { name: 'Publish' }))
+
+    expect(await screen.findByRole('button', { name: 'Send updates (1)' })).toBeEnabled()
+    expect(button('Published')).toBeDisabled()
+    expect(sent).toEqual([{ method: 'POST', path: '/api/shifts/publish', body: { day: '2026-11-30' } }])
+  })
+
+  it('is only in the Week view, because it is about the whole week', async () => {
+    await renderPage()
+
+    expect(button('Published')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Day' }))
+
+    expect(screen.queryByRole('button', { name: 'Published' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Up to date|Send updates/ })).not.toBeInTheDocument()
+    expect(button('Add shift')).toBeInTheDocument()
+  })
+
+  it('can not publish an empty week', async () => {
+    shifts = []
+    isPublished = false
+    await renderPage()
+    await waitFor(() => expect(asked).toContain('/api/shifts/week?day=2026-11-30'))
+
+    expect(button('Publish week')).toBeDisabled()
+  })
+
+  it('shows managers a lock on every published shift, but not the staff', async () => {
+    await renderPage()
+
+    expect(lockOf(shiftOfLisa())).not.toBeNull()
+
+    cleanup()
+    await renderPage({ role: 'user' })
+
+    expect(lockOf(screen.getByRole('row', { name: /Lisa/ }))).toBeNull()
+  })
+
+  it('shows who gets an email and why, and sends it', async () => {
+    updates = [
+      { person: lisa, changes: [{ kind: 'cancelled', shift: told }] },
+      {
+        person: tom,
+        changes: [
+          { kind: 'new', shift: told },
+          { kind: 'changed', before: told, shift: { ...told, id: 'b', date: saturday, startTime: '18:00' } },
+          { kind: 'changed', before: told, shift: { ...told, id: 'c', notes: 'Bring your keys' } },
+        ],
+      },
+    ]
+    await renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Send updates (2)' }))
+    const question = within(await screen.findByRole('alertdialog', { name: 'Send updates for week 49?' }))
+
+    expect(question.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'LisaFri 4 Dec · 17:00–23:00 · Bar · Cancelled',
+      'TomFri 4 Dec · 17:00–23:00 · Bar · New' +
+        'Sat 5 Dec · 18:00–23:00 · Bar · Changed (was Fri 4 Dec, 17:00–23:00)' +
+        'Fri 4 Dec · 17:00–23:00 · Bar · Note changed',
+    ])
+    expect(question.queryByRole('checkbox')).not.toBeInTheDocument()
+
+    await userEvent.click(question.getByRole('button', { name: 'Send 2 emails' }))
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(await screen.findByRole('button', { name: 'Up to date' })).toBeDisabled()
+    expect(sent).toEqual([{ method: 'POST', path: '/api/shifts/updates', body: { day: '2026-11-30' } }])
   })
 })
 
@@ -583,7 +669,7 @@ describe('the staff', () => {
     expect(screen.queryByRole('button', { name: /Add shift/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copy last week' })).not.toBeInTheDocument()
     expect(screen.queryByRole('row', { name: /Planned/ })).not.toBeInTheDocument()
-    expect(asked.some((path) => path.startsWith('/api/shifts/people'))).toBe(false)
+    expect(asked.some((path) => /shifts\/(people|week)/.test(path))).toBe(false)
   })
 
   it('can zoom, but has no places to add a shift', async () => {

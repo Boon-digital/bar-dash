@@ -192,7 +192,11 @@ function previewLook({ shift, place }: Change, roster: ViewProps['roster']): Shi
 
   const positionId = lastPosition(place.userId, roster)
 
-  return { ...place, position: roster.positions.find((position) => position.id === positionId), status: 'draft' }
+  return {
+    ...place,
+    position: roster.positions.find((position) => position.id === positionId),
+    status: roster.weekStatus?.isPublished ? 'published' : 'draft',
+  }
 }
 
 // pointer-events-none: so you can draw on the row below

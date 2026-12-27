@@ -4,9 +4,11 @@ import { and, asc, eq, inArray } from 'drizzle-orm'
 import {
   allDay,
   positions,
+  publishedWeeks,
   scheduleExceptions,
   shifts,
   todayIn,
+  toldWeeks,
   users,
   type HoursDay,
   type InviteUser,
@@ -246,6 +248,9 @@ async function seed() {
   await db
     .delete(shifts)
     .where(inArray(shifts.userId, ids))
+  await db
+    .delete(toldWeeks)
+    .where(inArray(toldWeeks.userId, ids))
 
   const away = { startTime: null, endTime: null }
   await addException(
@@ -268,11 +273,8 @@ async function seed() {
       for (const week of [-1, 0, 1]) {
         for (const [day, startTime, endTime, notes = ''] of week === 0 ? person.thisWeek : person.otherWeeks) {
           const date = addDays(monday, week * 7 + day)
-          // Next week is not published yet
-          const status = week === 1 ? 'draft' : 'published'
           const moments = await toMoments(tx, { date, startTime, endTime })
-          const publishedAt = status === 'published' ? new Date() : null
-          rows.push({ userId: ids[i]!, positionId, ...moments, status, notes, createdBy, publishedAt })
+          rows.push({ userId: ids[i]!, positionId, ...moments, notes, createdBy })
         }
       }
     }
@@ -280,11 +282,16 @@ async function seed() {
     await tx
       .insert(shifts)
       .values(rows)
+    // Not next week: that one still has to be published
+    await tx
+      .insert(publishedWeeks)
+      .values([-1, 0].map((week) => ({ weekStart: addDays(monday, week * 7), publishedBy: createdBy })))
+      .onConflictDoNothing()
 
     return rows.length
   })
 
-  console.log(`Added ${people.length} people with ${count} shifts: last week, this week and next week (drafts)`)
+  console.log(`Added ${people.length} people with ${count} shifts: last week, this week and next week (not published)`)
 }
 
 onlyLocal('db:seed')

@@ -9,3 +9,7 @@ export const blockLook = '@container flex overflow-clip rounded-md px-2 text-lef
 // Someone can't work, or the bar is closed
 export const hatched =
   'bg-muted bg-[repeating-linear-gradient(135deg,transparent_0_5px,color-mix(in_oklch,currentColor_12%,transparent)_5px_6px)] text-muted-foreground'
+
+// Someone can work, the bar is open, or something is done
+export const positiveColors =
+  'border-emerald-700 bg-emerald-100 text-emerald-800 dark:border-emerald-400 dark:bg-emerald-950 dark:text-emerald-200'

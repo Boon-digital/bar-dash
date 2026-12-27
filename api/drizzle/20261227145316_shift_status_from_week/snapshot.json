@@ -1,0 +1,78 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "848e5e58-47dd-4aad-ae93-8f611ee1bdf1",
+  "prevIds": [
+    "6c41c8c4-807a-4b3c-ba0e-195fd0339480"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "shifts",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.shifts.status",
+        "n|col|public.shifts.status",
+        "e|col|public.shifts.status"
+      ],
+      "reads": [
+        "n|tbl|public.shifts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "shifts",
+        "published_at"
+      ],
+      "writes": [
+        "s|col|public.shifts.published_at",
+        "n|col|public.shifts.published_at",
+        "e|col|public.shifts.published_at"
+      ],
+      "reads": [
+        "n|tbl|public.shifts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "shift_status"
+      ],
+      "writes": [
+        "s|enum|public.shift_status",
+        "n|enum|public.shift_status",
+        "e|enum|public.shift_status",
+        "n|type|public.shift_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"shift_status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"shifts\",\"status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"shifts\",\"published_at\"]"
+    }
+  ]
+}

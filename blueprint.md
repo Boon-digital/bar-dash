@@ -36,7 +36,7 @@ One ERD for all phases: [`diagrams/01-erd.mmd`](diagrams/01-erd.mmd).
 | Phase | What | For |
 |---|---|---|
 | 1 | `USER.calendar_token` | the calendar link |
-| 1 | `SHIFT.published_at`, SHIFT_CHANGE, EMAIL_LOG | the history of a shift, and which emails were sent |
+| 1 | SHIFT_CHANGE | the history of a shift |
 | 2 | `RESOURCE_TYPE.icon` | the cards in Tables & games |
 | 3 | CATEGORY, `PRODUCT.sort_order`, `PRODUCT.show_in_quick`, `TAB.number`, `pin_hash` (now on USER) | the iPad screens |
 
@@ -58,12 +58,12 @@ One ERD for all phases: [`diagrams/01-erd.mmd`](diagrams/01-erd.mmd).
 
 **Staff**
 - Staff use the same web app as the manager. They only see the Schedule (own shifts + the team, read-only) and "Add to my calendar".
-- Staff only see `published` shifts. No drafts, and no reasons why someone is off.
+- Staff only see shifts of published weeks. No drafts, and no reasons why someone is off.
 
 **Shifts**
 - A shift always has a person. There are no open shifts.
-- Shifts are `draft` until the manager publishes the week.
-- After publishing, every change is live right away. The person gets an email (checkbox "Email Lisa about the change", on by default). A deleted published shift becomes `cancelled`; drafts are really deleted.
+- A week is a draft until the manager publishes it. That can't be undone, and from then on staff see every shift in it, also new ones.
+- After publishing, every change is live right away. No email goes out until the manager clicks **Send updates**: then everyone whose week is different from their last email gets one. A deleted published shift becomes `cancelled`; drafts are really deleted.
 - A shift belongs to the day it starts (Friday 18:00–02:00 is a Friday shift).
 - The Schedule is one list of people, sorted by name. The colour of a shift shows the position, and the bottom row counts the people per position.
 
@@ -85,7 +85,7 @@ One ERD for all phases: [`diagrams/01-erd.mmd`](diagrams/01-erd.mmd).
 - One week + exceptions for the whole bar. The Week view shows the hours in the header of each day, the Day view makes the closed hours darker. A shift outside the opening hours is a warning, not a block.
 
 **Emails**
-- The app only sends email: invite, "Your schedule is out" (only people with shifts), "Shift changed", "Shift cancelled" and "You work Tue 12:00 Bar".
+- The app only sends email: an invite, and one kind of roster email with the person's whole week and what is different. Only **Send updates** sends it.
 - No push, no WhatsApp integration, no in-app inbox, no shift reminders. Managers get no planner emails.
 
 **Calendar (ICS)**

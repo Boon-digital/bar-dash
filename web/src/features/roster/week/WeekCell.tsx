@@ -61,6 +61,7 @@ export function WeekCell({ person, day, roster, shown, onChange, onStartMoving }
             look={look}
             isSick={shift.isSick}
             warning={text.warning(shift.problems, person.name)}
+            hasLock={canManage && shift.status === 'published'}
             dragState={shown?.isDragged && shown.shift?.id === shift.id ? 'faded' : undefined}
             aria-label={text.shift(look, person.name, shift.isSick)}
             className={cn(canManage && !shift.isOver && 'cursor-grab')}

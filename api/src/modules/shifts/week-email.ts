@@ -19,7 +19,8 @@ export interface WeekEmailInput {
   language: Language
   name: string
   company: string
-  reason: 'publish' | 'change'
+  // The first email about this week
+  isFirst: boolean
   // Any day of the week
   day: string
   lines: EmailLine[]
@@ -33,7 +34,7 @@ const texts = {
     intro: (week: number, period: string) => `Your schedule for week ${week} (${period}):`,
     empty: 'You have no shifts this week.',
     subject: {
-      publish: (week: number) => `Your schedule for week ${week}`,
+      first: (week: number) => `Your schedule for week ${week}`,
       new: (week: number, day: string) => `Week ${week} – new shift on ${day}`,
       changed: (week: number, day: string) => `Week ${week} – your ${day} shift changed`,
       cancelled: (week: number, day: string) => `Week ${week} – your ${day} shift is cancelled`,
@@ -50,7 +51,7 @@ const texts = {
     intro: (week: number, period: string) => `Je rooster voor week ${week} (${period}):`,
     empty: 'Je hebt deze week geen diensten.',
     subject: {
-      publish: (week: number) => `Je rooster voor week ${week}`,
+      first: (week: number) => `Je rooster voor week ${week}`,
       new: (week: number, day: string) => `Week ${week} – nieuwe dienst op ${day}`,
       changed: (week: number, day: string) => `Week ${week} – je dienst op ${day} is gewijzigd`,
       cancelled: (week: number, day: string) => `Week ${week} – je dienst op ${day} is geannuleerd`,
@@ -77,7 +78,7 @@ export function weekEmail(input: WeekEmailInput) {
   const lines = [...input.lines].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime))
 
   function subject() {
-    if (input.reason === 'publish') return text.subject.publish(week)
+    if (input.isFirst) return text.subject.first(week)
 
     const marked = lines.filter((line) => line.mark)
 

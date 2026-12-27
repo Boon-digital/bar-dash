@@ -9,7 +9,6 @@ import { shiftInputSchema, weekOf, type ShiftInput } from '@bardash/shared'
 import { DatePicker } from '@/components/form/DatePicker'
 import { IconButton } from '@/components/form/IconButton'
 import { StatusDot } from '@/components/states/StatusDot'
-import { Segmented } from '@/components/form/Segmented'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -27,14 +26,12 @@ import {
 import { useSaveException } from '@/features/hours/api'
 import { EndTimeSelect, TimeSelect } from '@/features/hours/TimeSelect'
 import { errorMessage } from '@/lib/api'
-import { formatDay, formatList } from '@/lib/format'
+import { formatDay } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { shiftsQuery, useSaveShift } from '../api'
 import type { Change } from '../change'
-import { EmailCheckbox, useWarnNotSent } from '../EmailCheckbox'
 import { isAvailable, lastPosition, warningsOf, type Roster, type RosterPerson } from '../roster'
 import { timesText, useRosterText } from '../roster-text'
-import { emailPlan } from './emails'
 import { RemoveShiftButton } from './RemoveShiftButton'
 
 interface Props {
@@ -68,7 +65,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
   const text = useRosterText()
   const saveShift = useSaveShift()
   const saveException = useSaveException('availability')
-  const warnNotSent = useWarnNotSent()
   const { shift, place } = change
   const isLocked = shift?.isOver ?? false
   const form = useForm<ShiftInput>({
@@ -76,7 +72,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
     defaultValues: {
       ...place,
       positionId: shift?.position.id ?? lastPosition(place.userId, roster),
-      status: shift?.status === 'published' ? 'published' : 'draft',
       notes: shift?.notes ?? '',
     },
   })
@@ -101,10 +96,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
   const cannotWork = people.filter((person) => !canWork.includes(person))
   const [markSick, setMarkSick] = useState(false)
   const canMarkSick = shift !== undefined && !isLocked && !shift.isSick
-  // Once you click the box, your choice counts
-  const email = emailPlan(shift, values, markSick)
-  const [emailChoice, setEmailChoice] = useState<boolean | null>(null)
-  const sendsEmail = !isLocked && email.to.length > 0 && (emailChoice ?? email.byDefault)
 
   // Checks after every change, but only after a first save
   function setField<K extends keyof ShiftInput>(field: K, value: ShiftInput[K]) {
@@ -127,7 +118,7 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
 
   async function save(input: ShiftInput) {
     try {
-      const saved = await saveShift.mutateAsync({ ...input, id: shift?.id, emailTo: sendsEmail ? email.to : [] })
+      await saveShift.mutateAsync({ ...input, id: shift?.id })
 
       if (markSick && shift) {
         await saveException.mutateAsync({
@@ -145,7 +136,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
           ? t('roster.markSick.done', { name: shift.person.name, day: formatDay(shift.date) })
           : t('roster.saved', { name: nameOf(input.userId) }),
       )
-      warnNotSent(saved)
       onClose()
     } catch (error) {
       form.setError('root', { message: errorMessage(error) })
@@ -157,17 +147,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
       {/* -m: over the dialog padding, from edge to edge */}
       <DialogHeader className="-mx-4 -mt-4 min-h-7 flex-row items-center gap-3 rounded-t-xl border-b bg-sidebar px-4 py-3">
         <DialogTitle className="flex-1">{shift ? t('roster.edit.title') : t('roster.add.title')}</DialogTitle>
-        {shift?.status !== 'published' && (
-          <Segmented<ShiftInput['status']>
-            aria-label={t('roster.status')}
-            value={values.status}
-            options={[
-              { value: 'draft', label: t('roster.draft') },
-              { value: 'published', label: t('roster.published') },
-            ]}
-            onChange={(status) => setField('status', status)}
-          />
-        )}
         {shift && !isLocked && (
           <div className="flex items-center">
             {canMarkSick && (
@@ -308,15 +287,6 @@ function ShiftForm({ change, roster, onClose }: FormProps) {
             placeholder={t('roster.form.notesExample')}
           />
         </Field>
-
-        {!isLocked && email.to.length > 0 && (
-          <EmailCheckbox
-            id="shift-email"
-            label={t('roster.email.to', { names: formatList(email.to.map(nameOf)) })}
-            checked={sendsEmail}
-            onChange={setEmailChoice}
-          />
-        )}
 
         {errors.root && <FieldError>{errors.root.message}</FieldError>}
       </FieldGroup>

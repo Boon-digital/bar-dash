@@ -1,5 +1,5 @@
-import { addDays, type DraftInput, type Shift } from '@bardash/shared'
-import { findProblems, isOver, placeOf, type Problem, type Roster } from '../roster'
+import { addDays, isOver, type Shift, type ShiftInput } from '@bardash/shared'
+import { findProblems, placeOf, type Problem, type Roster } from '../roster'
 
 // Same rules as the warnings, so the dialog and the roster agree
 
@@ -7,7 +7,7 @@ import { findProblems, isOver, placeOf, type Problem, type Roster } from '../ros
 export type SkipReason = Problem | { kind: 'over' } | { kind: 'positionRemoved' }
 
 export interface CopyPlan {
-  copies: DraftInput[]
+  copies: ShiftInput[]
   skipped: { shift: Shift; reason: SkipReason }[]
 }
 
@@ -17,7 +17,7 @@ export function planCopy(lastWeek: Shift[], roster: Roster): CopyPlan {
   const skipped: CopyPlan['skipped'] = []
 
   for (const shift of lastWeek) {
-    const copy: Shift = { ...shift, id: `copy-${shift.id}`, date: addDays(shift.date, 7), status: 'draft' }
+    const copy: Shift = { ...shift, id: `copy-${shift.id}`, date: addDays(shift.date, 7) }
     // Last week too: its Sunday night can run into Monday
     const reason = whyNotCopied(copy, roster, [...lastWeek, ...roster.shifts, ...copies])
 
@@ -25,7 +25,7 @@ export function planCopy(lastWeek: Shift[], roster: Roster): CopyPlan {
     else copies.push(copy)
   }
 
-  return { copies: copies.map(toDraft), skipped }
+  return { copies: copies.map(toInput), skipped }
 }
 
 function whyNotCopied(copy: Shift, roster: Roster, shifts: Shift[]): SkipReason | undefined {
@@ -42,6 +42,6 @@ function whyNotCopied(copy: Shift, roster: Roster, shifts: Shift[]): SkipReason 
   )
 }
 
-function toDraft({ person, position, date, startTime, endTime, notes }: Shift): DraftInput {
+function toInput({ person, position, date, startTime, endTime, notes }: Shift): ShiftInput {
   return { userId: person.id, positionId: position.id, date, startTime, endTime, notes }
 }

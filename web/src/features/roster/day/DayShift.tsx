@@ -25,6 +25,7 @@ export function DayShift({ shift, style, canManage, isFaded, onOpen, onStartMovi
       look={look}
       isSick={shift.isSick}
       warning={text.warning(shift.problems, shift.person.name)}
+      hasLock={canManage && shift.status === 'published'}
       dragState={isFaded ? 'faded' : undefined}
       aria-label={text.shift(look, shift.person.name, shift.isSick)}
       className={cn('absolute', canDrag && 'cursor-grab')}

@@ -1,0 +1,179 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6c41c8c4-807a-4b3c-ba0e-195fd0339480",
+  "prevIds": [
+    "eaf9a068-89c6-43d0-bd82-f471478b40b5"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "published_weeks"
+      ],
+      "writes": [
+        "s|tbl|public.published_weeks",
+        "n|tbl|public.published_weeks",
+        "e|tbl|public.published_weeks",
+        "n|rel|public.published_weeks",
+        "n|type|public.published_weeks",
+        "n|rel|public.published_weeks_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "shifts",
+        "cancelled_at"
+      ],
+      "writes": [
+        "s|col|public.shifts.cancelled_at",
+        "n|col|public.shifts.cancelled_at",
+        "e|col|public.shifts.cancelled_at"
+      ],
+      "reads": [
+        "n|tbl|public.shifts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "published_weeks"
+      ],
+      "writes": [
+        "s|fk|public.published_weeks.published_weeks_published_by_users_id_fkey",
+        "n|fk|public.published_weeks.published_weeks_published_by_users_id_fkey",
+        "e|fk|public.published_weeks.published_weeks_published_by_users_id_fkey",
+        "n|con|public.published_weeks.published_weeks_published_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.published_weeks",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.published_weeks.published_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "published_weeks",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_weeks",
+        "name": "week_start",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_weeks",
+        "name": "published_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_weeks",
+        "name": "published_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "cancelled_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_weeks",
+        "name": "published_weeks_published_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "published_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "published_weeks",
+        "name": "published_weeks_pkey",
+        "columns": [
+          "week_start"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

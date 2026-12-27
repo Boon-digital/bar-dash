@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { can, nowIn, weekOf, type HoursOwner, type Shift, type User } from '@bardash/shared'
 import { weekQuery } from '@/features/opening-hours/api'
 import { positionsQuery } from '@/features/positions/api'
-import { openingExceptionsQuery, peopleToPlanQuery, shiftsQuery } from './api'
+import { openingExceptionsQuery, peopleToPlanQuery, shiftsQuery, weekStatusQuery } from './api'
 import { toRosterShifts, type Roster, type RosterPerson } from './roster'
 import { inOrder, useRowOrder } from './row-order'
 
@@ -17,12 +17,14 @@ export function useRoster(currentUser: User, timezone: string, day?: string) {
   // Keep the old week while the next one loads, so the page does not jump
   const shifts = useQuery({ ...shiftsQuery(monday, sunday), placeholderData: keepPreviousData })
   const people = useQuery({ ...peopleToPlanQuery(from), enabled: canManage, placeholderData: keepPreviousData })
+  // No old week here: you can't undo Publish, so its button must never be about another week
+  const weekStatus = useQuery({ ...weekStatusQuery(monday), enabled: canManage })
   const openingWeek = useQuery(weekQuery)
   const exceptions = useQuery({ ...openingExceptionsQuery(from), placeholderData: keepPreviousData })
   const positions = useQuery(positionsQuery)
   const rowOrder = useRowOrder()
 
-  const queries = [shifts, people, openingWeek, exceptions, positions]
+  const queries = [shifts, people, weekStatus, openingWeek, exceptions, positions]
   // Only a failed refetch keeps the data, or an open dialog would vanish
   const failed = queries.filter((query) => query.isError && query.data === undefined)
   const error = failed[0]?.error
@@ -43,6 +45,7 @@ export function useRoster(currentUser: User, timezone: string, day?: string) {
     positions: positions.data,
     openingHours: { week: openingWeek.data, exceptions: exceptions.data },
     canManage,
+    weekStatus: weekStatus.data,
   }
   const roster: Roster = { ...withoutShifts, shifts: toRosterShifts(shiftsOfWeek, withoutShifts) }
 

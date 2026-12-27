@@ -1,5 +1,5 @@
-import type { ComponentProps, CSSProperties } from 'react'
-import { Ban, Plus, TriangleAlert } from 'lucide-react'
+import type { ComponentProps, CSSProperties, ReactNode } from 'react'
+import { Ban, Lock, Plus, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BLOCK_HEIGHT, blockLook, hatched } from '@/features/hours/block-styles'
 import type { DayHours } from '@/features/hours/hours'
@@ -14,6 +14,8 @@ interface ShiftBlockProps extends ComponentProps<'button'> {
   look: ShiftLook
   isSick?: boolean
   warning?: string
+  // Published. It can still change
+  hasLock?: boolean
   dragState?: 'faded' | 'preview'
 }
 
@@ -30,6 +32,7 @@ export function ShiftBlock({
   look,
   isSick = false,
   warning,
+  hasLock = false,
   dragState,
   className,
   style,
@@ -50,20 +53,24 @@ export function ShiftBlock({
     <>
       {/* sticky: stays readable when partly off screen (--sticky-left: see RosterTable) */}
       <span className="sticky left-(--sticky-left) max-w-full">
-        <span className="block truncate font-semibold tabular-nums">{isSick ? t('roster.sick') : timesText(look)}</span>
+        <span className={cn('block truncate font-semibold tabular-nums', hasLock && 'pr-1.5')}>
+          {isSick ? t('roster.sick') : timesText(look)}
+        </span>
         <span className={cn('block truncate', warning && 'pr-4')}>
           {isSick ? timesText(look) : look.position?.name}
         </span>
       </span>
-      {(isSick || warning) && (
-        <span
-          aria-hidden
-          className={cn('pointer-events-none absolute inset-x-1.5 flex justify-end', isSick ? 'top-1.5' : 'bottom-1.5')}
-        >
-          <span className="right-(--sticky-right) @min-[10rem]:sticky">
-            {isSick ? <Ban className="size-3.5" /> : <TriangleAlert className="size-3.5 text-destructive" />}
-          </span>
-        </span>
+      {(isSick || hasLock) && (
+        // The lock is small and far in the corner: the end time must stay readable
+        <Corner className={hasLock ? 'inset-x-1 top-1' : 'inset-x-1.5 top-1.5'}>
+          {isSick && <Ban className="size-3.5" />}
+          {hasLock && <Lock className="size-2.5 opacity-70" />}
+        </Corner>
+      )}
+      {warning && !isSick && (
+        <Corner className="inset-x-1.5 bottom-1.5">
+          <TriangleAlert className="size-3.5 text-destructive" />
+        </Corner>
       )}
       {children}
     </>
@@ -90,6 +97,15 @@ export function ShiftBlock({
     >
       {content}
     </button>
+  )
+}
+
+// Icons on the right of a block. aria-hidden: the label of the block says it too
+function Corner({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <span aria-hidden className={cn('pointer-events-none absolute flex justify-end', className)}>
+      <span className="right-(--sticky-right) flex gap-1 @min-[10rem]:sticky">{children}</span>
+    </span>
   )
 }
 

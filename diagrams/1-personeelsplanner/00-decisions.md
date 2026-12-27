@@ -17,6 +17,8 @@ Each item: **question** → answer. _Why_ in one line.
 
 > **The Company page (2026-12-03, grill with Ruben):** how the three tabs work and in which order we build them. See **section S**. For the bar it wins over 109 (two exceptions on one date). **Section T** replaces the tabs by one page, and **section V** is the final look.
 
+> **Publishing and email are two things (2026-12-27, grill with Ruben):** you publish a whole week, and one separate button emails everyone whose week changed. See **section Z**. It wins over every older decision about publishing one shift and the email checkboxes (8, 9, 82, 85, 151, 174–176, 178–180, 187).
+
 ---
 
 ## A. Apps and people
@@ -436,7 +438,7 @@ This is how it is built. It wins over older decisions where they differ. Publish
 149. **How do you add a shift?** → Week: click an empty cell, and the person and the date are filled in. Day: click an empty hour and the start is filled in, or draw it and both times are filled in. Both views show a + where you point. Or the button **Add shift**. The app never suggests times.
      _Why: you plan in the place where you already look._
 150. **Which position does a new shift start with?** → The last one of that person in the week you see. Nothing yet? Then you have to pick one.
-151. **Draft or published?** → A new shift always starts as a draft. A published shift can't go back to draft, so the switch is gone then.
+151. **Draft or published?** → A new shift always starts as a draft. A published shift can't go back to draft, so the switch is gone then. **→ The switch is gone: 193.**
      _Why: the staff have already seen it. Delete it instead._
 152. **Two shifts of one person at the same time?** → Only a warning, the same as for availability and opening hours. The API does not refuse it.
 153. **Which hours does the Day view show?** → From 4 hours before opening until 2 hours after closing, and more if a shift falls outside that. Closed all day: 08:00–00:00.
@@ -471,15 +473,15 @@ Before this grill we looked at Deputy, 7shifts, When I Work, Sling, Planday, Eit
      _Why: you plan a week over several days. Staff should not see a half plan, and every tool works like this._
 173. **You change a published shift. When do staff see it?** → Right away, when you click Save (as 8 and 9). There is no "Publish changes" step.
      _Why: a shift stays one row in the database, and you can't forget to publish a change for tonight._
-174. **How do you publish?** → Two ways. The button **Publish** at the top right publishes all drafts of the week you see, also from the Day view (then the week of that day). The switch **Draft | Published** in the shift dialog publishes one shift.
-175. **How do you see what is not published yet?** → The button says **Publish (5)**. When everything is published it is grey, says **Published ✓**, and you can't click it.
+174. **How do you publish?** → Two ways. The button **Publish** at the top right publishes all drafts of the week you see, also from the Day view (then the week of that day). The switch **Draft | Published** in the shift dialog publishes one shift. **→ Replaced by 192 and 193.**
+175. **How do you see what is not published yet?** → The button says **Publish (5)**. When everything is published it is grey, says **Published ✓**, and you can't click it. **→ Replaced by 201.**
      _Why: you see at a glance if the week is done, and a forgotten draft shows up._
-176. **What happens when you click Publish?** → A small dialog: "Publish week 51? 5 shifts for 3 people", with **Email these 3 people** (on). Then Cancel or Publish. Publishing one shift with the switch has the same checkbox in the shift dialog.
+176. **What happens when you click Publish?** → A small dialog: "Publish week 51? 5 shifts for 3 people", with **Email these 3 people** (on). Then Cancel or Publish. Publishing one shift with the switch has the same checkbox in the shift dialog. **→ Replaced by 194 and 196.**
 177. **What does an email look like?** → There is one kind of email: the person's **whole week**, with marks on what is different: **New**, **Changed (was 18:00)** or **Cancelled**. The subject says what happened, e.g. "Week 51 – your Friday shift changed".
      _Why: one template to build, and the newest email is always the whole truth for that week._
-178. **When is "Email Lisa about the change" on?** → When the date, the times, the person or the position change. Not when only the note changes. You can always turn it on or off yourself. The same for Delete (85).
-179. **The shift goes to someone else (Lisa → Tom)?** → Both get an email: Lisa sees it as Cancelled, Tom as New. One checkbox: "Email Lisa and Tom". When you also mark Lisa sick in that dialog, only Tom gets one: she told you herself.
-180. **When does an email go out?** → Right away, when you click Save or Publish. No waiting, no summary once a day.
+178. **When is "Email Lisa about the change" on?** → When the date, the times, the person or the position change. Not when only the note changes. You can always turn it on or off yourself. The same for Delete (85). **→ Replaced by 196 and 197.**
+179. **The shift goes to someone else (Lisa → Tom)?** → Both get an email: Lisa sees it as Cancelled, Tom as New. One checkbox: "Email Lisa and Tom". When you also mark Lisa sick in that dialog, only Tom gets one: she told you herself. **→ Replaced by 196 and 198.**
+180. **When does an email go out?** → Right away, when you click Save or Publish. No waiting, no summary once a day. **→ Replaced by 196.**
 181. **A warning for a late change (less than 4 days, or 24 hours)?** → No.
      _Why: most changes in a bar are for this week, so it would always be there, and you call the person first anyway._
 182. **How do you know later when someone was told?** → Every email gets a row in **EMAIL_LOG** (to whom, when, which week, the subject, what was in it), and a shift gets **published_at**. There is no screen for it yet: History shows it later.
@@ -490,11 +492,37 @@ Before this grill we looked at Deputy, 7shifts, When I Work, Sling, Planday, Eit
 ## Y. Copy last week (Ruben, 2026-12-08)
 
 186. **Where is the button?** → In the row above the roster, in one button group with **Add shift**. Only for managers, only in the **Week** view, and only in a week that is not over yet. Also in a week that already has shifts.
-187. **What is copied?** → All shifts of the week before (drafts and published), to the same day one week later, with the same person, position, times and note. The copies are always **drafts**, so nobody gets an email until you publish.
+187. **What is copied?** → All shifts of the week before (drafts and published), to the same day one week later, with the same person, position, times and note. The copies are always **drafts**, so nobody gets an email until you publish. **→ In a published week the copies are visible right away: 193.**
 188. **Which shifts are not copied?** → A shift is skipped when the person already works then, is not available (also when only for a part of the shift, and also when sick), has left, when the position is removed, when the bar is closed that day, or when that day is over. A shift that is only partly outside the opening hours **is** copied. When two copies get in each other's way, the first one is copied.
      _Why: the same rules as the warnings, so you never copy a shift that the roster then marks as a mistake. Clicking twice copies nothing the second time._
 189. **What does the dialog say?** → "Copy week 49 to week 50?", how many shifts will be copied, and a list of the shifts that won't be copied: the person, the day, the times and why. Then Cancel or **Copy 12 shifts**. When nothing can be copied there is only Close.
      _Why: you see right away who you still have to plan by hand._
 190. **And a day of this week that is over?** → Not copied, and it is in the list with "This day is already over", so the numbers always add up to last week.
-191. **How is it built?** → The browser decides which shifts can be copied, with the same code as the warnings. The API gets the list and saves all of them as drafts in one go (`POST /api/shifts/drafts`), or none when one is wrong.
+191. **How is it built?** → The browser decides which shifts can be copied, with the same code as the warnings. The API gets the list and saves all of them as drafts in one go (`POST /api/shifts/batch`), or none when one is wrong.
      _Why: the warning rules live in one place. The other design, the API deciding, would mean writing the availability rules a second time on the server._
+
+## Z. Publish a week, and send updates (grill with Ruben, 2026-12-27)
+
+Publish did too much: it made shifts visible **and** sent email, and Save and Delete did the same. Now every button has one job. Everything in this section is built.
+
+192. **What do you publish?** → The whole week, with one button. A week is a draft or published, a single shift is not.
+193. **You add, change or delete a shift in a published week?** → It is live right away, also a new shift and the shifts of Copy last week. The switch **Draft | Published** in the shift dialog is gone.
+     _Why: one rule. An unpublished week is hidden, a published week is live._
+194. **What does Publish do?** → It asks first ("Publish week 51? 5 shifts for 3 people"), and then staff can see the week. It sends no email. An empty week can't be published, because there is no way back.
+195. **Can you unpublish a week?** → No. You can still change every single shift.
+     _Why: staff may have seen it already, and then they don't know if they still have to work._
+196. **When does an email go out?** → Only when you click **Send updates (3)**. Publish, Save and Delete never send one, and have no checkbox.
+     _Why: one place to think about email, and three changes are one email. The other designs were a locked week and hiding changes until you publish again._
+197. **Who is in the count?** → Everyone whose week is different from their last sent email. Changed and changed back is no difference. A changed note counts, a shift that is over does not. When sending fails, nobody counts as told.
+     _Why: staff care about what they know and what is true now, not about the steps in between._
+198. **What does the dialog show?** → Who gets an email and what is different for them. Then only Cancel or Send: you can't skip someone. So Lisa also gets an email when you mark her sick and give her shift to Tom.
+     _Why: skipping someone needs an extra "already told her" state._
+199. **A shift moves to another week?** → In the old week it counts as cancelled, in the new week as new (as soon as staff can see it there).
+200. **A warning when another week still has updates to send?** → No. You only see it on the week itself.
+     _Why: keep it simple (Ruben)._
+201. **Which buttons do you see?** → In the Week view always both, in the Day view none: they are about the whole week. **Publish week** with an open lock, which becomes a green **Published** with a closed lock. Next to it, in the same button group, **Send updates (3)** in the main color: faded until the week is published, and a green **Up to date** when everyone knows their week. (Ruben, while building: first it was one button that changed.)
+202. **How do you see that a shift is published?** → A small lock at the top right of the shift, in the Week and the Day view, only for managers. When someone is sick it is next to that icon. You can still change the shift. It is very small, so the end time stays readable.
+
+**How publishing is built:** the table **PUBLISHED_WEEK** has a row for every published week, and a shift is a draft or published because of its week. The other design, a status on every shift, could disagree with the week. A shift only keeps **cancelled_at**. A week from before this change with both drafts and published shifts became published (Ruben).
+
+**How the updates are built:** the table **TOLD_WEEK** keeps, per person and week, a copy of the shifts in their last sent email. The API compares that copy with the shifts of now. Saving a shift knows nothing about email. The other design, marking a person at every save, would also count a change that you undo. The first email about a week has the subject "Your schedule for week 51", later ones say what changed.

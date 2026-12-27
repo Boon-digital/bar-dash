@@ -15,7 +15,7 @@ const email = (change: Partial<WeekEmailInput> = {}) =>
     language: 'en',
     name: 'Lisa de Vries',
     company: 'De Kroeg',
-    reason: 'change',
+    isFirst: false,
     day: '2099-12-04',
     lines: [line()],
     link: 'https://bar.test/roster?date=2099-11-30',
@@ -55,10 +55,9 @@ describe('the roster email', () => {
   })
 
   it('has a subject that says what happened', () => {
-    const subject = (lines: EmailLine[], reason: WeekEmailInput['reason'] = 'change') =>
-      email({ lines, reason }).subject
+    const subject = (lines: EmailLine[], isFirst = false) => email({ lines, isFirst }).subject
 
-    expect(subject([line({ mark: { kind: 'new' } })], 'publish')).toBe('Your schedule for week 49')
+    expect(subject([line({ mark: { kind: 'new' } })], true)).toBe('Your schedule for week 49')
     expect(subject([line({ mark: { kind: 'new' } })])).toBe('Week 49 – new shift on Friday')
     expect(subject([line({ mark: { kind: 'cancelled' } })])).toBe('Week 49 – your Friday shift is cancelled')
     expect(subject([line({ mark: { kind: 'new' } }), line({ date: '2099-12-05', mark: { kind: 'cancelled' } })])).toBe(

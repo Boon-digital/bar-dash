@@ -24,6 +24,8 @@ erDiagram
     POSITION ||--o{ SHIFT : "filled as"
     USER ||--o{ SHIFT : works
     USER ||--o{ EMAIL_LOG : "gets"
+    USER ||--o{ TOLD_WEEK : "was told"
+    USER |o--o{ PUBLISHED_WEEK : publishes
 
     %% ---------- Stock ----------
     PRODUCT ||--o{ RECIPE_LINE : "made of"
@@ -170,10 +172,9 @@ erDiagram
         uuid user_id FK "the person who works, never empty"
         datetime starts_at
         datetime ends_at
-        string status "draft / published / cancelled (deleted after publishing)"
         text notes
         uuid created_by FK
-        datetime published_at "the first moment staff could see it"
+        datetime cancelled_at "deleted after the staff could see it"
         datetime updated_at
     }
 
@@ -184,10 +185,23 @@ erDiagram
         date week_start "the Monday of the week in the mail"
         string subject
         text body "the text as it went out"
-        uuid sent_by FK "who clicked Save or Publish"
+        uuid sent_by FK "who clicked Send updates"
         string resend_id "empty when sending failed"
         string error "why sending failed"
         datetime created_at
+    }
+
+    PUBLISHED_WEEK {
+        date week_start PK "the Monday. A row = staff see every shift of that week"
+        datetime published_at
+        uuid published_by FK "empty = before we kept this"
+    }
+
+    TOLD_WEEK {
+        uuid user_id PK "one row per person per week"
+        date week_start PK "the Monday"
+        json shifts "a copy of the shifts in the last sent email"
+        datetime told_at
     }
 
     STOCK_ITEM {
